@@ -183,7 +183,7 @@ func TestSubmitFromStdin(t *testing.T) {
 	if data["stored"] != true || !storage.IsUUIDv4(feedbackID) {
 		t.Fatalf("data = %v", data)
 	}
-	wantPath := filepath.Join(home, ".w2x", "go-v1", "personal", "feedback", feedbackID+".json")
+	wantPath := filepath.Join(home, ".w2x", "personal", "feedback", feedbackID+".json")
 	if path != wantPath || !filepath.IsAbs(path) {
 		t.Fatalf("path = %q, want %q", path, wantPath)
 	}
@@ -199,7 +199,7 @@ func TestSubmitFromStdin(t *testing.T) {
 		entry.Flavor != string(buildinfo.Flavor) || entry.CreatedAt != "2026-11-09T12:00:00.000Z" {
 		t.Fatalf("entry = %+v", entry)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".w2x", "go-v1", "sessions")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".w2x", "sessions")); !os.IsNotExist(err) {
 		t.Fatalf("feedback created a sessions directory: %v", err)
 	}
 }
@@ -291,7 +291,7 @@ func TestSessionIDNeedsNoExistingSession(t *testing.T) {
 	if data := decodeJSON(t, stdout)["data"].(map[string]any); data["stored"] != true {
 		t.Fatalf("data = %v", data)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".w2x", "go-v1", "sessions")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".w2x", "sessions")); !os.IsNotExist(err) {
 		t.Fatalf("feedback read or created a Session: %v", err)
 	}
 }
@@ -354,7 +354,7 @@ func TestWriteFailureFailsWithoutReceipt(t *testing.T) {
 	if object["code"] != feedback.CodeWriteFailed || object["category"] != "operational" {
 		t.Fatalf("error = %v", object)
 	}
-	entries, err := os.ReadDir(filepath.Join(home, ".w2x", "go-v1", "personal", "feedback"))
+	entries, err := os.ReadDir(filepath.Join(home, ".w2x", "personal", "feedback"))
 	if err != nil {
 		t.Fatalf("read feedback dir: %v", err)
 	}

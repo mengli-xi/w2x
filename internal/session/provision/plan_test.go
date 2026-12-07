@@ -74,7 +74,7 @@ func testIntent() session.LaunchIntent {
 
 // installationUnder 返回包根位于 root 下的冻结安装。
 //
-// root 只决定包根与数据根；私有安装把 root 放在 <HOME>/.w2x/go-v1/runtime 下，所以长 HOME 会
+// root 只决定包根与数据根；私有安装把 root 放在 <HOME>/.w2x/runtime 下，所以长 HOME 会
 // 直接拉长 expectedMain 与两个派生文件名。
 func installationUnder(root string) install.Installation {
 	packageRoot := filepath.Join(root, "node_modules", "whistle")

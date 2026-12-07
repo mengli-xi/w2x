@@ -22,7 +22,7 @@ internal/config/store（权威源）        internal/config/materialize（manage
 ```
 
 - 命令层不读写文件、不解析 JSON、不访问 Whistle；用例层不打印输出、不解析 argv。
-- 三个命令组共用 `internal/app/configdeps` 这一份生产装配：同一 go-v1 布局、同一把 Session 锁、
+- 三个命令组共用 `internal/app/configdeps` 这一份生产装配：同一状态布局、同一把 Session 锁、
   同一个 canonical store、同一个物化器、同一个 workspace discovery。
 - Session/Record 不新增第二套规则存储、Rule lock、Record 索引或 Round schema；profile 的独立文件与锁见 §1.1。
 

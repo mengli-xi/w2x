@@ -15,7 +15,7 @@
 # 前后对比：全局 w2 的路径与版本没被改动，本次 Session 没有残留进程。
 # 最后打印一组 session stats 采样，只作参考，不是门槛。
 #
-# 默认使用真实 HOME（状态在 ~/.w2x/go-v1/），设 W2X_CP4_HOME=<目录> 可整体换到临时 HOME 里演练。
+# 默认使用真实 HOME（状态在 ~/.w2x/），设 W2X_CP4_HOME=<目录> 可整体换到临时 HOME 里演练。
 # 设 W2X_BIN=<产物路径> 时直接用该产物、不再 make build（用同一个 distribution 产物顺序回归检查点 1–5 时用它，
 # 见 docs/acceptance.md）；没设时构建仓库 bin/w2x，行为与以前一致。
 # 依赖：go、node、npm（setup 需要）、curl、jq、python3、perl。任何一步不符合预期就退出 1，并尝试 kill 本次 Session。
@@ -122,7 +122,7 @@ frame_kinds() {
 wait_items() { jq -c 'select(.type == "item" and .data.itemType == "traffic") | .data' "$work_dir/$1.out"; }
 wait_summary() { jq -c 'select(.type == "item" and .data.itemType == "summary") | .data.summary' "$work_dir/$1.out"; }
 wait_end() { jq -c 'select(.type == "end")' "$work_dir/$1.out"; }
-observers_dir() { echo "$HOME/.w2x/go-v1/runtime/observers/$session_id"; }
+observers_dir() { echo "$HOME/.w2x/runtime/observers/$session_id"; }
 stats_json() { "$w2x" session stats "$session_id"; }
 
 if [[ -n "${W2X_BIN:-}" ]]; then
@@ -398,7 +398,7 @@ killed_session="$session_id"
 session_id=""
 finish_wait ref 1
 echo "    wait → $(wait_end ref | jq -r '.error.code')"
-[[ ! -e "$HOME/.w2x/go-v1/runtime/observers/$killed_session" ]] || fail "session kill 后观察者目录应被删除"
+[[ ! -e "$HOME/.w2x/runtime/observers/$killed_session" ]] || fail "session kill 后观察者目录应被删除"
 pass "kill 后运行中的 wait 以失败结束，观察者目录（含 kill -9 留下的文件）已删除"
 
 step "前后对比：全局 w2 状态与残留进程"

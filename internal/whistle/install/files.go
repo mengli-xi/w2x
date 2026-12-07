@@ -20,7 +20,7 @@ type Files interface {
 	IsExecutable(path string) bool
 	// RealPath 返回解析全部符号链接后的绝对路径。
 	RealPath(path string) (string, error)
-	// MkdirAll 递归创建目录，已存在时不报错。
+	// MkdirAll 递归创建私有运行时目录（0700），已存在时不报错。
 	MkdirAll(path string) error
 	// MkdirTemp 在 dir 下创建唯一临时目录并返回其路径。
 	MkdirTemp(dir, pattern string) (string, error)
@@ -49,7 +49,8 @@ func (OSFiles) IsExecutable(path string) bool {
 
 func (OSFiles) RealPath(path string) (string, error) { return filepath.EvalSymlinks(path) }
 
-func (OSFiles) MkdirAll(path string) error { return os.MkdirAll(path, 0o755) }
+// MkdirAll 也负责全新 setup 首次创建的 .w2x，不能留下会被状态 reader 拒绝的 0755 根。
+func (OSFiles) MkdirAll(path string) error { return os.MkdirAll(path, 0o700) }
 
 func (OSFiles) MkdirTemp(dir, pattern string) (string, error) { return os.MkdirTemp(dir, pattern) }
 

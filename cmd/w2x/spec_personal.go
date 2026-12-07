@@ -26,7 +26,7 @@ func withFlavorModules(s cli.Spec) cli.Spec {
 // trafficcmd.DefaultDeps 的值，否则 personal 产物会在不相关的路径上偏离 distribution（
 // TestFlavorTrafficDepsKeepsProductionWiring 守住这一点）。
 //
-// 工厂按进程 HOME 解析 `go-v1/personal/regex/stats.ndjson`，每次 search/wait 新建一个记录器，
+// 工厂按进程 HOME 解析 `.w2x/personal/regex/stats.ndjson`，每次 search/wait 新建一个记录器，
 // 命令结束（成功、usage 错误、求值超时、取消）时 flush 一行。写失败被 sink 吞掉，不改变命令输出
 // 与退出码；distribution 没有这个钩子，因此不产生任何统计文件。
 func flavorTrafficDeps(deps trafficcmd.Deps) trafficcmd.Deps {
@@ -37,7 +37,7 @@ func flavorTrafficDeps(deps trafficcmd.Deps) trafficcmd.Deps {
 // flavorDiagnostics 在 personal 产物里接入诊断写完后的 Whistle 资源采样钩子。
 //
 // 复用同一次只读目标解析与读到的 state，在命令输出与诊断事件写完之后按 10 分钟节流采一次
-// Whistle 进程树资源到 `go-v1/personal/whistle/samples.ndjson`；失败一律吞掉。
+// Whistle 进程树资源到 `.w2x/personal/whistle/samples.ndjson`；失败一律吞掉。
 func flavorDiagnostics() cli.CommandDiagnostics {
 	return diagnostics.DefaultWithAfterAppend(whistlesample.DefaultHook())
 }

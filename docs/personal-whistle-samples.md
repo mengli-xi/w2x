@@ -31,7 +31,7 @@ attachment，不取锁、不修复）读到的 Session 处于 `running`，且当
 ## 2. 存储与轮转
 
 ```text
-<HOME>/.w2x/go-v1/personal/
+<HOME>/.w2x/personal/
 └── whistle/
     ├── samples.ndjson     # 活动文件，单文件上限 1 MiB
     └── samples.ndjson.1   # 轮转后的上一份
@@ -43,7 +43,7 @@ attachment，不取锁、不修复）读到的 Session 处于 `running`，且当
   异常大文件直接删除而不挤掉正常上一份。
 - 每次追加用一次 `O_APPEND` `write` 写完一整行，不 `fsync`。
 - `session kill` 与 `session stop` 均不删除这份文件（它位于 `personal/` 目录，不在 Session 目录内），需要
-  清理时由用户手动删除 `~/.w2x/go-v1/personal/whistle/`。
+  清理时由用户手动删除 `~/.w2x/personal/whistle/`。
 
 ## 3. 样本格式
 

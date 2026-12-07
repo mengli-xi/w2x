@@ -30,12 +30,12 @@ func supportedVersion(version string) (SupportedVersion, bool) {
 	return SupportedVersion{}, false
 }
 
-// managedRoot 返回 w2x 私有 Whistle 安装目录：<home>/.w2x/go-v1/runtime/whistle/<version>。
+// managedRoot 返回 w2x 私有 Whistle 安装目录：<home>/.w2x/runtime/whistle/<version>。
 //
 // 它只管理自己的目录，不碰用户已有的 w2、~/.WhistleAppData 或安装目录之外的其他数据。
 // 目录里是一份完整的 npm 工程：<root>/package.json + package-lock.json + node_modules/whistle。
 func managedRoot(home, version string) string {
-	return filepath.Join(home, ".w2x", "go-v1", "runtime", "whistle", version)
+	return filepath.Join(home, ".w2x", "runtime", "whistle", version)
 }
 
 // managedPackageDir 返回私有安装里 whistle 包自身的目录。

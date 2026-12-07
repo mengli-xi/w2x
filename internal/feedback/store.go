@@ -200,7 +200,7 @@ func (s *Store) acquire(ctx context.Context, operationID string) (*lock.Handle, 
 	return nil, writeFailure(reason, extra)
 }
 
-// ensureDirectory 创建并校验 go-v1/personal/feedback 的整个 owned 目录链。
+// ensureDirectory 创建并校验 .w2x/personal/feedback 的整个 owned 目录链。
 //
 // 每一级都要求是真实目录且权限收敛为 0700；符号链接或类型不符立即失败，绝不沿链接写入。
 func (s *Store) ensureDirectory() error {

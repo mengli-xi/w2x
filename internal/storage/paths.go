@@ -1,6 +1,6 @@
 // Package storage 定义 w2x 的本地状态布局，以及安全文件读写和严格 JSON 解码原语。
 //
-// 状态根固定为 <HOME>/.w2x/go-v1；HOME 由调用方注入，本包不读环境变量，也不提供
+// 状态根固定为 <HOME>/.w2x；HOME 由调用方注入，本包不读环境变量，也不提供
 // 根目录覆盖开关。包内只做路径解析与文件系统原语，不定义 session.json 等业务 schema、不启动进程、
 // 不创建目录之外的其他副作用。需要建目录时调用方必须显式调用 Ensure* / Create* 函数。
 package storage
@@ -10,14 +10,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 )
 
 const (
-	// baseDirName 是 w2x 工具目录名；Session 状态只允许位于其下的 go-v1 namespace。
+	// baseDirName 是固定的 w2x 状态目录名。
 	baseDirName = ".w2x"
-	// namespaceDirName 是固定的状态命名空间；已有状态与索引依赖此布局。
-	namespaceDirName = "go-v1"
 
 	sessionsDirName   = "sessions"
 	namesDirName      = "names"
@@ -39,7 +38,7 @@ const (
 
 	// personalDirName 是 personal 产物独占的本地数据根（feedback、正则统计、Whistle 采样）。
 	//
-	// 它放在 go-v1 之下而不是单独命名空间：personal 数据仍然属于 w2x 的状态，distribution
+	// 它与 Session 共用状态根：personal 数据仍然属于 w2x 的状态，distribution
 	// 只是不读不写它。这样删除/搬迁 Go 状态时 personal 数据跟着一起走，不会变成没有归属的残留。
 	personalDirName = "personal"
 	// personalFeedbackDirName 存放本地 feedback 条目。
@@ -68,7 +67,7 @@ const (
 	lockOwnerFileName = "owner.json"
 )
 
-// Paths 是 <HOME>/.w2x/go-v1 的纯路径布局。
+// Paths 是 <HOME>/.w2x 的纯路径布局。
 //
 // 它只在构造时校验绝对路径，不访问文件系统；所有动态段必须经过语法校验后再拼成直接子路径，
 // 避免调用方拼出路径穿越。需要真正创建目录时显式调用 EnsureRoot 或本包的 Ensure* 函数。
@@ -94,7 +93,7 @@ func NewPaths(home string) (Paths, error) {
 		return Paths{}, errors.New("storage: home must not be the filesystem root")
 	}
 	base := filepath.Join(cleanHome, baseDirName)
-	return Paths{home: cleanHome, base: base, root: filepath.Join(base, namespaceDirName)}, nil
+	return Paths{home: cleanHome, base: base, root: base}, nil
 }
 
 // Home 返回注入的 HOME，供调用方在同一路径上做别的安全校验。
@@ -103,7 +102,7 @@ func (p Paths) Home() string { return p.home }
 // Base 返回 <HOME>/.w2x。
 func (p Paths) Base() string { return p.base }
 
-// Root 返回 <HOME>/.w2x/go-v1。
+// Root 返回 <HOME>/.w2x。
 func (p Paths) Root() string { return p.root }
 
 // SessionsRoot 返回每个 Session 的归属根目录。
@@ -187,23 +186,23 @@ func (p Paths) ReceiptsRoot() string { return filepath.Join(p.root, receiptsDirN
 // RuntimeRoot 返回运行期临时数据目录（starting metadata、生成配置等）。
 func (p Paths) RuntimeRoot() string { return filepath.Join(p.root, runtimeDirName) }
 
-// PersonalRoot 返回 personal 产物的本地数据根（`go-v1/personal`）。
+// PersonalRoot 返回 personal 产物的本地数据根（`.w2x/personal`）。
 //
 // 只有带 `personal` build tag 的产物才允许读写这个目录；本函数只给路径，不创建目录，也不判断当前
 // flavor——flavor 判定属于调用方的编译期责任，storage 不读环境或构建信息。
 func (p Paths) PersonalRoot() string { return filepath.Join(p.root, personalDirName) }
 
-// PersonalFeedbackDir 返回本地 feedback 目录（`go-v1/personal/feedback`）。
+// PersonalFeedbackDir 返回本地 feedback 目录（`.w2x/personal/feedback`）。
 func (p Paths) PersonalFeedbackDir() string {
 	return filepath.Join(p.PersonalRoot(), personalFeedbackDirName)
 }
 
-// PersonalRegexDir 返回正则专项统计目录（`go-v1/personal/regex`）。
+// PersonalRegexDir 返回正则专项统计目录（`.w2x/personal/regex`）。
 func (p Paths) PersonalRegexDir() string {
 	return filepath.Join(p.PersonalRoot(), personalRegexDirName)
 }
 
-// PersonalWhistleDir 返回 Whistle 资源采样目录（`go-v1/personal/whistle`）。
+// PersonalWhistleDir 返回 Whistle 资源采样目录（`.w2x/personal/whistle`）。
 func (p Paths) PersonalWhistleDir() string {
 	return filepath.Join(p.PersonalRoot(), personalWhistleDirName)
 }
@@ -238,12 +237,17 @@ func (p Paths) ObserversFile(sessionID, observationID string) (string, error) {
 	return directChild(directory, observationID+".json")
 }
 
-// EnsureRoot 创建并校验 <HOME>/.w2x 与 go-v1 两级 owned 目录。
+// EnsureRoot 创建并校验 <HOME>/.w2x owned 目录。
 //
-// HOME 本身属于调用方环境，允许是符号链接；从 .w2x 起的两级都是 w2x owned 路径，必须是真实目录，
-// 权限收敛为 0700。任何一级是符号链接或类型不对都会失败，且不会沿链接写入。
+// HOME 允许是符号链接；.w2x 必须是当前用户拥有的真实目录，不沿链接写入或修改别人的权限。
+// 新建固定使用 0700；已有目录只去掉 group/other 位，不增加 owner 权限。
+// 权限收紧不另写诊断文件，也不输出进度。
 func (p Paths) EnsureRoot() error {
-	return EnsurePrivateDirectoryChain(p.home, baseDirName, namespaceDirName)
+	if err := os.Mkdir(p.root, PrivateDirectoryMode); err != nil && !errors.Is(err, os.ErrExist) {
+		return err
+	}
+	_, err := SecureStateRoot(p.root)
+	return err
 }
 
 // LockDirectory 返回 canonical 锁目录。

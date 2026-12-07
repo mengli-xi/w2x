@@ -24,7 +24,9 @@ func TestStopRecovers733a070Wire(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			text := strings.ReplaceAll(string(data), "@ENCODED_HOME@", url.QueryEscape(h.home))
+			// 保留历史文件的 wire 形状；恢复测试在当前根构造同一组 checkpoint，不要求产品兼容旧路径。
+			text := strings.ReplaceAll(string(data), "@HOME@/.w2x/go-v1", h.paths.Root())
+			text = strings.ReplaceAll(text, "@ENCODED_HOME@", url.QueryEscape(h.home))
 			data = []byte(strings.ReplaceAll(text, "@HOME@", h.home))
 			state, err := session.DecodeState(data)
 			if err != nil {

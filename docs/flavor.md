@@ -67,7 +67,7 @@ distribution 只输出版本号；personal 只追加 ` (personal)` 后缀，版�
 personal 数据放在状态根之下，随状态一起搬迁，不进独立的顶层命名空间：
 
 ```
-<HOME>/.w2x/go-v1/personal/
+<HOME>/.w2x/personal/
 ├── feedback/            # feedback 条目：<feedbackId>.json，目录 0700、文件 0600
 ├── regex/
 │   └── stats.ndjson     # 正则专项统计，1 MiB 轮转、保留上一份

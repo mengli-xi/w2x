@@ -38,7 +38,7 @@ func (c *fixedClock) Now() time.Time {
 	return current
 }
 
-// harness 是一套隔离的 go-v1 布局 + 真实 state 仓库。
+// harness 是一套隔离的状态布局 + 真实 state 仓库。
 type harness struct {
 	home   string
 	paths  storage.Paths

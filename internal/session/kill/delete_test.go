@@ -191,7 +191,7 @@ func TestDeleteOperationsRejectsSymlink(t *testing.T) {
 // TestKillPreservesOutOfScopeResources 覆盖删除范围之外的文件仍然存在。
 //
 // 这是本工作包最关键的负向断言：Whistle 全局 CA、另一个 storage、另一个 Session 的数据、锁目录与
-// `~/.w2x` 下 `go-v1/` namespace 之外的数据都不属于本次 kill。
+// `~/.w2x` 下不属于本 Session 的数据都不属于本次 kill。
 func TestKillPreservesOutOfScopeResources(t *testing.T) {
 	h := newHarness(t)
 	target, targetPlan := h.seedStopped("in-scope")
@@ -212,8 +212,8 @@ func TestKillPreservesOutOfScopeResources(t *testing.T) {
 	if err := os.WriteFile(globalPlugin, []byte("plugin"), 0o600); err != nil {
 		t.Fatalf("write plugin: %v", err)
 	}
-	// 模拟状态 namespace 之外的既有数据。
-	outsideFile := filepath.Join(h.home, ".w2x", "sessions", target.ID, "session.json")
+	// 模拟独立保存、卸载和 kill 都不得删除的用户 profile。
+	outsideFile := filepath.Join(h.home, ".w2x", "profiles", "preserved.json")
 	if err := os.MkdirAll(filepath.Dir(outsideFile), 0o700); err != nil {
 		t.Fatalf("mkdir outside namespace: %v", err)
 	}

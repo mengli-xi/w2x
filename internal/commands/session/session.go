@@ -81,7 +81,7 @@ type Deps struct {
 	ResolveQuery func(ctx context.Context) (query.Deps, error)
 }
 
-// DefaultDeps 组装生产依赖：HOME 派生的 go-v1 布局、真实目录锁、proc 适配器与安装解析。
+// DefaultDeps 组装生产依赖：HOME 派生的状态布局、真实目录锁、proc 适配器与安装解析。
 func DefaultDeps() Deps {
 	return Deps{
 		Resolve:          defaultResolve,
@@ -658,7 +658,7 @@ func KillModule(deps Deps) cli.Module {
 				"the command returns SESSION_KILL_INCOMPLETE with the same retry argv; re-running it continues " +
 				"from the pending batch. A UUID that was already deleted returns exit 0, changed=false and " +
 				"SESSION_ALREADY_KILLED.\n\n" +
-				"The only thing left behind is a non-sensitive kill receipt under the w2x go-v1 receipts " +
+				"The only thing left behind is a non-sensitive kill receipt under the w2x receipts " +
 				"directory: no identity nonce, generated config, request content or internal path. `--force` only " +
 				"bypasses the multiple-workspace guard; it never bypasses ownership or path safety. " +
 				"SESSION_KILL_INCOMPLETE at pendingStep process includes this stop's residuals; an empty array does not prove the process is gone." + identityRetryHelp

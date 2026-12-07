@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	"os"
+
 	"w2x/internal/cli"
 	profilecmd "w2x/internal/commands/profile"
 	"w2x/internal/commands/record"
@@ -10,9 +13,35 @@ import (
 	skillcmd "w2x/internal/commands/skills"
 	trafficcmd "w2x/internal/commands/traffic"
 	"w2x/internal/commands/values"
+	"w2x/internal/protocol"
 	"w2x/internal/skillinstall"
+	"w2x/internal/storage"
 	"w2x/internal/whistle/install"
 )
+
+// prepareStateRoot 在诊断和业务访问前校验现有状态根；不创建目录，skills 不访问状态根。
+func prepareStateRoot(_ context.Context, path []string) error {
+	if path[0] == "skills" {
+		return nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	paths, err := storage.NewPaths(home)
+	if err != nil {
+		return err
+	}
+	if _, err := storage.SecureStateRoot(paths.Root()); err != nil && !os.IsNotExist(err) {
+		return protocol.NewError(protocol.CategoryOperational, "STATE_ROOT_UNSAFE",
+			"State root must be a real directory owned by the current user with owner access",
+			protocol.Object{"path": paths.Root(), "reasonCode": storage.ReasonOf(err)}).WithHints(protocol.Hint{
+			Code: "STATE_ROOT_RECOVERY", Kind: protocol.HintRecovery,
+			Message: "Inspect the state root type, owner and owner permissions. Do not replace it with a symlink or change another user's directory; group/other permissions are tightened automatically on owned directories.",
+		})
+	}
+	return nil
+}
 
 // spec 组装两种 flavor 共有的命令。personal 专属命令在 spec_personal.go 里追加。
 func spec() cli.Spec {
@@ -36,7 +65,8 @@ func spec() cli.Spec {
 	// skills 两种 flavor 都注册；install 只装发现入口，完整指南仍从当前二进制读取。
 	modules = append(modules, skillcmd.Module(skillcmd.DefaultDeps()), skillcmd.InstallModule(skillinstall.DefaultDeps()))
 	return withFlavorModules(cli.Spec{
-		Modules: modules,
+		BeforeCommand: prepareStateRoot,
+		Modules:       modules,
 		Groups: []cli.Group{
 			session.Group(),
 			rules.Group(),

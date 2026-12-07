@@ -130,7 +130,7 @@ stop 没有证明 Complete；它可能来自身份未知、仍存活的主/子�
 | `process` | `proc.Stop`（所有权证明 → 发现一次子孙并复核 lineage/birth 后 SIGTERM → `w2 stop -S <storage>` → 有界确认退出） | 已证明 absent 时不发 signal；任何 residual 都让本批停在 pending |
 | `storage` | `<customDirsRoot>/<encodeURIComponent(logicalStorage)>` | basename 含本 Session UUID；父目录 = 冻结 customDirsRoot；非 symlink；`storage.RemoveOwnedDirectory` 的层数/条目/类型上限 |
 | `runtime` | generated config、canonical Starting metadata、error file，以及 `runtime/observers/<uuid>/` 观察者状态目录 | 每个路径必须在 `runtime/` 之下；非 symlink 普通文件/目录或不存在的路径。观察者目录由 `storage.RemoveOwnedDirectory` 逐层校验，符号链接或非普通文件让整批 fail closed（ADR 0019 R33） |
-| `operations` | `operations/<uuid>` | basename = UUID，父目录是 go-v1 owned 根；非 symlink |
+| `operations` | `operations/<uuid>` | basename = UUID，父目录是 w2x owned operations 根；非 symlink |
 | `config` | `sessions/<uuid>/{rules,values,records}`（检查点 2 的 Rules/Values/Record 子树，含 Round 账本） | 每个 basename 是固定配置目录名；父目录 = 本 Session 目录；非 symlink；有界递归（深度 8、单层 8192、总计 100k 条），超出即 fail closed |
 | `state` | 先 detach-all（删除全部 workspace binding 并清空 reverse index），再删除 `sessions/<uuid>/diagnostics/`（owned 目录规则），然后删除 `session.json` + 空目录（unlink → fsync → rmdir → fsync 父目录） | binding 走同一 attachment 事务协议；目录内只允许 `session.json`、已知配置目录名与 `diagnostics`；其他未登记内容仍 fail closed。`diagnostics` 必须在 `rmdir` 之前删掉，否则目录非空会让本批次失败 |
 
@@ -149,7 +149,7 @@ schema 不变，诊断删除的结果记在既有的 `resources.state` 里。如
 `rmdir` 会失败并让 kill 返回 `SESSION_KILL_INCOMPLETE`；同一 UUID 重试即收敛。
 
 **绝不删除**：Whistle 全局 CA、全局 plugin 安装、其他 storage、其他 Session 的 state/name/binding、
-`~/.w2x` 下 `go-v1/` namespace 之外的任何东西，以及 go-v1 的 `locks/`、`receipts/`、`runtime/` 根目录本身。
+`~/.w2x` 下不属于目标 Session 的任何东西（包括 `profiles/`、personal 数据），以及 `locks/`、`receipts/`、`runtime/` 根目录本身。
 单测 `TestKillPreservesOutOfScopeResources` 专门断言这些文件在 kill 之后仍然存在。
 
 - 任一批次无法在预算内证明完成 ⇒ `SESSION_KILL_INCOMPLETE`：保留 `killing`/checkpoint，details 含
@@ -208,7 +208,7 @@ kill 不因 open Round 而拒绝，但也不会把 Round 声明成正常完成�
 
 ## 5. kill receipt
 
-- 账本：`<HOME>/.w2x/go-v1/receipts/kill-receipts.json`，`0600`、原子写、只由 `kill-audit` 锁保护。
+- 账本：`<HOME>/.w2x/receipts/kill-receipts.json`，`0600`、原子写、只由 `kill-audit` 锁保护。
 - schema `schemaVersion: 2`，字段顺序固定、严格解码（重复 key/未知字段/尾随内容/规范形状不符都拒绝，
   重新编码逐字节比较）。写出一律是 v2。
 - 单条上限 256 KiB，整本上限 10 MiB；`attempts` ≤ 20、`warningCodes` ≤ 20、`detachedWorkspaces` ≤ 32、

@@ -40,7 +40,7 @@ type Locks interface {
 //
 // Paths、Locks 必填；Clock/Identity 为零值时使用生产默认实现，PID 为零时使用当前进程 PID。
 type Options struct {
-	// Paths 是 <HOME>/.w2x/go-v1 布局（回执文件固定在其 receipts/ 下）。
+	// Paths 是 <HOME>/.w2x 布局（回执文件固定在其 receipts/ 下）。
 	Paths storage.Paths
 	// Locks 是 kill-audit 锁端口。
 	Locks Locks
@@ -111,7 +111,7 @@ func (s *Store) FilePath() (string, error) {
 	return filepath.Join(root, receiptFileName), nil
 }
 
-// receiptsRoot 返回回执目录并校验它是 go-v1 的直接子目录。
+// receiptsRoot 返回回执目录并校验它是状态根的直接子目录。
 func (s *Store) receiptsRoot() (string, error) {
 	root := s.paths.Root()
 	receipts := s.paths.ReceiptsRoot()

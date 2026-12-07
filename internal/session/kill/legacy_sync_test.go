@@ -26,7 +26,9 @@ func TestKillRecovers733a070Wire(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				text := strings.ReplaceAll(string(data), "@ENCODED_HOME@", url.QueryEscape(h.home))
+				// 原始 state/receipt 夹具不改；测试在新根构造相同 wire 进度，保留摘要和恢复断言。
+				text := strings.ReplaceAll(string(data), "@HOME@/.w2x/go-v1", h.paths.Root())
+				text = strings.ReplaceAll(text, "@ENCODED_HOME@", url.QueryEscape(h.home))
 				return []byte(strings.ReplaceAll(text, "@HOME@", h.home))
 			}
 			statePath, _ := h.repo.StatePath(running.ID)

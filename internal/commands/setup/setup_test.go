@@ -136,7 +136,7 @@ func TestSetupInstallsThenReportsInstallation(t *testing.T) {
 	data := envelope["data"].(map[string]any)
 	whistle := data["whistle"].(map[string]any)
 	node := data["node"].(map[string]any)
-	packageRoot := filepath.Join(deps.Home, ".w2x", "go-v1", "runtime", "whistle", "2.10.9", "node_modules", "whistle")
+	packageRoot := filepath.Join(deps.Home, ".w2x", "runtime", "whistle", "2.10.9", "node_modules", "whistle")
 	if data["changed"] != true {
 		t.Fatalf("changed = %v", data["changed"])
 	}

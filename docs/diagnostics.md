@@ -15,14 +15,14 @@
 ## 1. 位置与产出
 
 ```text
-<HOME>/.w2x/go-v1/sessions/<uuid>/diagnostics/
+<HOME>/.w2x/sessions/<uuid>/diagnostics/
 ├── events.ndjson      # 当前文件，单文件上限 3 MiB
 └── events.1.ndjson    # 上一份轮转（存在时才有）
 ```
 
 - 目录 `0700`、文件 `0600`，都是 w2x owned 路径：诊断目录被换成符号链接、当前文件被换成符号链接或
   非普通文件时一律拒绝写入（不跟随链接、不创建到链接目标里）。
-- 文件名固定为 `events.ndjson` / `events.1.ndjson`，位于 `go-v1/` 下的对应 Session 目录。
+- 文件名固定为 `events.ndjson` / `events.1.ndjson`，位于 `.w2x/` 下的对应 Session 目录。
 - 每个 Session 最多约 6 MiB（当前 + 上一份）。`session stop` 保留两个文件；`session kill` 随
   Session 目录一起删除（见 §5）。
 
@@ -228,13 +228,13 @@ w2x 不提供专门的解冻入口。
 
 ```bash
 # 最近 100 条（UUID 来自 `w2x session status <name-or-uuid>`）
-tail -n 100 "$HOME/.w2x/go-v1/sessions/<uuid>/diagnostics/events.ndjson"
+tail -n 100 "$HOME/.w2x/sessions/<uuid>/diagnostics/events.ndjson"
 
 # 只看失败
-grep '"status":"error"' "$HOME/.w2x/go-v1/sessions/<uuid>/diagnostics/events.ndjson"
+grep '"status":"error"' "$HOME/.w2x/sessions/<uuid>/diagnostics/events.ndjson"
 
 # 按命令统计耗时（需要 jq）
-jq -r '[.command.id, .durationMs] | @tsv' "$HOME/.w2x/go-v1/sessions/<uuid>/diagnostics/events.ndjson"
+jq -r '[.command.id, .durationMs] | @tsv' "$HOME/.w2x/sessions/<uuid>/diagnostics/events.ndjson"
 ```
 
 `sourceEpoch` 变了一个值表示 Session 期间重启过 Whistle（新的 incarnation）；同一个 epoch 下的日志才
@@ -252,7 +252,7 @@ make check
 - 解析不到 Session（无 selector/环境/attachment、未知 UUID、非法 selector、name 索引不可信）时
   Session 目录里没有诊断目录；
 - `session new`/`session list` 不写；命令结束时 Session 已删除不写、也不会重建目录；
-- 只读解析：解析前后整个 `go-v1` 树（路径、类型、内容摘要、mtime）逐字节相同；
+- 只读解析：解析前后整个 `.w2x` 状态树（路径、类型、内容摘要、mtime）逐字节相同；
 - 位置 selector 优先于 `W2X_SESSION`，`W2X_SESSION` 优先于 workspace attachment，workspace-only 命令
   忽略环境变量；
 - 轮转（保留一份、不产生第三代、不产生半行）、超限文件退休、并发追加不交错；

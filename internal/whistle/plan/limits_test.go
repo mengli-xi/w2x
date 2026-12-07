@@ -54,9 +54,9 @@ func TestBuildRejectsArtifactFileNameOverLimit(t *testing.T) {
 	}
 	options := testOptions(t)
 	options.Paths = paths
-	// 私有安装把 Whistle 包根放在 <HOME>/.w2x/go-v1/runtime 下，因此长 HOME 会直接拉长
+	// 私有安装把 Whistle 包根放在 <HOME>/.w2x/runtime 下，因此长 HOME 会直接拉长
 	// expectedMain，进而拉长两个 encodeURIComponent 派生文件名。
-	packageRoot := filepath.Join(longHome, ".w2x", "go-v1", "runtime", "whistle", "2.10.9", "node_modules", "whistle")
+	packageRoot := filepath.Join(longHome, ".w2x", "runtime", "whistle", "2.10.9", "node_modules", "whistle")
 	options.Installation.MainEntry = filepath.Join(packageRoot, "index.js")
 	options.Installation.CliEntry = filepath.Join(packageRoot, "bin", "whistle.js")
 	options.Installation.PackageRoot = packageRoot

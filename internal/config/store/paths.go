@@ -214,7 +214,7 @@ func revisionName(revision int) string {
 
 // ensureOwnerLayout 创建并校验 owned 目录链。
 //
-// 每一级都必须是真实目录（非符号链接）：从 go-v1 根到 rules/revisions 与 values/snapshots 的链条
+// 每一级都必须是真实目录（非符号链接）：从状态根到 rules/revisions 与 values/snapshots 的链条
 // 任何一级被替换成链接都会让后续写入落到别人的目录里。
 func (s *Store) ensureOwnerLayout(paths ownerPaths) error {
 	if err := s.paths.EnsureRoot(); err != nil {

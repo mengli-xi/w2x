@@ -584,7 +584,7 @@ func TestIntegrationTrafficWaitReportsSessionStop(t *testing.T) {
 		t.Fatalf("end meta = %v", meta)
 	}
 	// R33：正常结束、取消、失败都删除状态文件；目录本身保留到 session kill。
-	stateFile := filepath.Join(home, ".w2x", "go-v1", "runtime", "observers", sessionID, observationID+".json")
+	stateFile := filepath.Join(home, ".w2x", "runtime", "observers", sessionID, observationID+".json")
 	if _, err := os.Stat(stateFile); !os.IsNotExist(err) {
 		t.Fatalf("observer state file still exists after the failure: %v", err)
 	}

@@ -230,8 +230,11 @@ type Group struct {
 
 // Spec 是一次运行装配的全部命令。由 cmd/w2x 按 flavor 组装后传入，不使用包级注册表。
 type Spec struct {
-	Modules []Module
-	Groups  []Group
+	// BeforeCommand 在解析与格式决策成功后、诊断和业务访问状态前执行。
+	// help/version 不调用；生产装配用它校验现有状态根的安全性，失败按正常协议返回。
+	BeforeCommand func(context.Context, []string) error
+	Modules       []Module
+	Groups        []Group
 	// Diagnostics 是命令结束诊断钩子；nil 表示本产物不写诊断。
 	//
 	// 它只影响“是否追加一条诊断”，不影响命令树、输出格式或退出码；help、version、参数错误与格式
@@ -281,6 +284,13 @@ func Run(ctx context.Context, env Env, args []string, spec Spec) int {
 		return finish(w.WriteError(&desc, ferr, nil, ferrHints(ferr)), ferr.Category.ExitCode())
 	}
 	w := &protocol.Writer{Stdout: env.Stdout, Stderr: env.Stderr, Format: format, Pretty: flags.pretty}
+	if spec.BeforeCommand != nil {
+		if err := spec.BeforeCommand(ctx, p.module.Path); err != nil {
+			pe := protocol.FromError(err)
+			desc := p.module.Descriptor
+			return finish(w.WriteError(&desc, pe, nil, pe.Hints), pe.Category.ExitCode())
+		}
+	}
 	// 诊断钩子在这里开始：格式决策已经通过，业务执行还没开始，因此计时与“命令是否真的执行了”一致。
 	// 结束回调在输出写完（或输出失败）之后调用一次，钩子自身的失败不影响下面的退出码。
 	finishDiagnostics := beginDiagnostics(spec.Diagnostics, p, env)

@@ -42,7 +42,7 @@ type Removal struct {
 
 // EnsureRuntimeDirs 创建并校验 runtime/starting 与 runtime/configs。
 //
-// 只创建这两级固定目录；父级 <HOME>/.w2x/go-v1 必须已经由 storage 初始化。已存在的分量若
+// 只创建这两级固定目录；父级 <HOME>/.w2x 必须已经由 storage 初始化。已存在的分量若
 // 是符号链接或普通文件立即失败，避免把 config/metadata 写到链接指向的外部目录。
 func EnsureRuntimeDirs(p plan.Plan) error {
 	if err := p.Validate(); err != nil {

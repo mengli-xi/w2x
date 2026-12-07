@@ -101,7 +101,7 @@ type Registry interface {
 // 必填：Paths、Repository、Locks、Bindings、Registry、Identity。其余字段为零值时补生产默认值。
 // 本包不读环境变量、不读系统时间、不直接访问进程。
 type Deps struct {
-	// Paths 是 <HOME>/.w2x/go-v1 布局。
+	// Paths 是 <HOME>/.w2x 布局。
 	Paths storage.Paths
 	// Repository 是 session state 与 name 索引的持久化入口。
 	Repository *session.Repository

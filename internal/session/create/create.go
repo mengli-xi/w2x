@@ -161,7 +161,7 @@ type Deps struct {
 	Profiles func(context.Context, []string, bool) (*session.ProfileSelection, store.InitialContent, error)
 	// IdentityWait 注入身份重读退避；nil 使用可取消 timer。
 	IdentityWait func(context.Context, time.Duration) bool
-	// Paths 是 <HOME>/.w2x/go-v1 布局。
+	// Paths 是 <HOME>/.w2x 布局。
 	Paths storage.Paths
 	// Repository 是 session state 与 name 索引的持久化入口。
 	Repository *session.Repository

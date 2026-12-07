@@ -47,7 +47,7 @@ start -S <logical-storage> -p <port> -H 0.0.0.0 -M capture -R <req-cache-size>
 `WHISTLE_PLUGINS_PATH`、`NODE_OPTIONS`、`NODE_PATH`，然后固定：
 
 ```text
-STARTING_DATA_DIR = <HOME>/.w2x/go-v1/runtime/starting
+STARTING_DATA_DIR = <HOME>/.w2x/runtime/starting
 STARTING_EXEC_PATH = <冻结的 Node 可执行文件>
 WHISTLE_PATH = <真实环境下解析出的绝对 Whistle data base>
 ```
@@ -82,7 +82,7 @@ storageDir                 = <WHISTLE_PATH>/.whistle/custom_dirs/<E>
 运行时路径落点：
 
 - `STARTING_DATA_DIR` 与 configs 根从 `internal/storage.Paths.RuntimeRoot()` 派生，固定为
-  `<HOME>/.w2x/go-v1/runtime/{starting,configs}`。
+  `<HOME>/.w2x/runtime/{starting,configs}`。
 - generated config 使用 `configs/<candidate-id>.json`（单层），满足
   “绝对 `.json` + spawn 前 write-ahead + 精确删除”的要求。
 - w2x 在 `EnsureRuntimeDirs` 中预创建 `starting/.startingAppData`（0700）。starting 自己也会
@@ -93,7 +93,7 @@ storageDir                 = <WHISTLE_PATH>/.whistle/custom_dirs/<E>
 | 事实 | 处理 |
 | --- | --- |
 | `metadataFile`、`legacyMetadataFallbackFile`、`errorFile` 的文件名都是单段路径，macOS/Linux 的 NAME_MAX 是 255 字节 | `plan.Validate` 逐项测量 `filepath.Base` 的字节数；任一项超限返回 `*plan.ArtifactNameTooLongError` |
-| 超限由 HOME 或 Whistle 安装路径过长引起（私有安装把包根放在 `<HOME>/.w2x/go-v1/runtime` 下） | 对外映射为 `WHISTLE_RUNTIME_PATH_TOO_LONG`（operational / exit 1），details 给出超限条目的稳定标签、实际字节数与上限；hint 指向“换更短 HOME”或“让 PATH 上 2.10.9 的 `w2` 生效” |
+| 超限由 HOME 或 Whistle 安装路径过长引起（私有安装把包根放在 `<HOME>/.w2x/runtime` 下） | 对外映射为 `WHISTLE_RUNTIME_PATH_TOO_LONG`（operational / exit 1），details 给出超限条目的稳定标签、实际字节数与上限；hint 指向“换更短 HOME”或“让 PATH 上 2.10.9 的 `w2` 生效” |
 | 检查必须在任何副作用之前 | `plan.Build` 末尾即调用 `Validate`，`session new`/`session start` 都在写 config、spawn 之前失败；超限时不会创建 runtime 目录或不写任何 artifact |
 | spawn 前的 artifact 检查需要区分“已存在”和“无法检查” | `proc.CheckCandidateArtifactsAbsent` 返回 `*proc.ArtifactPresentError` 或 `*proc.ArtifactInspectError`；调用方分别报 `CANDIDATE_ARTIFACTS_PRESENT` 与 `ARTIFACT_UNREADABLE`，不再把权限/长度等 lstat 失败折叠成“已存在” |
 
@@ -318,7 +318,7 @@ code、输出 schema 与 dataVersion 不变。
 | 版本处理 | 只支持 2.10.9，版本不符直接失败 |
 | storage prefix | `w2x-go1-<uuid>-<hex>` |
 | config 路径 | `runtime/configs/<candidate>.json` |
-| starting 目录 | `<HOME>/.w2x/go-v1/runtime/starting` |
+| starting 目录 | `<HOME>/.w2x/runtime/starting` |
 | `disabledPlugins` 值 | 2.10.9 实际写数字 `1`；接受 bool/number/string/null 的 JS truthiness |
 | status `ec` | 2.10.9 不返回 `ec`；实现不要求 |
 | `get-data` shape | 接受 `wName` 等 additive 字段，忽略未知字段 |

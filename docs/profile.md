@@ -37,7 +37,7 @@
 
 - 文件编辑 selector 必须写完整 `global/<name>` 或 `project/<name>`；session new 另接受无歧义裸名（见 §6）。名字复用 Record name 文法，
   1–64 个小写 ASCII 字母/数字/`-`、首尾字母或数字、UUID v4 形状保留，不 trim/lowercase。
-- 全局：`<HOME>/.w2x/profiles/<name>.json`，**不放进 go-v1**。
+- 全局：`<HOME>/.w2x/profiles/<name>.json`，**卸载时保留**。
 - 项目：当前目录 realpath 向上查找，第一个有 `.w2x/profiles/` 目录的祖先即项目目录。
   跳过 HOME 本身，但继续向 HOME 的祖先直到文件系统根；找到目录即固定，不按文件是否存在继续回退。
 - 没找到项目目录：普通 show/edit/remove 报 `PROFILE_NOT_FOUND`（path 为 cwd realpath 下的预期路径）；
@@ -115,7 +115,7 @@ rules/values 带 `--profile` 的输出：
 
 ## 5. 锁、原子写与错误
 
-锁路径为 `<HOME>/.w2x/go-v1/locks/profile-<sha256(canonical绝对文件路径)>.lock`；父目录已 realpath，
+锁路径为 `<HOME>/.w2x/locks/profile-<sha256(canonical绝对文件路径)>.lock`；父目录已 realpath，
 目标文件本身不允许符号链接。闸门/artifact 沿用 `internal/storage/lock`，不在项目里写锁。
 同文件 create/remove/save/编辑在同一把锁内完成“读、变换、验证、写”。等待与取消沿用通用 10 s 预算；
 副作用开始后同步完成文件收尾，不遗弃后台 mutation。发布前复核 lock ownership，temp + fsync + rename +

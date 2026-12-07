@@ -75,7 +75,7 @@ type Entry struct {
 
 // ReaderDeps 是 Reader 的依赖。
 type ReaderDeps struct {
-	// Paths 是 go-v1 状态布局。
+	// Paths 是固定状态布局。
 	Paths storage.Paths
 	// Identity 是进程身份端口，用来判断观察者是否还活着；必填。
 	Identity process.Identity

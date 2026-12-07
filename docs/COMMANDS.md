@@ -2,6 +2,12 @@
 
 状态：已实现命令与输出契约；明确标为推迟的能力不注册。profile、规则优先级与 method/status 完全相等以 [ADR 0021](adr/0021-profile-priority-exact-filter.md) 为准。
 
+状态根为 `<HOME>/.w2x`，不自动迁移或识别旧目录；升级前用旧版本 stop 或 kill 全部 Session。
+使用状态的命令在诊断与业务访问前校验已有根：须为当前用户拥有的真实目录并具备 owner 的 0700 权限，
+group/other 权限位自动移除，不另写诊断文件。类型、属主或 owner 权限不符返回 operational / exit 1 的
+`STATE_ROOT_UNSAFE`，details 包含 `path/reasonCode`，hint 为 `STATE_ROOT_RECOVERY`。help/version、参数错误和
+离线 skills 不访问状态根；新建根使用 0700。具体原因码见 [状态基础](state-foundation.md)。
+
 > **2026-11-04 修订**：开工前的用户决定和工程修订见 [ADR 0016](adr/0016-implementation-revisions.md)，与本文冲突时以 ADR 0016 为准。涉及：`w2x setup` 安装 Whistle、支持矩阵只有 2.10.9、发现阶段下推与两段式读取、5s 核对并入轮询循环、正则改为进程内执行、`session status --wait` 推迟、性能监控、按检查点交付。
 
 ## 1. 命令面
@@ -298,7 +304,7 @@ list 的 maxItems/maxBytes/itemBytes 为 256 / 4 MiB / 64 KiB。
 rules/values 的新 profile scope 输出 `scope:"profile"/profile/path/digest`，不含 revision/updatedAt，
 规则 item 有 priority、无 layer；Value 的单值摘要叫 `valueDigest`，`digest` 固定为整份 profile 摘要，
 reference 指未来注入后的 Session key。原 Session/Record 字段不变、既有 descriptor 不升版。
-内容未变 `changed:false`，不重写文件。文件锁只放 go-v1 状态目录，按 canonical 文件路径 sha256 派生，
+内容未变 `changed:false`，不重写文件。文件锁只放 .w2x 状态目录，按 canonical 文件路径 sha256 派生，
 读改写在锁内完成。文件锁忙与 Rules/Record 一样直接返回 `SESSION_LOCKED`（operational / 1，
 可重试、profile 文案），保留 `reasonCode`/`waitedMs` 并给出 level/name/path，不再包装为
 `PROFILE_IO_FAILED`；取消及非 busy 锁失败不变。读取允许 0644 等只读开放权限，只拒绝 group/other 可写；新文件仍 0600。损坏错误给出 remove --force
@@ -545,7 +551,7 @@ w2x feedback --file <path|->
 - 输入上限 16 KiB，严格 UTF-8 与严格 JSON：重复 key、未知字段、类型不符、尾随内容、空文档都拒绝；`null` 按缺失处理，可选字段出现时不能为空。字段字符上限：summary 200、expected 1000、actual 1000、reproduction 4000、errorCode 100、command 4096、impact 1000；sessionId 是小写 UUID v4 语法。
 - 校验失败统一 `FEEDBACK_INPUT_INVALID`（usage，exit 2），details 只有 `field`、`reason` 与上限，不回显字段取值、文件路径或正文。
 - 版本、flavor、时间、feedbackId 由 CLI 添加（记录里还有 `schemaVersion: 1`）。SessionId 是报告上下文，不需要该会话仍存在，也不因此读取它的流量或配置。
-- 记录写在 `<HOME>/.w2x/go-v1/personal/feedback/<feedbackId>.json`：目录 0700、文件 0600，原子写（临时文件 + rename），已有反馈不修改、不轮转、不删除。单条上限 16 KiB、累计存储预算 16 MiB，作为内部默认而非新增公开配置面；达到预算报 `FEEDBACK_STORE_FULL`（operational，exit 1），不静默删除主动反馈。
+- 记录写在 `<HOME>/.w2x/personal/feedback/<feedbackId>.json`：目录 0700、文件 0600，原子写（临时文件 + rename），已有反馈不修改、不轮转、不删除。单条上限 16 KiB、累计存储预算 16 MiB，作为内部默认而非新增公开配置面；达到预算报 `FEEDBACK_STORE_FULL`（operational，exit 1），不静默删除主动反馈。
 - 预算检查与写入在 `feedback-budget` 锁的同一持有期内完成；进入预算锁前先经该锁资源的通用跨进程排队闸门（`locks/.gates/<sha256>.gate`，`flock`）排队，避免多进程同时发布 pending artifact 互相撤回。等闸门与等锁共享通用 10 秒有界预算，超时报 `FEEDBACK_WRITE_FAILED`（`reason=LOCK_BUSY`，`lockReason`/`waitedMs` 给出细节），不无限等待。写成功但锁释放未确认时回执仍成功并附 `FEEDBACK_LOCK_RELEASE_FAILED` warning。
 - 不提供未要求的反馈列表、导出、清空、远端上传等命令；回执返回实际本地存储位置，后续按需汇总。
 - 成功返回 `feedbackId/stored/path`，保存失败 exit 1 且没有回执，不声称已收集；反馈提交结果与原测试结果分开。其他存储失败是 `FEEDBACK_WRITE_FAILED`（operational，exit 1）。
@@ -562,7 +568,7 @@ descriptor `setup`、dataVersion 1、unary；没有位置参数和命令专属 f
 Whistle 2.10.9 + starting 8.0.3）装进 w2x 私有目录，然后报告最终解析到的安装。命令面其余部分（session、
 record、rules、values、traffic 等）仍按各自章节实现，不在本节范围内。
 
-- 安装位置：`<home>/.w2x/go-v1/runtime/whistle/<version>/`，里面是一份 npm 工程（内嵌 `package.json` +
+- 安装位置：`<home>/.w2x/runtime/whistle/<version>/`，里面是一份 npm 工程（内嵌 `package.json` +
   `package-lock.json`，全部传递依赖钉死），实际包目录是其中的 `node_modules/whistle`。不写全局 npm
   prefix、不改 PATH、不动用户已有的 `w2`、`~/.WhistleAppData`，不改动其他 Session 或用户数据。
 - 安装流程：同级临时目录执行 `npm ci --ignore-scripts --no-audit --no-fund` → 校验 Whistle 版本、

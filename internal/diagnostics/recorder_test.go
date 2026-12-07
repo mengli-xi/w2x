@@ -359,7 +359,7 @@ func TestRecorderResolvesEnvironmentBeforeWorkspace(t *testing.T) {
 	}
 }
 
-// TestRecorderResolutionIsReadOnly 覆盖只读解析：开始诊断前后 go-v1 目录逐字节相同。
+// TestRecorderResolutionIsReadOnly 覆盖只读解析：开始诊断前后状态目录逐字节相同。
 func TestRecorderResolutionIsReadOnly(t *testing.T) {
 	h := newHarness(t)
 	h.seedSession(t, fixtureRunningState)

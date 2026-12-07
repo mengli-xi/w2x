@@ -8,7 +8,7 @@
 
 | 编号 | 决定 |
 | ---- | ---- |
-| R36 | **提供 Session 命令诊断日志，两种 flavor 都有**。R12 定了「原故障诊断两版都有」，检查点 1–4 尚未实现。每条能解析到已有 Session 的命令结束时，向 `go-v1/sessions/<uuid>/diagnostics/events.ndjson` 追加一行：时间、版本、flavor、descriptor、成功或 category/code、耗时、lifecycle、sourceEpoch（运行代次）。目标 Session 的解析只读，不触发 attachment 修复；`session new`、`session list` 不记。单文件 3 MiB 轮转、保留上一份，每个 Session 最多约 6 MiB；`session stop` 保留，`session kill` 随 Session 目录一起删除。写失败不改命令输出和退出码。 |
+| R36 | **提供 Session 命令诊断日志，两种 flavor 都有**。R12 定了「原故障诊断两版都有」，检查点 1–4 尚未实现。每条能解析到已有 Session 的命令结束时，向 `.w2x/sessions/<uuid>/diagnostics/events.ndjson` 追加一行：时间、版本、flavor、descriptor、成功或 category/code、耗时、lifecycle、sourceEpoch（运行代次）。目标 Session 的解析只读，不触发 attachment 修复；`session new`、`session list` 不记。单文件 3 MiB 轮转、保留上一份，每个 Session 最多约 6 MiB；`session stop` 保留，`session kill` 随 Session 目录一起删除。写失败不改命令输出和退出码。 |
 | R37 | **`--version` 只给 personal 加标记**：distribution 仍只打印 `<version>`，personal 打印 `<version> (personal)`。 |
 | R38 | **feedback 增加两个可选字段 `command` 与 `impact`**。`command` 是 Agent 自己填写的完整命令行字符串，CLI 不自动抓取 argv，只做长度与 UTF-8 校验；personal skill 要求 Agent 填写前把凭据、token、Cookie、签名参数替换成 `<redacted>`。`impact` 写这个问题影响了任务的哪一步。必填仍是 `type/summary/expected/actual`；未知字段报 usage 错误，不静默丢弃。COMMANDS §1.5「禁止提交完整 argv」相应改为「完整命令可选，由 Agent 脱敏后填写，CLI 不自动抓取」。 |
 | R39 | **正则专项统计以命令为单位，每条带过滤式的 `traffic search`/`traffic wait` 结束时写一行**，不论有没有正则：时间、版本、descriptor、正则个数、每个正则的字段/flags/结果/不支持的构造、命令终态（成功，或 category/code，含求值超时）。不写正则源码、过滤式原文、URL、Session ID。这样「用到正则的命令占比」「不支持占比」「超时占比」都有分母。只在 personal 构建里产生。 |
@@ -23,8 +23,8 @@
 
 - **构建**：Makefile 两个目标清掉外部 build tag，构建后用 `go version -m` 校验产物：`bin/w2x` 带 `personal`、或 `bin/w2x-personal` 不带，都报错退出。personal 专属包只从带 `//go:build personal` 的文件 import，distribution 产物不链接它们；distribution 调用 `feedback` 是未注册命令（usage、exit 2、不落盘），不是隐藏帮助。
 - **`skills get`**：契约为 descriptor `skills.get`/1，unary，`--file` 默认 `SKILL.md`，data `skill/file/content/references`，text 输出原文。用 `go:embed` 把 `skills/use-w2x/` 编进二进制；personal 只新增文件（`references/feedback.md`）并在 SKILL.md 末尾追加一小节，distribution 产物里没有这些字节。distribution 读 personal 文件与读任意不存在的文件，得到完全相同的错误。用测试保证 skill 代码块里的命令路径与 flag 都在真实命令树里存在。
-- **feedback**：`w2x feedback --file <path|->`，descriptor `feedback.submit`/1。一条一个文件，存在 `go-v1/personal/feedback/<feedbackId>.json`，原子写，目录 0700、文件 0600，预算检查与写入在一把锁下完成；单条 16 KiB、累计 16 MiB，满了报 `FEEDBACK_STORE_FULL` 并保留已有反馈；严格 UTF-8 与严格 JSON（重复 key 拒绝）；`sessionId` 只做语法校验，不读 Session；回执 `feedbackId/stored/path`。不做列表、导出、清空。
-- **正则统计存储**：`go-v1/personal/regex/stats.ndjson`，1 MiB 轮转保留上一份，记录起始时间作为统计范围；被 `kill -9` 的命令不会写入，汇总时说明。写失败不影响命令。
+- **feedback**：`w2x feedback --file <path|->`，descriptor `feedback.submit`/1。一条一个文件，存在 `.w2x/personal/feedback/<feedbackId>.json`，原子写，目录 0700、文件 0600，预算检查与写入在一把锁下完成；单条 16 KiB、累计 16 MiB，满了报 `FEEDBACK_STORE_FULL` 并保留已有反馈；严格 UTF-8 与严格 JSON（重复 key 拒绝）；`sessionId` 只做语法校验，不读 Session；回执 `feedbackId/stored/path`。不做列表、导出、清空。
+- **正则统计存储**：`.w2x/personal/regex/stats.ndjson`，1 MiB 轮转保留上一份，记录起始时间作为统计范围；被 `kill -9` 的命令不会写入，汇总时说明。写失败不影响命令。
 - **skill 正文**：不写 ADR/R 编号；数据源、观察起点与生命周期限制集中写在 `references/commands.md` 一节。`matchedRules.operator` 的判读以实测为准（Whistle 源码里 `host` 有自己的 `host` 键，`statusCode`、`file` 等归到 `rule`）。Round 信息只能通过 `record status`/`record rounds` 查看，traffic 命令带 `--round` 报 `TRAFFIC_ROUND_UNSUPPORTED`。
 - **验收与回归**：feedback、`skills get`、正则统计在临时 HOME 里验收，不往用户真实的 personal 目录写测试数据。检查点 1–4 的验收脚本加 `W2X_BIN` 覆盖，用同一个 distribution 产物顺序重跑。会启动真实进程的性能实测与系统回归先后执行，各自把产物编到自己的临时目录。
 

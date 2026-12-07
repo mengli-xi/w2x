@@ -41,7 +41,7 @@ bash scripts/acceptance/checkpoint5.sh
 自己的临时目录（`make build BIN_DIR=<tmp>/bin`、`make build-personal BIN_DIR=<tmp>/bin`），不覆盖仓库
 `bin/`。
 
-默认使用真实 HOME：状态写在 `~/.w2x/go-v1/`，Session 的 Whistle storage 在真实 `WHISTLE_PATH` 下，
+默认使用真实 HOME：状态写在 `~/.w2x/`，Session 的 Whistle storage 在真实 `WHISTLE_PATH` 下，
 `session kill` 时删除。设 `W2X_CP<n>_HOME=<短路径目录>` 可整体换到临时 HOME 演练（同时把 `WHISTLE_PATH`
 放到该目录下），不碰真实环境。检查点 5 只有最后一节（`session new` 与诊断日志）跟随这个约定；前面几节
 始终使用自己的临时 HOME。
@@ -106,7 +106,7 @@ F 节及包含真实 Whistle 的完整脚本仍由宿主机执行（沙箱可能
 ## 6. 隔离与进程安全
 
 - A–E 节只写自己的临时 HOME（`<tmp>/home`、`<tmp>/fbhome`、`<tmp>/rxhome`、`<tmp>/distrxhome`），不读写
-  真实的 `~/.w2x/go-v1/personal`，也不改 `~/.WhistleAppData`。
+  真实的 `~/.w2x/personal`，也不改 `~/.WhistleAppData`。
 - 起过的 Session 只按 UUID 调 `w2x session kill`（它自己走 `internal/whistle/proc` 的 stop 路径）。脚本里没有
   `pkill`/`killall`，也不按命令行模式匹配杀进程。
 - 残留进程检查按本次 Session 的 storage 名（含 UUID）或脚本自己记录的 PID 判断，不会命中用户自己的

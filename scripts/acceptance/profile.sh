@@ -57,7 +57,7 @@ cleanup() {
   if [[ -n "$pending_name" ]]; then
     # new 没有成功回执时，只认本次随机名称的严格 UUID v4 索引。
     id="$(jq -er '.sessionId | select(test("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"))' \
-      "$HOME/.w2x/go-v1/names/$pending_name.json" 2>/dev/null)" || id=""
+      "$HOME/.w2x/names/$pending_name.json" 2>/dev/null)" || id=""
     if [[ -n "$id" ]]; then
       "$w2x" session kill "$id" >/dev/null 2>&1 || { keep=true; printf '清理失败：HOME=%s %s session kill %s\n' "$HOME" "$w2x" "$id" >&2; }
     fi
@@ -169,7 +169,7 @@ url="http://127.0.0.1:$http_port/profile"
 [[ "$(curl -fsS --noproxy '*' --max-time 3 "$url")" == origin ]] || fail '本地 HTTP 服务未就绪'
 
 step '新建 Session 并核对三个注入来源'
-[[ ! -e "$HOME/.w2x/go-v1/names/$session_name.json" ]] || fail '本次随机 Session 名已存在'
+[[ ! -e "$HOME/.w2x/names/$session_name.json" ]] || fail '本次随机 Session 名已存在'
 pending_name="$session_name"
 new_json="$("$w2x" session new "$session_name" --profile project/named --no-global-plugins)"
 session_id="$(printf '%s' "$new_json" | jq -er '.data.session.session.id')"
@@ -242,7 +242,7 @@ jq -e '.error.code == "FILTER_SYNTAX_INVALID" and .error.category == "usage" and
 pass '完全相等过滤与非法状态码断言通过'
 
 step '--no-default-profile 不自动注入；最后 kill 两个 Session'
-[[ ! -e "$HOME/.w2x/go-v1/names/$session_name-control.json" ]] || fail '对照 Session 名已存在'
+[[ ! -e "$HOME/.w2x/names/$session_name-control.json" ]] || fail '对照 Session 名已存在'
 pending_name="$session_name-control"
 control_json="$("$w2x" session new "$pending_name" --no-default-profile --no-global-plugins)"
 control_id="$(printf '%s' "$control_json" | jq -er '.data.session.session.id')"

@@ -215,7 +215,7 @@ func deleteObservers(paths storage.Paths, sessionID string) (killstore.ResourceS
 
 // deleteOperations 删除本 Session 的 operations 记账目录。
 //
-// go-v1 的 operations/ 是 w2x owned 根；本 Session 的条目 basename 必须恰好是 UUID。目录必须是非
+// 状态根的 operations/ 是 w2x owned 根；本 Session 的条目 basename 必须恰好是 UUID。目录必须是非
 // 符号链接目录，内容受 storage.RemoveOwnedDirectory 的层数/条目/类型上限约束。
 func deleteOperations(paths storage.Paths, sessionID string) deletion {
 	root := filepath.Clean(paths.OperationsRoot())

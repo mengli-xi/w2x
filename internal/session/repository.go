@@ -24,7 +24,7 @@ type LockAsserter interface {
 
 // RepositoryOptions 是 session 仓库的依赖注入点。
 type RepositoryOptions struct {
-	// Paths 是 go-v1 状态布局；必须由 storage.NewPaths 构造。
+	// Paths 是固定状态布局；必须由 storage.NewPaths 构造。
 	Paths storage.Paths
 	// Locks 是写前锁复核端口；必填，否则写入无法证明互斥。
 	Locks LockAsserter

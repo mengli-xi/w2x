@@ -42,7 +42,7 @@ type testEnv struct {
 	session string
 }
 
-// newTestEnv 建立临时 go-v1 布局并发布初始 canonical 状态。
+// newTestEnv 建立临时状态布局并发布初始 canonical 状态。
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
 	home := t.TempDir()

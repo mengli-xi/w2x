@@ -42,7 +42,7 @@ internal/session/attach/
 ## 2. 存储布局
 
 ```text
-<HOME>/.w2x/go-v1/
+<HOME>/.w2x/
   workspaces/<sha256(realpath(workspace))>/attachment.json   forward binding
   transactions/attachment-epoch.json                          epoch seqlock
   transactions/attachment.json                                write-ahead journal
@@ -51,7 +51,7 @@ internal/session/attach/
   sessions/<uuid>/session.json                                attachments 反向索引
 ```
 
-workspace 目录内不创建任何文件。所有状态路径来自 `internal/storage` 的固定 `go-v1/` 布局。
+workspace 目录内不创建任何文件。所有状态路径来自 `internal/storage` 的固定 `.w2x/` 布局。
 
 Forward binding（`schemaVersion: 1`，canonical JSON，≤ 8 KiB）：
 

@@ -11,9 +11,12 @@ w2x session stats <confirmed-uuid>
 W2X_SESSION=<uuid> w2x record list
 W2X_SESSION=<uuid> w2x rules list
 W2X_SESSION=<uuid> w2x values list
-# UUID 是 status 实际返回的 data.session.id；路径固定为 <HOME>/.w2x/go-v1/sessions/<uuid>/diagnostics/
-tail -n 100 "$HOME/.w2x/go-v1/sessions/<uuid>/diagnostics/events.ndjson"
+# UUID 是 status 实际返回的 data.session.id；路径固定为 <HOME>/.w2x/sessions/<uuid>/diagnostics/
+tail -n 100 "$HOME/.w2x/sessions/<uuid>/diagnostics/events.ndjson"
 ```
+
+当前用户拥有的 0755 状态根会自动收紧为 0700，不另写诊断文件；`STATE_ROOT_UNSAFE` 应核对
+根的属主、类型和 owner 权限。不要接管别人的目录或换成符号链接。
 
 使用 status 返回的不可变 UUID。每个能解析到已有 Session 的命令结束时，w2x 追加一行脱敏事件；它只记录 `schemaVersion`、`timestamp`、`w2xVersion`、`flavor`、`command.id`/`dataVersion`、`outcome`（成功，或稳定 `category`/`code`）、`durationMs`、`lifecycle`、`sourceEpoch`、`self`（本进程 `cpuMs` 与峰值 `maxRssBytes`）以及成功 `traffic.wait` 才出现的 `waitReason`（`matched`/`timeout`）。它特意不记录 argv、flag 值、过滤式与正则源码、路径、URL、headers、bodies、Cookie/token、Rule/Value 名称或内容、错误 message/details 和堆栈。
 

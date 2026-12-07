@@ -11,7 +11,7 @@ import (
 	"w2x/internal/storage"
 )
 
-// testPaths 构造临时 HOME 下的 go-v1 布局。
+// testPaths 构造临时 HOME 下的状态布局。
 func testPaths(t *testing.T) storage.Paths {
 	t.Helper()
 	paths, err := storage.NewPaths(t.TempDir())

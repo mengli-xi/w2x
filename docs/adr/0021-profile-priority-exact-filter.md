@@ -31,7 +31,7 @@
 
   `rules` 是数组，数组顺序就是写入顺序；`priority` 是层内相对值 0–999，省略时 500。规则名、Value 名沿用 Rule/Value name 文法；规则名加上注入前缀后仍要满足 64 字符上限，写入 profile 时就按前缀长度校验。
 - profile 名沿用 Record name 文法（`^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$`）。层级只有 `global`（全局）和 `project`（项目）。
-- 全局目录是 `<HOME>/.w2x/profiles/`，不放进 `go-v1/`：profile 是用户编辑的配置，不随状态布局版本走。
+- 全局目录是 `<HOME>/.w2x/profiles/`，与 Session 状态同级：profile 是用户编辑的配置，卸载时单独保留。
 - 项目目录：从当前目录的 realpath 往上找，第一个含 `.w2x/profiles/` 目录的祖先；跳过 `<HOME>` 本身（`~/.w2x/profiles` 是全局目录），找到文件系统根为止。没找到就没有项目级。
 - 文件写入用原子替换，目录 0700、文件 0600（项目目录里已存在的目录不改权限）。并发写同一个 profile 用按文件的锁串行化。
 

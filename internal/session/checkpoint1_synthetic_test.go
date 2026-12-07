@@ -1,7 +1,9 @@
 package session_test
 
 import (
+	"net/url"
 	"os"
+	"strings"
 	"testing"
 
 	"w2x/internal/session"
@@ -24,7 +26,10 @@ func TestCheckpoint1SyntheticRuntimePaths(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			state, err := session.DecodeState(data)
+			// 历史 wire 文件不改；实际计划断言使用与当前 Paths 一致的合成路径，连同 encodedMain 一起构造。
+			text := strings.ReplaceAll(string(data), "/fixture/home/.w2x/go-v1", paths.Root())
+			text = strings.ReplaceAll(text, url.QueryEscape("/fixture/home/.w2x/go-v1"), url.QueryEscape(paths.Root()))
+			state, err := session.DecodeState([]byte(text))
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -23,7 +23,7 @@
 
 ## Whistle 安装与解析
 
-- `w2x setup` 把固定版本装到 `<w2x root>/go-v1/runtime/whistle/<version>/`。用内嵌的 `package-lock.json` 跑 `npm ci`，钉死传递依赖；先装到同级临时目录，校验版本和 `bin.w2` 后原子 rename。已装好且校验通过时什么都不做。
+- `w2x setup` 把固定版本装到 `<HOME>/.w2x/runtime/whistle/<version>/`。用内嵌的 `package-lock.json` 跑 `npm ci`，钉死传递依赖；先装到同级临时目录，校验版本和 `bin.w2` 后原子 rename。已装好且校验通过时什么都不做。
 - 不写全局 npm prefix，不改 PATH，不动用户已有的 `w2`。
 - 解析顺序：w2x 私有目录里的支持版本 → PATH 上版本在支持矩阵内的 `w2` → 失败，错误 hint 指向 `w2x setup`。`session new` 不自动联网安装。
 - Session 创建时冻结 Whistle 可执行路径和版本；被 Session 引用的版本目录不删除。

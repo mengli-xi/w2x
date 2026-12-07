@@ -256,7 +256,7 @@ func defaultWaitEntry(ctx context.Context) (WaitEntry, error) {
 
 // defaultObserverRegistrar 用生产装配注册观察者状态文件。
 //
-// 观察者文件写在 `<home>/.w2x/go-v1/runtime/observers/<sessionUUID>/`，与 `session stats` 读取的是
+// 观察者文件写在 `<home>/.w2x/runtime/observers/<sessionUUID>/`，与 `session stats` 读取的是
 // 同一份布局；这里不重新推导路径，也不重新生成 observationId。
 func defaultObserverRegistrar(
 	ctx context.Context,

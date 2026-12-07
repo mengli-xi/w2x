@@ -130,7 +130,7 @@ func (l Limits) WithDefaults() Limits {
 // 必填：Paths、Process、Identity。其余字段为零值时由 New 补生产默认实现；测试只覆盖自己关心的
 // 部分（注入 fake 进程/身份/时钟，不启动真实 Whistle）。
 type Deps struct {
-	// Paths 是 <HOME>/.w2x/go-v1 布局。
+	// Paths 是 <HOME>/.w2x 布局。
 	Paths storage.Paths
 	// Process 是 Whistle 进程与控制端口。
 	Process WhistleProcess
@@ -330,7 +330,7 @@ func StateSchemaInvalidError(field, reason string) *protocol.Error {
 		WithHints(protocol.Hint{
 			Code:    "SESSION_STATE_RECREATE",
 			Kind:    protocol.HintRecovery,
-			Message: "Delete that session's data under .w2x/go-v1 and run `w2x session new <name>` again.",
+			Message: "Delete that session's data under .w2x and run `w2x session new <name>` again.",
 		})
 }
 

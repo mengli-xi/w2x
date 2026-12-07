@@ -59,7 +59,7 @@ func New(ctx context.Context, home string, envLookup session.EnvLookup) (source.
 
 // ObservationDeps 是观察入口（`traffic wait`）的生产装配。
 //
-// 它与 `New` 共用同一套 go-v1 布局、state 仓库、kill 回执与 lifecycle 探测链：观察期间的 Session
+// 它与 `New` 共用同一套状态布局、state 仓库、kill 回执与 lifecycle 探测链：观察期间的 Session
 // 故障检测必须与 `session status` 得出同一个结论，另建一套会让两边对“这个 UUID 现在是 stopped 还是
 // 被 kill”给出不同答案。
 type ObservationDeps struct {

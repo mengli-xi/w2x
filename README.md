@@ -156,17 +156,19 @@ See the [output contract](docs/COMMANDS.md) for envelopes and stream frames.
 
 ```text
 ~/.w2x/
-├── profiles/                    # global reusable configuration
-└── go-v1/
-    ├── sessions/<uuid>/         # state, rules, values, records, diagnostics
-    ├── names/, workspaces/      # aliases and workspace attachments
-    ├── locks/, operations/, receipts/
-    └── runtime/                 # private Whistle installation and observer state
+├── profiles/                    # global reusable configuration (kept on uninstall)
+├── sessions/<uuid>/              # state, rules, values, records, diagnostics
+├── names/, workspaces/           # aliases and workspace attachments
+├── locks/, operations/, receipts/, transactions/
+├── personal/                    # personal-build local feedback and statistics
+└── runtime/                     # private Whistle installation and observer state
 ```
 
 Project profiles live in the nearest `.w2x/profiles/` above the working directory.
 Whistle's own data uses `WHISTLE_PATH`, defaulting to `~/.WhistleAppData`; each Session has its own logical storage there.
 [Diagnostics](docs/diagnostics.md) stay local; stop keeps them and kill deletes them with the Session.
+State now lives directly under `~/.w2x`, not `~/.w2x/go-v1`. There is no automatic migration or legacy-path support: use the old version to stop or kill all Sessions before upgrading.
+The state root must be a real directory owned by the current user. New roots use 0700; existing roots lose group/other permission bits without adding owner permissions or writing a separate diagnostic file. Symlinks, non-directories, wrong owners and missing owner access are rejected with `STATE_ROOT_UNSAFE`.
 
 ### Uninstall
 
@@ -177,7 +179,10 @@ Remove the optional skill with Node.js/npm still available. For a project instal
 ```sh
 DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.7.4 remove use-w2x -g
 rm "$HOME/.local/bin/w2x"  # use your chosen install directory if different
-rm -rf "$HOME/.w2x/go-v1" # removes the private runtime and remaining w2x state
+# Keep profiles; remove only w2x-owned state after every Session kill has completed.
+for name in sessions names workspaces locks operations receipts runtime transactions personal; do
+  rm -rf "$HOME/.w2x/$name"
+done
 ```
 
 Global and project profiles are kept. Remove them separately only if you no longer need that configuration.

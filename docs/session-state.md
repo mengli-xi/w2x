@@ -32,7 +32,7 @@ internal/session/
 ```
 
 包内不读环境变量（目标解析用注入的 `EnvLookup`）、不读系统时间（用注入的 `Clock`）、不启动进程、
-状态根只来自 `internal/storage` 的 `go-v1` 布局。
+状态根只来自 `internal/storage` 的 `.w2x` 布局。
 
 ## 2. Schema 总览
 
@@ -148,7 +148,7 @@ LAN URL ≤ 16、disabled plugin 映射 ≤ 32、cleanup 证据 ≤ 7、环境�
 | lifecycle 迁移非法                                            | `SESSION_STATE_TRANSITION_INVALID` | category `internal`                         |
 | name 索引与 state 交叉校验不一致                              | `SESSION_NAME_INDEX_CORRUPT`   | details 带 `name` 与 `reason`                   |
 
-schema 无效统一附带 hint `SESSION_STATE_RECREATE`：删除该 Session 在 `.w2x/go-v1` 下的数据后重新
+schema 无效统一附带 hint `SESSION_STATE_RECREATE`：删除该 Session 在 `.w2x` 下的数据后重新
 `w2x session new`。hint 不承诺迁移，也不伪造尚不存在的命令入口。
 
 ## 4. Lifecycle 迁移
@@ -193,10 +193,10 @@ Whistle 侧的 effect 验证（可达性、能力、read-back）由后续 sessio
 
 ## 5. 状态仓库
 
-布局（全部来自 `internal/storage` 的 `go-v1`）：
+布局（全部来自 `internal/storage` 的固定状态根）：
 
 ```text
-<HOME>/.w2x/go-v1/
+<HOME>/.w2x/
   sessions/<uuid>/session.json     durable lifecycle state
   sessions/<uuid>/{rules,values,records}/   检查点 2 的 canonical 配置（见 config-state.md）
   names/<name>.json                name → UUID 索引

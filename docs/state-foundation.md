@@ -11,11 +11,11 @@ schema。
 
 ## 1. 路径布局
 
-状态根固定为 `<HOME>/.w2x/go-v1`。HOME 由调用方注入（`storage.NewPaths`），
+状态根固定为 `<HOME>/.w2x`，不自动迁移或识别旧目录；升级前用旧版本 stop 或 kill 全部 Session。HOME 由调用方注入（`storage.NewPaths`），
 包内不读环境变量，也没有根目录覆盖开关；解析路径本身不产生任何副作用。
 
 ```text
-<HOME>/.w2x/go-v1/
+<HOME>/.w2x/
   sessions/    每个 Session 的归属根
   names/       session name 索引
   workspaces/  workspace 绑定
@@ -28,8 +28,14 @@ schema。
 ```
 
 `Paths` 提供上述目录的取值函数与锁路径函数；动态段（UUID v4、session name）在拼路径前先做语法校验，
-业务代码不自行拼字符串。`Paths.EnsureRoot` 显式创建并校验 `<HOME>/.w2x` 与 `go-v1` 两级 0700 目录：
+业务代码不自行拼字符串。`Paths.EnsureRoot` 显式创建并校验 `<HOME>/.w2x` 0700 目录：
 HOME 允许本身是符号链接（macOS 临时目录等），从 `.w2x` 起的 owned 分量必须是真实目录。
+`.w2x` 还须属于当前有效用户：状态入口先在 no-follow 打开的目录 fd 上只移除 group/other 位，
+手工创建的 0755 根会收紧为 0700，不另写诊断文件；不增加已有 owner 权限，属主不符、非目录或 symlink
+以 `STATE_ROOT_UNSAFE` 拒绝。`reasonCode` 分别为 `STATE_ROOT_OWNER_MISMATCH`、
+`STATE_ROOT_NOT_DIRECTORY`、`STATE_ROOT_SYMLINK`、`STATE_ROOT_OWNER_PERMISSIONS_REQUIRED`；
+无法证明属主的平台返回 `STATE_ROOT_OWNER_UNAVAILABLE`，检查前后目录身份不同为 `STATE_ROOT_CHANGED`。
+全新 setup 的目录创建与 `Paths.EnsureRoot` 均使用 0700。
 
 ## 2. 安全文件读写
 
@@ -149,7 +155,7 @@ reader 按形状分发，见 [session-state.md](session-state.md) §3。
 
 ## 4. 目录锁
 
-锁目录位于 `go-v1/locks/`：
+锁目录位于 `.w2x/locks/`：
 
 ```text
 locks/session-<uuid>.lock/owner.json
@@ -282,7 +288,7 @@ quarantine 清理与释放后的目录同步，均由 `internal/storage/lock` �
 
 ## 5. 锁发布与竞争约束
 
-- 锁 artifact 的目录键使用 canonical resource JSON 的 SHA-256，整个 namespace 位于 `go-v1/`。
+- 锁 artifact 的目录键使用 canonical resource JSON 的 SHA-256，全部位于 `.w2x/locks/`。
 - canonical owner 使用“独占 mkdir 后 `O_CREAT|O_EXCL` 发布”，保证 no-replace：目标已存在即失败，不会覆盖别人刚发布的 owner。hard link 在受限文件系统上可能被
   禁止，因此不依赖它；若目录已被回收，写入要么落到已脱离路径的 inode，要么因目标存在/父目录消失而
   失败，随后 effect fence 以 dev/ino 不符返回 `SESSION_LOCK_LOST`。半写 owner 对读者只是 invalid

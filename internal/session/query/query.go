@@ -109,7 +109,7 @@ type AttachmentSnapshotter interface {
 //
 // 必填：Repository、Provision（计划重建与控制客户端）、Prover。其余字段为零值时补默认实现。
 type Deps struct {
-	// Paths 是 go-v1 状态布局。
+	// Paths 是固定状态布局。
 	Paths storage.Paths
 	// Repository 是 durable state 的读取入口。
 	Repository *session.Repository

@@ -39,7 +39,7 @@ type treeEntry struct {
 
 // snapshotTree 递归记录一棵目录树的路径、类型、内容摘要与修改时间。
 //
-// 只读解析的断言必须比较“整个 go-v1 树”而不是只看 session.json：attachment 修复、锁目录、name
+// 只读解析的断言必须比较“整个状态树”而不是只看 session.json：attachment 修复、锁目录、name
 // 索引都在诊断路径之外，任何一处被写都说明解析不再只读。
 func snapshotTree(t *testing.T, root string) map[string]treeEntry {
 	t.Helper()

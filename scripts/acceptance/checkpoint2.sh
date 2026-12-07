@@ -18,7 +18,7 @@
 # 模拟 Whistle 意外退出时，只对命令行里带本次 Session storage 名的进程发 SIGKILL。storage 名含本次
 # Session 的 UUID，不会命中别的 Whistle。
 #
-# 默认使用真实 HOME（状态在 ~/.w2x/go-v1/），设 W2X_CP2_HOME=<目录> 可整体换到临时 HOME 里演练。
+# 默认使用真实 HOME（状态在 ~/.w2x/），设 W2X_CP2_HOME=<目录> 可整体换到临时 HOME 里演练。
 # 设 W2X_BIN=<产物路径> 时直接用该产物、不再 make build（用同一个 distribution 产物顺序回归检查点 1–5 时用它，
 # 见 docs/acceptance.md）；没设时构建仓库 bin/w2x，行为与以前一致。
 # 依赖：go、node、npm（setup 需要）、curl、jq、python3。任何一步不符合预期就退出 1，并尝试 kill 本次 Session。

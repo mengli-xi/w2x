@@ -81,7 +81,7 @@ func recreateStateHint() protocol.Hint {
 	return protocol.Hint{
 		Code:    "SESSION_STATE_RECREATE",
 		Kind:    protocol.HintRecovery,
-		Message: "State written by an older w2x build is not migrated. Delete that session's data under .w2x/go-v1 and run `w2x session new <name>` again.",
+		Message: "State written by an older w2x build is not migrated. Delete that session's data under .w2x and run `w2x session new <name>` again.",
 	}
 }
 

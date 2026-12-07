@@ -26,7 +26,7 @@ func TestNewPathsRejectsInvalidHome(t *testing.T) {
 func TestPathsLayout(t *testing.T) {
 	home := t.TempDir()
 	paths := mustPaths(t, home)
-	if want := filepath.Join(home, ".w2x", "go-v1"); paths.Root() != want {
+	if want := filepath.Join(home, ".w2x"); paths.Root() != want {
 		t.Fatalf("root = %q, want %q", paths.Root(), want)
 	}
 	if want := filepath.Join(paths.Root(), "sessions"); paths.SessionsRoot() != want {
@@ -152,7 +152,7 @@ func TestPersonalPaths(t *testing.T) {
 	if paths.PersonalWhistleDir() != filepath.Join(paths.PersonalRoot(), "whistle") {
 		t.Fatalf("whistle dir = %q", paths.PersonalWhistleDir())
 	}
-	// PersonalRoot 位于 go-v1 之内，因此 `session kill` 的 runtime 批次与根目录搬迁不会漏掉它。
+	// PersonalRoot 位于状态根之内；根目录搬迁必须包含它，Session 的 runtime 清理不删除它。
 	if filepath.Dir(paths.PersonalRoot()) != paths.Root() {
 		t.Fatalf("personal root = %q is not a direct child of %q", paths.PersonalRoot(), paths.Root())
 	}

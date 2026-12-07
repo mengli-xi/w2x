@@ -88,7 +88,7 @@ file_mode() {
 # 统计 feedback 目录里的普通文件数，用来证明负向输入一条都没落盘。
 # 目录还不存在（第一条反馈之前）也算 0：find 的失败要在管道里吞掉，否则 pipefail 会让赋值直接失败。
 feedback_file_count() {
-  { find "${1:-$HOME/.w2x/go-v1/personal/feedback}" -type f 2>/dev/null || true; } | wc -l | tr -d ' '
+  { find "${1:-$HOME/.w2x/personal/feedback}" -type f 2>/dev/null || true; } | wc -l | tr -d ' '
 }
 
 # 诊断事件断言：把一行 JSON 的 jq 取值与期望值比较，失败时回显整行（diagnostics.md §3 的字段语义）。
@@ -185,7 +185,7 @@ neg2_exit=0
 [[ $neg2_exit -eq 2 && ! -s "$work_dir/neg2.out" ]] || fail "distribution 的 feedback 应 exit 2 且 stdout 为空"
 [[ "$(jq -r '.error.code' "$work_dir/neg2.err")" == "CLI_UNKNOWN_COMMAND" ]] ||
   fail "distribution 的 feedback 应是未注册命令：$(cat "$work_dir/neg2.err")"
-[[ ! -e "$HOME/.w2x/go-v1/personal" ]] || fail "distribution 创建了 personal 目录"
+[[ ! -e "$HOME/.w2x/personal" ]] || fail "distribution 创建了 personal 目录"
 # 标记串来自 skills/personal/use-w2x/SKILL.append.md；先证明 personal 产物里确实有它，负向断言才不是空转。
 marker='W2X_PERSONAL_SKILL_OVERLAY_PROBE_9C41E7'
 grep -qF -e "$marker" "$pers" || fail "personal 产物里找不到覆盖层标记串，distribution 的字节搜索会退化成永远通过"
@@ -269,7 +269,7 @@ pass "两种读不到的情况错误完全一致（只回显请求的文件名�
 step "personal feedback：临时 HOME，无 Session、无 Whistle（feedback.md §1–§4）"
 export HOME="$work_dir/fbhome"
 mkdir -p "$HOME"
-fb_dir="$HOME/.w2x/go-v1/personal/feedback"
+fb_dir="$HOME/.w2x/personal/feedback"
 cat >"$work_dir/fb-1.json" <<'JSON'
 {
   "type": "problem",
@@ -405,7 +405,7 @@ step "personal 正则专项统计：临时 HOME，不需要 Whistle（personal-r
 rx_home="$work_dir/rxhome"
 dist_rx_home="$work_dir/distrxhome"
 mkdir -p "$rx_home" "$dist_rx_home"
-rx_stats="$rx_home/.w2x/go-v1/personal/regex/stats.ndjson"
+rx_stats="$rx_home/.w2x/personal/regex/stats.ndjson"
 # 只在语法上成立的 UUID v4：没有这个 Session，命令在解析目标时失败，但正则编译已经发生。
 ghost_session="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 
@@ -489,7 +489,7 @@ run_search "$dist_rx_home" "$dist" 'resB:/(?=CP5LOOKAHEADSECRET5V)/' "$work_dir/
 run_search "$dist_rx_home" "$dist" 'CP5PLAINFILTERONLY7Q' "$work_dir/drx-3"
 [[ $run_exit -eq 1 && "$(jq -r '.error.code' "$work_dir/drx-3.err")" == "$per_err3" ]] ||
   fail "distribution 与 personal 在同一条不带正则命令上的结果应一致：exit=${run_exit} $(cat "$work_dir/drx-3.err")"
-[[ ! -e "$dist_rx_home/.w2x/go-v1/personal" ]] || fail "distribution 写入了 personal 目录"
+[[ ! -e "$dist_rx_home/.w2x/personal" ]] || fail "distribution 写入了 personal 目录"
 pass "同样的命令在 distribution 下退出码与错误码一致，没有产生任何 personal 统计"
 
 step "切到真实 Whistle 的验收 HOME（默认真实 HOME，W2X_CP5_HOME 可换临时 HOME）"
@@ -518,7 +518,7 @@ storage_name="$(echo "$new_json" | jq -r '.data.session.durable.storage')"
 port="$(echo "$new_json" | jq -r '.data.session.durable.currentRun.port')"
 [[ "$(echo "$new_json" | jq -r '.data.session.session.lifecycle')" == "running" ]] ||
   fail "new 之后 lifecycle 不是 running"
-session_dir="$HOME/.w2x/go-v1/sessions/$session_id"
+session_dir="$HOME/.w2x/sessions/$session_id"
 diag_file="$session_dir/diagnostics/events.ndjson"
 # diagnostics.md §2：session.new 在 state 发布前没有目标，不写事件；目录由第一条可解析的命令创建。
 [[ ! -e "$session_dir/diagnostics" ]] || fail "session new 就写了诊断日志"

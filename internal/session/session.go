@@ -1,7 +1,7 @@
 // Package session 定义 Session 的持久状态模型、状态仓库与目标解析。
 //
 // 职责边界：
-//   - 定义 `<HOME>/.w2x/go-v1/sessions/<uuid>/session.json` 与 `names/<name>.json` 的精确 schema、
+//   - 定义 `<HOME>/.w2x/sessions/<uuid>/session.json` 与 `names/<name>.json` 的精确 schema、
 //     严格编解码、domain cap、允许的 lifecycle 迁移、revision CAS 写入、list 枚举；
 //   - 定义“显式 positional > W2X_SESSION > 最近 workspace attachment”的目标解析，以及它需要的窄端口。
 //
@@ -11,7 +11,7 @@
 //   - attachment journal、workspace 绑定写入、kill receipt 存储、Round 设计、Rules/Values。
 //
 // 包内不读取环境变量（目标解析通过注入的 lookup）、不读取系统时间（通过注入的 Clock）；
-// 状态根只来自 internal/storage 的 go-v1 布局。
+// 状态根只来自 internal/storage 的固定布局。
 package session
 
 import (

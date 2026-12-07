@@ -657,7 +657,7 @@ func corruptError(reason string, cause error) *protocol.Error {
 	return e.WithHints(protocol.Hint{
 		Code:    "SESSION_KILL_RECEIPT_INSPECT",
 		Kind:    protocol.HintDiagnostic,
-		Message: "No session data was modified. Inspect the kill receipt ledger under the w2x go-v1 receipts directory.",
+		Message: "No session data was modified. Inspect the kill receipt ledger under the w2x receipts directory.",
 	})
 }
 

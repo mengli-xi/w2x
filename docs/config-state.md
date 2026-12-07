@@ -29,7 +29,7 @@ Whistle w2x-session-managed / w2x-record-active-managed
 ## 2. 持久化布局
 
 ```text
-go-v1/sessions/<uuid>/
+.w2x/sessions/<uuid>/
 ├── session.json                     # 既有 Session 状态（不属于本包）
 ├── rules/
 │   ├── head.json                    # 唯一可变 pointer（schemaVersion 2）
@@ -212,7 +212,7 @@ RuleSet/ValueSet 各自 1 MiB 及单条/数量上限沿用。损坏文件不能�
 文件由 `internal/profile` 原子替换，新目录 0700/文件 0600，项目中已有目录不改权限；
 读取允许 git checkout 的 0644 等只读开放模式，只拒绝 group/other 可写。默认 remove 拒绝坏内容；
 显式 `profile remove --force` 仅删除当前用户拥有的安全普通文件中的损坏内容，返回 invalid:true、无 digest；按 canonical
-文件路径 sha256 派生的 profile 锁位于 go-v1/locks，绝不写到项目。读改写在同一持锁期内完成；
+文件路径 sha256 派生的 profile 锁位于 .w2x/locks，绝不写到项目。读改写在同一持锁期内完成；
 内容不变不写文件。`rules/values --profile` 不触碰 Session store/Whistle/诊断日志。
 `profile save` 只在 Session 锁内读取一致的 Session scope，然后释放此锁再保存文件，默认替换、merge
 按名字覆盖但保留原位置；按 `origin` 排除注入项（含编辑后仍保留来源的项），不按名字猜来源。

@@ -301,7 +301,7 @@ failure audit 中使用，不直接进入 error details。
     "session": { "id": "<uuid>", "name": "ios-login", "kind": "managed", "lifecycle": "running", "createdAt": "..." },
     "durable": {
       "revision": 8,
-      "statePath": "/Users/example/.w2x/go-v1/sessions/<uuid>/session.json",
+      "statePath": "/Users/example/.w2x/sessions/<uuid>/session.json",
       "launchIntent": { "requestCache": { "size": 3000, "source": "default" }, "plugins": { "mode": "default", "requested": [] } },
       "attachments": { "status": "verified", "count": 1, "workspaces": [{ "path": "/repo/app", "attachedAt": "..." }] },
       "storage": "w2x-go1-<uuid>-<hex>",

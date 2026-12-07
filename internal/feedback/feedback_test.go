@@ -329,7 +329,7 @@ func TestSubmitStoresRecordAndReceipt(t *testing.T) {
 	if !receipt.Stored || !storage.IsUUIDv4(receipt.FeedbackID) {
 		t.Fatalf("receipt = %+v", receipt)
 	}
-	wantPath := filepath.Join(home, ".w2x", "go-v1", "personal", "feedback", receipt.FeedbackID+".json")
+	wantPath := filepath.Join(home, ".w2x", "personal", "feedback", receipt.FeedbackID+".json")
 	if receipt.Path != wantPath {
 		t.Fatalf("path = %q, want %q", receipt.Path, wantPath)
 	}
@@ -375,7 +375,7 @@ func TestSubmitAcceptsSessionIDThatDoesNotExist(t *testing.T) {
 	if _, err := os.Stat(receipt.Path); err != nil {
 		t.Fatalf("record missing: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".w2x", "go-v1", "sessions")); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(home, ".w2x", "sessions")); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("feedback created a sessions directory: %v", err)
 	}
 }
@@ -434,7 +434,7 @@ func TestSubmitWriteFailureHasNoReceipt(t *testing.T) {
 	if err := store.ensureDirectory(); err != nil {
 		t.Fatalf("ensureDirectory: %v", err)
 	}
-	target := filepath.Join(home, ".w2x", "go-v1", "personal", "feedback",
+	target := filepath.Join(home, ".w2x", "personal", "feedback",
 		"00000000-0000-4000-8000-000000000001.json")
 	if err := os.Mkdir(target, storage.PrivateDirectoryMode); err != nil {
 		t.Fatalf("mkdir target: %v", err)
@@ -673,7 +673,7 @@ func TestNewProductionWiring(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	if store.paths.Root() != filepath.Join(home, ".w2x", "go-v1") {
+	if store.paths.Root() != filepath.Join(home, ".w2x") {
 		t.Fatalf("paths root = %q", store.paths.Root())
 	}
 	if store.locker == nil || store.clock == nil || store.newID == nil || store.writeFile == nil {

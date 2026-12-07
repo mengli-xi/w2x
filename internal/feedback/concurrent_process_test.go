@@ -224,7 +224,7 @@ func runConcurrentProcessSubmit(t *testing.T, mode string) {
 			t.Fatalf("child %d record missing: %v", index, err)
 		}
 	}
-	entries, err := os.ReadDir(filepath.Join(home, ".w2x", "go-v1", "personal", "feedback"))
+	entries, err := os.ReadDir(filepath.Join(home, ".w2x", "personal", "feedback"))
 	if err != nil {
 		t.Fatalf("read feedback dir: %v", err)
 	}

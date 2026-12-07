@@ -16,7 +16,7 @@
 # 前后对比：全局 w2 的路径与版本没被改动，本次 Session 没有残留进程。
 # 最后打印一组 search 耗时与读取字节数，只作参考，不是门槛。
 #
-# 默认使用真实 HOME（状态在 ~/.w2x/go-v1/），设 W2X_CP3_HOME=<目录> 可整体换到临时 HOME 里演练。
+# 默认使用真实 HOME（状态在 ~/.w2x/），设 W2X_CP3_HOME=<目录> 可整体换到临时 HOME 里演练。
 # 设 W2X_BIN=<产物路径> 时直接用该产物、不再 make build（用同一个 distribution 产物顺序回归检查点 1–5 时用它，
 # 见 docs/acceptance.md）；没设时构建仓库 bin/w2x，行为与以前一致。
 # 依赖：go、node、npm（setup 需要）、curl、jq、python3。任何一步不符合预期就退出 1，并尝试 kill 本次 Session。

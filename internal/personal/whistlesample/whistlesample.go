@@ -4,7 +4,7 @@
 //
 // 职责：在每条可解析到 running Session 的命令写完诊断之后，若该运行代次（sourceEpoch）
 // 距上次采样已超过 10 分钟或从未采过，用现有的 proc.PSSampler 采一次 Whistle 主进程及其
-// 进程树的内存/CPU/进程数，追加到 `<HOME>/.w2x/go-v1/personal/whistle/samples.ndjson`。
+// 进程树的内存/CPU/进程数，追加到 `<HOME>/.w2x/personal/whistle/samples.ndjson`。
 //
 // 边界：
 //   - 只在 personal 构建链接（由 cmd/w2x/spec_personal.go 注入）；distribution 不编译本包。
@@ -89,7 +89,7 @@ type Sample struct {
 
 // Options 是构造 Collector 所需的配置。
 type Options struct {
-	// Paths 是 `<HOME>/.w2x/go-v1` 的路径布局；本包只读写 PersonalWhistleDir()。
+	// Paths 是 `<HOME>/.w2x` 的路径布局；本包只读写 PersonalWhistleDir()。
 	Paths storage.Paths
 	// Processes 是进程表采样端口；nil 时使用 &proc.PSSampler{Timeout: DefaultPSTimeout}。
 	Processes ProcessSampler
@@ -436,7 +436,7 @@ func removeRegularFile(path string) error {
 	return os.Remove(path)
 }
 
-// ensureSamplesDirectory 逐级创建并校验 `<HOME>/.w2x/go-v1/personal/whistle`（0700）。
+// ensureSamplesDirectory 逐级创建并校验 `<HOME>/.w2x/personal/whistle`（0700）。
 func ensureSamplesDirectory(paths storage.Paths) error {
 	if err := paths.EnsureRoot(); err != nil {
 		return err

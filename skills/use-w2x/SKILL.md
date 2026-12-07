@@ -19,6 +19,8 @@ w2x skills get --file references/troubleshooting.md --format text
 
 下文的 `references/*.md` 链接都可通过 `w2x skills get --file <相对路径>` 读取；附属文档之间的链接也从 `references/` 起算。省略 `--format text` 时返回 JSON，`data.content` 是正文，`data.references` 列出可读文档。该命令不选择、创建或修改 Session，不访问网络；获取文档也不代表其中的副作用已获授权。
 
+状态直接放在 `~/.w2x`，全局配置仍为 `~/.w2x/profiles`。不自动迁移或识别旧目录，升级前须用旧版本 stop 或 kill 全部 Session；不要把新版的空列表当成旧 Session 已退出的证据。
+
 ## 前置检查（所有任务）
 
 1. 运行 `command -v w2x`、`w2x --version` 和相关的 `w2x <group> <leaf> --help`，以当前安装版本的帮助信息为命令面权威。w2x 未安装时向用户报告并停止，不自行安装、不猜测包名或安装渠道。
@@ -93,7 +95,7 @@ w2x session stats <confirmed-uuid>
 # UUID 来自上面 status 的 data.session.id；日志字段与轮转见 troubleshooting.md
 ```
 
-每次能解析到已有 Session 的命令结束时，w2x 向 `<HOME>/.w2x/go-v1/sessions/<uuid>/diagnostics/events.ndjson` 追加一行脱敏事件（时间、版本、flavor、命令 ID、成功或稳定错误码、耗时、lifecycle、sourceEpoch）；日志不含 argv、URL、header、body、规则正文或错误 message。`session stats` 报 Whistle 主进程 CPU/RSS/进程数与 `traffic wait` 观察者状态，是判断“是 Whistle 贵还是等待卡住”的第一步。
+每次能解析到已有 Session 的命令结束时，w2x 向 `<HOME>/.w2x/sessions/<uuid>/diagnostics/events.ndjson` 追加一行脱敏事件（时间、版本、flavor、命令 ID、成功或稳定错误码、耗时、lifecycle、sourceEpoch）；日志不含 argv、URL、header、body、规则正文或错误 message。`session stats` 报 Whistle 主进程 CPU/RSS/进程数与 `traffic wait` 观察者状态，是判断“是 Whistle 贵还是等待卡住”的第一步。
 
 **E. 请求回放（有副作用）**：
 `traffic replay` 会按原 method、URL、headers 和 body 再发一次真实请求，GET 也不能一概视为无副作用。先只读 detail 核对业务影响、环境及重复提交风险；必须有明确重发授权，不能把“看看请求”“验证规则”或“Session 归我使用”当作授权。Replay 不返回 matchedRules，成功只证明 dispatch/response，不自动证明规则命中；effect-unknown 不得自动重试。

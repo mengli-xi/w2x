@@ -63,7 +63,7 @@ func TestRunSessionStatusDoesNotWriteDiagnosticsWithoutTarget(t *testing.T) {
 // assertNoDiagnosticsFile 断言临时 HOME 里没有出现诊断日志。
 func assertNoDiagnosticsFile(t *testing.T, home string) {
 	t.Helper()
-	root := filepath.Join(home, ".w2x", "go-v1")
+	root := filepath.Join(home, ".w2x")
 	found := ""
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {

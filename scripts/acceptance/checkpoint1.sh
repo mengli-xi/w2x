@@ -5,7 +5,7 @@
 # HTTP 服务 → status/list → stop（代理不再转发、storage 保留）→ start（再次转发）→ detach/attach →
 # kill（storage 删除、receipt 生效）。前后对比：全局 w2 的路径与版本没被改动，本次 Session 没有残留进程。
 #
-# 默认使用真实 HOME：状态写在 ~/.w2x/go-v1/，Whistle 私有安装在 ~/.w2x/go-v1/runtime/whistle/，
+# 默认使用真实 HOME：状态写在 ~/.w2x/，Whistle 私有安装在 ~/.w2x/runtime/whistle/，
 # Session 的 Whistle storage 在真实 WHISTLE_PATH 下，kill 时删除。设 W2X_CP1_HOME=<目录> 可整体换到
 # 一个临时 HOME 里演练（同时把 WHISTLE_PATH 放到该目录下），不碰真实环境。
 #

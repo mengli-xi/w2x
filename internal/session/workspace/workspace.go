@@ -7,7 +7,7 @@
 //   - 不实现 attachment 事务（epoch 推进、journal 发布与 replay 属于 internal/session/attach），
 //     不获取 mutation 锁、不读环境变量、不读系统时间、不启动进程。
 //
-// 所有路径都来自 internal/storage 的 go-v1 布局。
+// 所有路径都来自 internal/storage 的固定布局。
 package workspace
 
 import (

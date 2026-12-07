@@ -47,7 +47,7 @@
 ## 2. 存储
 
 ```
-<HOME>/.w2x/go-v1/personal/
+<HOME>/.w2x/personal/
 └── regex/
     ├── stats.ndjson       # 活动文件，单文件上限 1 MiB
     └── stats.ndjson.1     # 轮转后的上一份
@@ -150,14 +150,14 @@
 - 并发轮转可能发生两次：后一轮转会覆盖上一份，丢掉少量记录。这是统计为“尽力而为”的代价，换来不需要
   跨进程锁、也不会被崩溃的命令挡住。
 - 统计只覆盖本机 personal 产物，不上报、不联网；`session kill` 不会删除它，只有用户自己清理
-  `~/.w2x/go-v1/personal/regex/`。
+  `~/.w2x/personal/regex/`。
 
 ## 6. 汇总
 
 按行解析不需要特殊工具，例如统计“用正则的命令占比”与“不支持构造分布”：
 
 ```bash
-f=~/.w2x/go-v1/personal/regex/stats.ndjson
+f=~/.w2x/personal/regex/stats.ndjson
 # 命令总数与用了正则的命令数
 awk -F'"recordType":"command"' 'NF>1{n++; if ($0 !~ /"regexCount":0/) r++} END{print n, r}' "$f"
 # 不支持构造的分布

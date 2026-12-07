@@ -28,7 +28,7 @@ type Locks interface {
 	Release(*lock.Handle) lock.ReleaseResult
 }
 
-// Store 固定一次命令的目录快照；锁只放在 HOME 的 go-v1 状态目录，不污染项目。
+// Store 固定一次命令的目录快照；锁只放在 HOME 的 .w2x 状态目录，不污染项目。
 type Store struct {
 	Dirs  discovery.Dirs
 	Locks Locks

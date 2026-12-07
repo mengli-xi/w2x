@@ -170,7 +170,7 @@ func (s *Store) readCurrent(scope Scope) (currentSnapshot, error) {
 	if err != nil {
 		return currentSnapshot{}, err
 	}
-	// 从 go-v1 根到 rules 目录逐层校验：任何一级被换成符号链接都会让读取落到别人的目录。
+	// 从状态根到 rules 目录逐层校验：任何一级被换成符号链接都会让读取落到别人的目录。
 	present, err := assertDirectoryChain(s.paths.Root(), s.paths.SessionsRoot(),
 		paths.ownerDirectory, paths.rulesDirectory)
 	if err != nil || !present {

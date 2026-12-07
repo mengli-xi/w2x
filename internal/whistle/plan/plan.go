@@ -54,7 +54,7 @@ var (
 
 // Options 是构造启动计划的全部输入。
 type Options struct {
-	// Paths 是 <HOME>/.w2x/go-v1 的路径布局；starting/configs 从 RuntimeRoot 派生。
+	// Paths 是 <HOME>/.w2x 的路径布局；starting/configs 从 RuntimeRoot 派生。
 	Paths storage.Paths
 	// Installation 是已冻结的 Whistle/Node 安装解析结果，本包不自己找 PATH。
 	Installation install.Installation

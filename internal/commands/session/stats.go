@@ -44,7 +44,7 @@ func StatsModule(deps Deps) cli.Module {
 				"A stuck ps returns SESSION_STATS_UNAVAILABLE; it may remain until the kernel lets it exit. " +
 				"Only this read-only sample abandons waiting, never Whistle start/stop.\n\n" +
 				"It then lists the status files that running observation commands (for example `traffic wait`) " +
-				"publish under <HOME>/.w2x/go-v1/runtime/observers/<session-uuid>/, each classified as " +
+				"publish under <HOME>/.w2x/runtime/observers/<session-uuid>/, each classified as " +
 				"alive/gone/corrupt, plus totals over the alive ones. A stopped session returns " +
 				"SESSION_NOT_RUNNING, a transitional or needs-recovery session returns SESSION_BUSY or " +
 				"SESSION_NEEDS_RECOVERY. Nothing is written, locked or cleaned up: gone files stay until " +

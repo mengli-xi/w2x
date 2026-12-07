@@ -69,7 +69,7 @@ func fixtureDigestAt(n int) string {
 	return fmt.Sprintf("%064x", n)
 }
 
-// fixturePaths 返回临时 HOME 下的 go-v1 路径。
+// fixturePaths 返回临时 HOME 下的状态路径。
 func fixturePaths(t *testing.T) storage.Paths {
 	t.Helper()
 	paths, err := storage.NewPaths(t.TempDir())

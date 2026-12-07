@@ -119,7 +119,7 @@ warning 按 `Warning [CODE]: …` 附在末尾。
 路径（从 `storage.Paths` 派生，不硬编码）：
 
 ```text
-<HOME>/.w2x/go-v1/runtime/observers/<sessionUUID>/<observationId>.json
+<HOME>/.w2x/runtime/observers/<sessionUUID>/<observationId>.json
 ```
 
 - `schemaVersion` 当前为 1；`observationId` 是观察命令自己生成的 UUID v4，同时是文件名。

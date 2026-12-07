@@ -59,7 +59,7 @@ type StateReader interface {
 
 // Options 是 Register 的输入。
 type Options struct {
-	// Paths 是 go-v1 状态布局；观察者路径从它派生，不硬编码。
+	// Paths 是固定状态布局；观察者路径从它派生，不硬编码。
 	Paths storage.Paths
 	// State 是只读 durable state 入口，用于写前复核 Session 仍是同一实例且 running。
 	State StateReader

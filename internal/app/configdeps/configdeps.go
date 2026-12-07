@@ -1,6 +1,6 @@
 // Package configdeps 是 `w2x rules`、`w2x values` 与 `w2x record` 的生产装配根。
 //
-// 三个命令组共用同一份 go-v1 布局、同一把 Session 锁、同一个 canonical store、同一个物化器与同一个
+// 三个命令组共用同一份状态布局、同一把 Session 锁、同一个 canonical store、同一个物化器与同一个
 // workspace discovery：任何一处另建一套都会让“规则命令看到的 Session”和 lifecycle 命令看到的不一致。
 //
 // 它只做构造与注入，不包含业务逻辑，也不解析 CLI 参数。
@@ -40,13 +40,13 @@ func Default(ctx context.Context) (definition.Deps, error) {
 	return New(ctx, home, os.LookupEnv)
 }
 
-// Shared 是 go-v1 布局下与 Session state 直接相关的共享只读依赖。
+// Shared 是状态布局下与 Session state 直接相关的共享只读依赖。
 //
 // 需要直接看 state 文件或 kill 回执的命令（例如检查点 4 的观察入口 `traffic wait`）用它拿到与
 // rules/values/record 完全相同的仓库、回执与进程身份实例：另建一套构造会让两边对“这个 UUID 现在
 // 是什么状态”得出不同结论。
 type Shared struct {
-	// Paths 是 go-v1 状态布局。
+	// Paths 是固定状态布局。
 	Paths storage.Paths
 	// Locks 是 Session mutation 锁（只读命令只用它构造仓库与回执存储，不获取锁）。
 	Locks *lock.Locker

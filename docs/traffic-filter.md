@@ -190,7 +190,7 @@ pattern    := bare | quoted | "/" regex-source "/" flags
 检查点 5 的 personal 正则统计接这个点；distribution 不打包 sink，两版都保留普通错误诊断。
 
 personal 的正则专项统计以命令为单位：`traffic search` 带过滤式、`traffic wait` 每执行一次，命令结束时
-写一行 `go-v1/personal/regex/stats.ndjson`，记录这里的 `field/flags/outcome/construct` 与命令终态
+写一行 `.w2x/personal/regex/stats.ndjson`，记录这里的 `field/flags/outcome/construct` 与命令终态
 （成功、usage 错误、求值超时、取消都算），不写正则源码、过滤式原文、URL、Session ID 与 traffic ID。
 记录格式、分母口径、轮转与已知限制见 [personal-regex-stats.md](personal-regex-stats.md)。
 

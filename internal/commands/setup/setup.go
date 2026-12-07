@@ -32,9 +32,12 @@ func Module(deps install.Deps) cli.Module {
 		},
 		Bind: func(cmd *cobra.Command) cli.Handler {
 			cmd.Long = "Install the Whistle version supported by w2x into the w2x private directory " +
-				"(~/.w2x/go-v1/runtime/whistle/<version>) and report which installation is now in use.\n\n" +
+				"(~/.w2x/runtime/whistle/<version>) and report which installation is now in use.\n\n" +
 				"Node.js is not installed by w2x; it must already be on PATH. " +
-				"An existing w2x-managed installation that passes verification is left untouched."
+				"An existing w2x-managed installation that passes verification is left untouched.\n\n" +
+				"The state root must be a real directory owned by the current user (0700). " +
+				"Existing roots lose group/other permissions only. Old state is not migrated; " +
+				"use the old version to stop or kill all Sessions before upgrading."
 			return cli.Handler{Unary: func(ctx context.Context, _ []string) (cli.UnaryResult, error) {
 				return run(ctx, deps)
 			}}

@@ -27,7 +27,7 @@ cat feedback.json | w2x feedback --file -
   "data": {
     "feedbackId": "00000000-0000-4000-8000-000000000001",
     "stored": true,
-    "path": "/Users/me/.w2x/go-v1/personal/feedback/00000000-0000-4000-8000-000000000001.json"
+    "path": "/Users/me/.w2x/personal/feedback/00000000-0000-4000-8000-000000000001.json"
   }
 }
 ```
@@ -81,7 +81,7 @@ feedback 只接受最小化、脱敏后的事实。提交前必须把凭据、to
 ## 4. 存储
 
 ```text
-<HOME>/.w2x/go-v1/personal/feedback/<feedbackId>.json
+<HOME>/.w2x/personal/feedback/<feedbackId>.json
 ```
 
 - 每条反馈一个文件，文件名是 **UUID v4**；目录 `0700`，文件 `0600`。

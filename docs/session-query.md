@@ -85,7 +85,7 @@ w2x session list [--format json|ndjson|text] [--pretty]
   status/list 与 lifecycle 成功投影共用，text 也逐项显示。查询不读取 profile 文件，path/digest 是原快照，
   不是文件当前内容或剩余规则生效的证明；Session clear 只删自有规则，显式 remove 注入项后仍保留来源记录。layer 取 profile/project-default/global-default。
   这是 dataVersion 2 的可选加字段，原无注入形状不变。
-- `revision` 是 state 里已发布的 durable revision；`statePath` 是 `~/.w2x/go-v1/sessions/<uuid>/session.json`。
+- `revision` 是 state 里已发布的 durable revision；`statePath` 是 `~/.w2x/sessions/<uuid>/session.json`。
 - 不公开 identity nonce、API PID、birth token、candidate/config/metadata 路径、physical storage root 或
   plugin 安装路径。允许公开的本地诊断包括 `statePath`、verified workspace 路径、profile 创建快照路径与 logical storage。
 - 字段上限（投影先按 cap 构造，再做 256 KiB 的 defense-in-depth 校验）：LAN URLs 16、requested

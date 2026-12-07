@@ -3,7 +3,7 @@
 // Package regexstats 是 personal 产物专用的正则专项统计 sink。
 //
 // 职责：把一条 `traffic search`/`traffic wait` 命令的正则编译尝试与命令终态写成
-// `<HOME>/.w2x/go-v1/personal/regex/stats.ndjson` 里的一行。它不解析命令、不做过滤求值，也不决定
+// `<HOME>/.w2x/personal/regex/stats.ndjson` 里的一行。它不解析命令、不做过滤求值，也不决定
 // 什么时候记一行——那是 traffic 命令层的端口（`traffic.RegexStatsRecorder`）。
 //
 // 安全边界（ADR 0014、ADR 0020 R39）：只写 filter 包给出的固定分类（字段、flags、outcome、
@@ -65,7 +65,7 @@ var errNotRegularFile = errors.New("regexstats: stats path is not a regular file
 
 // Options 是构造一条命令记录器所需的稳定输入。
 type Options struct {
-	// Paths 是 `<HOME>/.w2x/go-v1` 的路径布局；本包只用 PersonalRegexDir()。
+	// Paths 是 `<HOME>/.w2x` 的路径布局；本包只用 PersonalRegexDir()。
 	Paths storage.Paths
 	// Descriptor 是被执行的命令身份（`traffic.search/2`）。
 	Descriptor protocol.Descriptor

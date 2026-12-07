@@ -106,7 +106,7 @@ func TestIntegrationProfileProcessQueue(t *testing.T) {
 	if err != nil || len(snapshot.Content.Rules) != n {
 		t.Fatalf("lost update: %+v %v", snapshot.Content, err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".w2x", "go-v1", "sessions")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".w2x", "sessions")); !os.IsNotExist(err) {
 		t.Fatalf("Session state unexpectedly touched: %v", err)
 	}
 	entries, err := os.ReadDir(filepath.Join(workspace, ".w2x"))

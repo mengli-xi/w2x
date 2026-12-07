@@ -272,7 +272,7 @@ func TestProductionQueryAssembly(t *testing.T) {
 		t.Fatalf("status stderr = %q", stderr.String())
 	}
 	// 生产装配下查询也不得创建状态根以外的目录。
-	if _, err := os.Stat(filepath.Join(home, ".w2x", "go-v1", "locks")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".w2x", "locks")); !os.IsNotExist(err) {
 		t.Fatalf("query must not create lock directories: %v", err)
 	}
 }
@@ -526,7 +526,7 @@ func TestQueryWithStoppedSessionCoversFormats(t *testing.T) {
 	if !bytes.Equal(before, after) {
 		t.Fatal("state file changed during read-only queries")
 	}
-	if _, err := os.Stat(filepath.Join(home, ".w2x", "go-v1", "locks")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".w2x", "locks")); !os.IsNotExist(err) {
 		t.Fatalf("queries must not create lock directories: %v", err)
 	}
 }

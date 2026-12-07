@@ -28,7 +28,7 @@ var npmCIArgs = []string{"ci", "--ignore-scripts", "--no-audit", "--no-fund", "-
 // Install 把支持矩阵里的固定 Whistle 版本装进 w2x 私有目录。
 //
 // 流程：在同级临时目录写入内嵌 npm 工程 → npm ci → 校验 Whistle 版本、starting 版本与 bin.w2 →
-// 原子 rename 到 <home>/.w2x/go-v1/runtime/whistle/<version>。
+// 原子 rename 到 <home>/.w2x/runtime/whistle/<version>。
 //
 // 幂等与并发：目标目录已存在且校验通过时不做任何写操作（Changed=false）。并发安全只依赖 rename 的
 // 原子性，不引入锁——两个 setup 各自在临时目录装好，先 rename 成功的那份生效，失败方校验已存在的那份
