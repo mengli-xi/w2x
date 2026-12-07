@@ -1,6 +1,7 @@
 // Package skillinstall 生成薄入口并委托固定版本的 skills CLI 安装。
 // 本包不推导 Agent 路径、不管理链接、不导出完整指南，也不读取 Session。
-// 项目安装后只删除指向本次临时源的 lock 条目；全局 lock 和其他条目仍归上游管理。
+// 项目安装后只删除指向本次临时源的 lock 条目；交互 add 前关闭 find-skills 一次性提示，
+// 其余全局 lock 生命周期仍归上游管理。
 package skillinstall
 
 import (
@@ -206,6 +207,13 @@ func Install(ctx context.Context, d Deps, options Options) (out Outcome, err err
 		args = append(args, "--yes", "--json")
 	}
 	command.Args = args
+	var promptWarnings []protocol.Warning
+	if interactive {
+		if err := ctx.Err(); err != nil {
+			return out, err
+		}
+		promptWarnings = dismissFindSkillsPrompt(d.Env, cwd)
+	}
 	res, e := d.Runtime.Runner.Run(ctx, command)
 	// 仅 w2x 自身中断或父 context 结束时不能再核对；上游回执可能来自安装后的可选步骤。
 	if interactive && res.Interrupted {
@@ -214,7 +222,7 @@ func Install(ctx context.Context, d Deps, options Options) (out Outcome, err err
 	if parent.Err() != nil || !interactive && (e != nil || res.ExitCode != 0 || ctx.Err() != nil) {
 		return out, classify(e, res, "npx")
 	}
-	out = Outcome{Skill: bundled.Name, Agents: agents, Scope: scope, Cwd: cwd, SkillsCLIVersion: Version}
+	out = Outcome{Skill: bundled.Name, Agents: agents, Scope: scope, Cwd: cwd, SkillsCLIVersion: Version, Warnings: promptWarnings}
 	if interactive {
 		// 不论 add 退出码或取消/失败回执，先核对两个范围，以本次源的实际安装结果为准。
 		ctx, cancel = context.WithTimeout(parent, d.Limits.Timeout)

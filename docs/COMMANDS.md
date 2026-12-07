@@ -440,8 +440,10 @@ Agent 时会直接选用它而跳过 Agent 多选，其他情况下使用上游�
   只有 w2x 自身收到中断（Runner 的 `Interrupted`）或父 context 已结束时不再运行 list 核对。
   其余情况先核对安装结果，不能仅凭上游取消回执认定 use-w2x 未安装。
   取消错误提示可能已有部分 Agent 文件写入，不宣称安装未发生，不自动回滚或重试。
-  上游可能在安装后另问是否安装可选的
-  `find-skills`，只要 use-w2x 时应选 No；w2x 等全部交互结束后再核对。
+  调用交互 add 前，w2x 代用户关闭可选 `find-skills` 的一次性提示，效果等同在上游提示里选 No，
+  不安装 find-skills；这是全局持久偏好，也影响之后直接运行 skills CLI。非交互路径自带 `--yes`，不改偏好。
+  lock 无法安全更新时照常安装并在成功回执附 `SKILL_FIND_SKILLS_PROMPT_WARNING`，提示仍可能出现；
+  w2x 等全部交互结束后再核对。
   独立进程组交接控制终端前台权限，退出后恢复前台组与 termios，保留取消时整组收尾的保护。
   恢复窗口临时忽略 SIGTTOU（仅捕获仍可能因孤立后台组返回 EIO），结束后保留原 ignored/default 状态。
 - 交互 add 结束后，除上述 w2x 自身中断/父 context 结束外，不论退出码或取消/失败回执，均有界执行
@@ -460,13 +462,25 @@ Agent 时会直接选用它而跳过 Agent 多选，其他情况下使用上游�
   需要确定目标时使用显式 `--agent` 和范围参数，不假设任何环境都能保证上游显示选择界面。
 - 外部运行时依赖是 MIT 的 `skills@1.7.4`，不新增 Go 依赖；npx 可能联网下载该包及 npm 运行依赖。
   固定覆盖子进程环境中的 `DISABLE_TELEMETRY=1`、`DO_NOT_TRACK=1`，无开启开关；同时关闭安全审计请求。
-- skills CLI 管理目录、symlink 和 lock；w2x 只在项目安装成功后删除本次临时源的失效记录（见下）。
+- skills CLI 管理目录、symlink 和 lock；除交互前关闭一次性提示外，w2x 只在项目安装成功后删除本次临时源的失效记录（见下）。
   1.7.4 实测默认 symlink 模式将源**复制**至
   `<HOME>/.agents/skills/use-w2x`，Codex 直接使用该 canonical 目录，Claude Code 链接到它，不指回临时源；
   因此不传 `--copy`。上游环境覆盖（如 `CLAUDE_CONFIG_DIR`）仍生效，w2x 不推导其路径。
 - global lock 默认为 `<HOME>/.agents/.skill-lock.json`（version 3），设置 `XDG_STATE_HOME` 时为
   `<XDG_STATE_HOME>/skills/.skill-lock.json`。local source 记录保留已删除的临时目录；不靠上游 update
-  更新入口，改用当前二进制重跑 `w2x skills install`。本任务不清理 global lock。
+  更新入口，改用当前二进制重跑 `w2x skills install`。w2x 不清理 global lock 的安装记录。
+  交互前只把 `dismissed.findSkillsPrompt` 设为 true；已经为 true 时完全不写文件。路径变量从注入的
+  `Deps.Env` 取（相对 XDG 路径按调用方 cwd 解析），不读进程全局环境来覆盖它。
+  skills@1.7.4 的空 lock 是 `{version:3, skills:{}, dismissed:{}}`；readSkillLock 接受 version>=3，
+  小于 3 或缺失版本时会丢弃重建。w2x 遇到这类已有文件只警告、不升级版本；坏 JSON/重复键、无效结构、
+  symlink、读写失败同样只警告，不擅自重建。其他 skills、dismissed 键、lastSelectedAgents、未知字段和
+  版本/数值字面量都保留。已有文件用 `AtomicRewriteConfigFileGuarded` 原子重写、保留普通权限位，
+  发布前复核原文和权限，已观察到并发改写就不覆盖；这不是上游参与的跨进程事务。
+  缺文件时使用上游空 lock 形状并加本次 dismissal，在私有 staging 目录内按上游 writeFile 的
+  `0666 & umask` 创建、fsync 后 no-replace rename，再同步父目录；不覆盖并发创建的文件。
+  warning details.file 固定 `.skill-lock.json`，reason 为
+  `home-unavailable/read-failed/invalid/unsupported-version/prepare-failed/changed/write-failed/durability-unknown`；
+  最后一种不宣称 rename 未发生。
   上游可覆盖已有同名 skill，不自动备份。
 - 项目安装的 canonical 副本在 `<cwd>/.agents/skills/use-w2x`，Agent 链接及 `skills-lock.json` 都按 cwd。
   成功并核对完成后，仅当 `skills["use-w2x"]` 为 `sourceType=local` 且 source 规范化后指向本次临时源时，

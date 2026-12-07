@@ -162,6 +162,7 @@ func TestInteractiveWiringVerificationAndCancellation(t *testing.T) {
 				return install.Result{Stdout: raw}, nil
 			})
 			d.IsTerminal = func(any) bool { return true }
+			d.Env = append(d.Env, "XDG_STATE_HOME="+d.TempRoot)
 			cwd, _ = d.WorkDir()
 			out, err := Install(ctx, d, Options{Stdin: input, Stderr: terminal})
 			switch kind {

@@ -200,6 +200,7 @@ func TestProjectLockCleanupThroughInstall(t *testing.T) {
 				return install.Result{Stdout: raw}, nil
 			})
 			cwd, _ = d.WorkDir()
+			d.Env = append(d.Env, "XDG_STATE_HOME="+d.TempRoot)
 			d.IsTerminal = func(any) bool { return true }
 			options := Options{Agents: []string{"codex"}, Project: true}
 			if interactive {

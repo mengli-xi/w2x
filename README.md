@@ -65,7 +65,7 @@ w2x traffic wait 'd:api.example.test' --timeout 30s --select summary
 
 Skill installs require Node.js >=22.20.0 and npm/npx. `--project` uses the current directory and requires explicit `--agent` IDs.
 Interactive installs ignore upstream Agent-detection environment variables; file-based detection such as `/opt/.devin` can still force non-interactive behavior upstream.
-The upstream interactive installer may offer the optional `find-skills` skill; choose No if you only want `use-w2x`.
+Before interactive installation, w2x dismisses the optional one-time `find-skills` prompt on your behalf, equivalent to choosing No. If its lock cannot be safely updated, installation continues with a warning and the prompt may still appear. Explicit `--agent` installs do not change this preference.
 After a project install, w2x removes only its own stale temporary-source entry from `skills-lock.json`; other entries and global locks remain managed by skills CLI. Check any cleanup warning before relying on the lock.
 
 Configure the device to use the proxy address returned by `session status`.

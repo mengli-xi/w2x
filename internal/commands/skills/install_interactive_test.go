@@ -39,6 +39,7 @@ func TestInteractiveInstallThroughCLI(t *testing.T) {
 			stdin := strings.NewReader("")
 			d := skillinstall.DefaultDeps()
 			d.TempRoot = t.TempDir()
+			d.Env = append(d.Env, "XDG_STATE_HOME="+d.TempRoot)
 			d.WorkDir = func() (string, error) { return d.TempRoot, nil }
 			d.IsTerminal = func(stream any) bool { return stream == stdin || stream == &stderr }
 			for _, name := range []string{"node", "npx"} {
