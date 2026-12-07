@@ -42,9 +42,10 @@ else
 fi
 for os in darwin linux; do
 	for arch in arm64 amd64; do
-		# 保留 Go 符号表便于排障，不加 -s -w；trimpath 去掉编译机绝对路径。
+		# -s -w 去掉符号表和 DWARF，包体积约减半；panic 栈依赖的 pclntab 和 build info 不受影响。
+		# trimpath 去掉编译机绝对路径。
 		CGO_ENABLED=0 GOOS=$os GOARCH=$arch GOFLAGS='' "$GO" build -trimpath \
-			-ldflags "-X w2x/internal/buildinfo.Version=$version" -o "$work/w2x" ./cmd/w2x
+			-ldflags "-s -w -X w2x/internal/buildinfo.Version=$version" -o "$work/w2x" ./cmd/w2x
 		GO="$GO" sh scripts/verify-flavor.sh "$work/w2x" distribution
 		archive="w2x_${version}_${os}_${arch}.tar.gz"
 		if [ "$tar_kind" = gnu ]; then

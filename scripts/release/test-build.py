@@ -56,6 +56,9 @@ with tempfile.TemporaryDirectory(prefix="w2x-release-test-") as tmp:
         metadata = run(os.environ.get("GO", "go"), "version", "-m", str(binary)).stdout
         assert "-trimpath=true" in metadata and "CGO_ENABLED=0" in metadata, metadata
         assert "/Users/" not in run("strings", str(binary)).stdout, name
+        # trimpath 下 build info 不记录 ldflags，直接查调试段名：Mach-O 的 __DWARF，ELF 的 .debug_*/.zdebug_*。
+        content = binary.read_bytes()
+        assert not any(marker in content for marker in (b"__DWARF", b".debug_info", b".zdebug_info")), name
         if name == f"w2x_{VERSION}_{native_os}_{native_arch}.tar.gz":
             assert run(str(binary), "--version").stdout == VERSION + "\n"
-print("PASS: four archives, ownership, checksums, flavor, trimpath, native version and failure boundaries")
+print("PASS: four archives, ownership, checksums, flavor, trimpath, stripped debug info, native version and failure boundaries")

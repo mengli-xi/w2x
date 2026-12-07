@@ -34,7 +34,9 @@ macOS 禁止 AppleDouble 元数据。GNU tar 使用 `--owner=0 --group=0 --numer
 `--uid 0 --gid 0 --uname '' --gname ''`。gzip 不保存输入文件名与时间。
 
 构建强制 `CGO_ENABLED=0`、清空 `GOFLAGS`，使用 `-trimpath` 去掉构建机路径，并通过 ldflags
-注入 `w2x/internal/buildinfo.Version`。保留符号表供排障，不加 `-s -w`。
+注入 `w2x/internal/buildinfo.Version`，并加 `-s -w` 去掉符号表和 DWARF 调试信息，压缩包约小一半。
+panic 栈依赖的函数表和 `go version -m` 读取的 build info 都保留；要用 delve 调试时，在同一个 tag 上
+去掉 `-s -w` 重新构建。
 每个交叉产物都经 `scripts/verify-flavor.sh` 校验，不能带 personal tag。
 
 `checksums.txt` 使用 SHA-256 两空格文件名格式。在下载目录执行：
