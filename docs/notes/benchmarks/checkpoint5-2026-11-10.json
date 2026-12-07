@@ -1,0 +1,3959 @@
+{
+  "schemaVersion": 1,
+  "kind": "checkpoint5-performance-benchmark",
+  "status": "full",
+  "startedAt": "2026-11-09T19:38:04.053Z",
+  "finishedAt": "2026-11-09T20:21:48.556Z",
+  "environment": {
+    "platform": "darwin/arm64",
+    "goVersion": "go1.26.4",
+    "nodeVersion": "v24.18.0",
+    "whistleVersion": "2.10.9",
+    "w2xVersion": "2ca3a5c",
+    "binary": "<repo>/bin/w2x",
+    "whistlePackage": "<tmp>/whistle",
+    "whistleInstrumentation": "copied package; get-data handler wrapped in-process; per-PID counters every 250ms",
+    "loadAverage": {
+      "start": [
+        16.59,
+        14.82,
+        14.09
+      ],
+      "end": [
+        19.9,
+        17.34,
+        16.68
+      ],
+      "samples": []
+    },
+    "notes": [
+      "CPU% uses cumulative CPU time delta over the actual sampling window; one fully busy core is 100%.",
+      "RSS values are sampled maxima, not continuous peaks.",
+      "Get-data counts come from a counter injected into a copied Whistle installation."
+    ]
+  },
+  "parameters": {
+    "sampleIntervalMs": 1000,
+    "statsIntervalMs": 5000,
+    "searchRuns": 5,
+    "detailRuns": 5,
+    "soakDurationSeconds": 1800,
+    "soakCycleSeconds": 10,
+    "soakSampleIntervalSeconds": 60,
+    "largeBodyBytes": 1048576,
+    "bodyRegexBytes": 1047552,
+    "recordsOverride": 0,
+    "noiseRatePerSecond": 20,
+    "scenarioFilter": [],
+    "smoke": false,
+    "keepRoot": false,
+    "checkpoint4Report": "docs/notes/benchmarks/checkpoint4-2026-11-07.json"
+  },
+  "scenarios": [
+    {
+      "id": "background-only",
+      "title": "background traffic without any wait",
+      "description": "Session with the default reqCacheSize, 20 requests/s of noise and no traffic wait; same rate, method and path prefix as checkpoint 4's url-pushdown scenario.",
+      "expected": "Whistle CPU for background traffic alone; subtracting it from checkpoint 4's url-pushdown isolates the cost of one wait.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T19:38:36.887Z",
+      "finishedAt": "2026-11-09T19:40:24.725Z",
+      "durationMs": 61362,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 0,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "durationMs": 0
+      },
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 1240,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 1240,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4001,
+        "samples": 61,
+        "missingSamples": 0,
+        "windowMs": 62707,
+        "cpuCumulativeDeltaMs": 1830,
+        "cpuPercentOneCore": 2.9183344762147767,
+        "rssSampleMaxBytes": 193839104,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 12,
+        "failures": 0,
+        "canceled": 1,
+        "failureReasons": [],
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 2220,
+        "maxCpuPercentOneCore": 5,
+        "maxRssBytes": 190300160,
+        "lastSampledAt": "2026-11-09T19:39:49.408Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "searches": [],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": true,
+        "counterPids": [
+          91890
+        ],
+        "observerPolls": 0,
+        "unattributed": 0,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe; observer polls come from the last session stats sample"
+      },
+      "loadAverage": {
+        "start": [
+          18.17,
+          15.29,
+          14.27
+        ],
+        "end": [
+          16.73,
+          15.6,
+          14.46
+        ],
+        "samples": [
+          {
+            "at": "2026-11-09T19:38:58.114Z",
+            "load": [
+              18.17,
+              15.29,
+              14.27
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:03.463Z",
+            "load": [
+              17.84,
+              15.27,
+              14.27
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:08.872Z",
+            "load": [
+              18.73,
+              15.49,
+              14.35
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:12.930Z",
+            "load": [
+              18.19,
+              15.44,
+              14.34
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:18.303Z",
+            "load": [
+              18.58,
+              15.56,
+              14.39
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:23.245Z",
+            "load": [
+              17.97,
+              15.48,
+              14.37
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:27.933Z",
+            "load": [
+              20.37,
+              16.02,
+              14.57
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:33.395Z",
+            "load": [
+              20.66,
+              16.16,
+              14.62
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:38.488Z",
+            "load": [
+              20.05,
+              16.1,
+              14.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:43.369Z",
+            "load": [
+              19.09,
+              15.97,
+              14.57
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:48.860Z",
+            "load": [
+              18.04,
+              15.8,
+              14.52
+            ]
+          },
+          {
+            "at": "2026-11-09T19:39:54.231Z",
+            "load": [
+              16.73,
+              15.6,
+              14.46
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4001,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4002,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sample cancelled by the end of the measurement window",
+          "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+          "evidence": "scenario.sessionStats.canceled"
+        }
+      ]
+    },
+    {
+      "id": "search-cache-3000",
+      "title": "search latency with a 3000-record cache",
+      "description": "Session with --req-cache-size 3000 filled with 3000 records (every 500th URL carries the pushable needle), then traffic search with a pushable URL filter and a non-pushable method filter.",
+      "expected": "A pushable filter scans only the matching candidates; a method-only filter evaluates every record in the cache. Both report readBytes and scannedCount from the summary.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T19:40:24.728Z",
+      "finishedAt": "2026-11-09T19:41:11.860Z",
+      "durationMs": 10821,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 3000,
+        "sent": 3000,
+        "errors": 0,
+        "bodyBytes": 256,
+        "backendRequests": 3000,
+        "durationMs": 1716
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 3000,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4003,
+        "samples": 12,
+        "missingSamples": 0,
+        "windowMs": 14180,
+        "cpuCumulativeDeltaMs": 560,
+        "cpuPercentOneCore": 3.9492242595204514,
+        "rssSampleMaxBytes": 303857664,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 2,
+        "failures": 0,
+        "canceled": 1,
+        "failureReasons": [],
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 2620,
+        "maxCpuPercentOneCore": 18,
+        "maxRssBytes": 303480832,
+        "lastSampledAt": "2026-11-09T19:40:53.797Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "searches": [
+        {
+          "label": "url-pushdown",
+          "filter": "bench/seed/hot",
+          "expectPushdown": true,
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 593.008416,
+            "p50Ms": 1063.453292,
+            "p95Ms": 1552.886333,
+            "maxMs": 1552.886333
+          },
+          "readBytesMedian": 13878,
+          "readBytesMin": 13878,
+          "readBytesMax": 13878,
+          "scannedCountMedian": 6,
+          "matchedCountMedian": 6,
+          "returnedCountMedian": 6,
+          "pushdownApplied": true,
+          "pushdownUrl": "bench/seed/hot",
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 1552.886333,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 13878,
+              "scannedCount": 6,
+              "matchedCount": 6,
+              "returnedCount": 6,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 2,
+              "durationMs": 1145.093834,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 13878,
+              "scannedCount": 6,
+              "matchedCount": 6,
+              "returnedCount": 6,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 3,
+              "durationMs": 593.008416,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 13878,
+              "scannedCount": 6,
+              "matchedCount": 6,
+              "returnedCount": 6,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 4,
+              "durationMs": 1063.453292,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 13878,
+              "scannedCount": 6,
+              "matchedCount": 6,
+              "returnedCount": 6,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 5,
+              "durationMs": 759.834042,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 13878,
+              "scannedCount": 6,
+              "matchedCount": 6,
+              "returnedCount": 6,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            }
+          ]
+        },
+        {
+          "label": "no-pushdown",
+          "filter": "m:POST",
+          "expectPushdown": false,
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 757.298375,
+            "p50Ms": 800.197833,
+            "p95Ms": 2311.482375,
+            "maxMs": 2311.482375
+          },
+          "readBytesMedian": 6133537,
+          "readBytesMin": 6133387,
+          "readBytesMax": 6133593,
+          "scannedCountMedian": 3001,
+          "matchedCountMedian": 0,
+          "returnedCountMedian": 0,
+          "pushdownApplied": false,
+          "pushdownReason": "no-url-substring",
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 1051.561416,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 6133575,
+              "scannedCount": 3001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 2,
+              "durationMs": 785.883625,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 6133593,
+              "scannedCount": 3001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 3,
+              "durationMs": 2311.482375,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 6133387,
+              "scannedCount": 3001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 4,
+              "durationMs": 800.197833,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 6133511,
+              "scannedCount": 3001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 5,
+              "durationMs": 757.298375,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 6133537,
+              "scannedCount": 3001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            }
+          ]
+        }
+      ],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 325,
+        "counterAvailable": true,
+        "counterPids": [
+          91890,
+          4238
+        ],
+        "observerPolls": 0,
+        "unattributed": 325,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe; observer polls come from the last session stats sample"
+      },
+      "loadAverage": {
+        "start": [
+          19.75,
+          16.72,
+          14.96
+        ],
+        "end": [
+          28.26,
+          18.54,
+          15.61
+        ],
+        "samples": [
+          {
+            "at": "2026-11-09T19:40:51.624Z",
+            "load": [
+              19.75,
+              16.72,
+              14.96
+            ]
+          },
+          {
+            "at": "2026-11-09T19:40:56.185Z",
+            "load": [
+              28.26,
+              18.54,
+              15.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:40:57.013Z",
+            "load": [
+              28.26,
+              18.54,
+              15.61
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4003,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4004,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sample cancelled by the end of the measurement window",
+          "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+          "evidence": "scenario.sessionStats.canceled"
+        }
+      ]
+    },
+    {
+      "id": "search-cache-10000",
+      "title": "search latency with a 10000-record cache",
+      "description": "Same as search-cache-3000 but with --req-cache-size 10000 and 10000 records.",
+      "expected": "Compare against search-cache-3000: the cost of a full-cache scan at the largest supported reqCacheSize (10000 is session.MaxRequestCacheSize).",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T19:41:11.864Z",
+      "finishedAt": "2026-11-09T19:41:50.619Z",
+      "durationMs": 11489,
+      "requestCacheSize": 10000,
+      "seed": {
+        "targetRecords": 10000,
+        "sent": 10000,
+        "errors": 0,
+        "bodyBytes": 256,
+        "backendRequests": 10000,
+        "durationMs": 4521
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 10000,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4005,
+        "samples": 12,
+        "missingSamples": 0,
+        "windowMs": 15033,
+        "cpuCumulativeDeltaMs": 1770,
+        "cpuPercentOneCore": 11.774096986629415,
+        "rssSampleMaxBytes": 392691712,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 2,
+        "failures": 0,
+        "canceled": 1,
+        "failureReasons": [],
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 6610,
+        "maxCpuPercentOneCore": 34,
+        "maxRssBytes": 382140416,
+        "lastSampledAt": "2026-11-09T19:41:37.934Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "searches": [
+        {
+          "label": "url-pushdown",
+          "filter": "bench/seed/hot",
+          "expectPushdown": true,
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 59.291042,
+            "p50Ms": 455.209959,
+            "p95Ms": 489.023,
+            "maxMs": 489.023
+          },
+          "readBytesMedian": 41532,
+          "readBytesMin": 41526,
+          "readBytesMax": 41532,
+          "scannedCountMedian": 20,
+          "matchedCountMedian": 20,
+          "returnedCountMedian": 20,
+          "pushdownApplied": true,
+          "pushdownUrl": "bench/seed/hot",
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 70.549042,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 41526,
+              "scannedCount": 20,
+              "matchedCount": 20,
+              "returnedCount": 20,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 2,
+              "durationMs": 59.291042,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 41526,
+              "scannedCount": 20,
+              "matchedCount": 20,
+              "returnedCount": 20,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 3,
+              "durationMs": 489.023,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 41532,
+              "scannedCount": 20,
+              "matchedCount": 20,
+              "returnedCount": 20,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 4,
+              "durationMs": 455.209959,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 41532,
+              "scannedCount": 20,
+              "matchedCount": 20,
+              "returnedCount": 20,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            },
+            {
+              "index": 5,
+              "durationMs": 475.235583,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 41532,
+              "scannedCount": 20,
+              "matchedCount": 20,
+              "returnedCount": 20,
+              "truncated": false,
+              "pushdownApplied": true,
+              "pushdownUrl": "bench/seed/hot"
+            }
+          ]
+        },
+        {
+          "label": "no-pushdown",
+          "filter": "m:POST",
+          "expectPushdown": false,
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 1560.174375,
+            "p50Ms": 2029.4175,
+            "p95Ms": 2209.371625,
+            "maxMs": 2209.371625
+          },
+          "readBytesMedian": 20441193,
+          "readBytesMin": 20440969,
+          "readBytesMax": 20441795,
+          "scannedCountMedian": 10001,
+          "matchedCountMedian": 0,
+          "returnedCountMedian": 0,
+          "pushdownApplied": false,
+          "pushdownReason": "no-url-substring",
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 2209.371625,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 20441303,
+              "scannedCount": 10001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 2,
+              "durationMs": 2029.4175,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 20441795,
+              "scannedCount": 10001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 3,
+              "durationMs": 1560.174375,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 20440969,
+              "scannedCount": 10001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 4,
+              "durationMs": 1943.378708,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 20441193,
+              "scannedCount": 10001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 5,
+              "durationMs": 2196.059875,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 20441095,
+              "scannedCount": 10001,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            }
+          ]
+        }
+      ],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 1025,
+        "counterAvailable": true,
+        "counterPids": [
+          4238,
+          91890,
+          9765
+        ],
+        "observerPolls": 0,
+        "unattributed": 1025,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe; observer polls come from the last session stats sample"
+      },
+      "loadAverage": {
+        "start": [
+          21.95,
+          18.14,
+          15.59
+        ],
+        "end": [
+          20.59,
+          17.92,
+          15.53
+        ],
+        "samples": [
+          {
+            "at": "2026-11-09T19:41:36.459Z",
+            "load": [
+              21.95,
+              18.14,
+              15.59
+            ]
+          },
+          {
+            "at": "2026-11-09T19:41:40.649Z",
+            "load": [
+              20.59,
+              17.92,
+              15.53
+            ]
+          },
+          {
+            "at": "2026-11-09T19:41:42.153Z",
+            "load": [
+              20.59,
+              17.92,
+              15.53
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4005,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4006,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sample cancelled by the end of the measurement window",
+          "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+          "evidence": "scenario.sessionStats.canceled"
+        }
+      ]
+    },
+    {
+      "id": "body-regex-budget",
+      "title": "body regex near the evaluation budget",
+      "description": "Session filled with records whose request body is just below Whistle's 1 MiB request-body retention limit; search runs a body regex that has to scan every body, plus a substring control with the same I/O.",
+      "expected": "Records whether FILTER_EVALUATION_TIMEOUT is reached and how much I/O the scan does; the substring control separates I/O cost from regex evaluation cost.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T19:41:50.619Z",
+      "finishedAt": "2026-11-09T19:50:35.914Z",
+      "durationMs": 476386,
+      "requestCacheSize": 600,
+      "seed": {
+        "targetRecords": 500,
+        "sent": 500,
+        "errors": 0,
+        "bodyBytes": 1047552,
+        "backendRequests": 500,
+        "durationMs": 893
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 500,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4007,
+        "samples": 476,
+        "missingSamples": 0,
+        "windowMs": 478768,
+        "cpuCumulativeDeltaMs": 115070,
+        "cpuPercentOneCore": 24.034605487417707,
+        "rssSampleMaxBytes": 1765163008,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 95,
+        "failures": 0,
+        "canceled": 1,
+        "failureReasons": [],
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 116920,
+        "maxCpuPercentOneCore": 73,
+        "maxRssBytes": 1765163008,
+        "lastSampledAt": "2026-11-09T19:49:58.511Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "searches": [
+        {
+          "label": "body-regex-scan",
+          "filter": "reqB:/W2XN5BODY[0-9]{8}/",
+          "expectPushdown": false,
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 44734.7235,
+            "p50Ms": 45090.628292,
+            "p95Ms": 46920.928667,
+            "maxMs": 46920.928667
+          },
+          "readBytesMedian": 699462344,
+          "readBytesMin": 699462329,
+          "readBytesMax": 699462372,
+          "scannedCountMedian": 501,
+          "matchedCountMedian": 0,
+          "returnedCountMedian": 0,
+          "pushdownApplied": false,
+          "pushdownReason": "no-url-substring",
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 45733.133666,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462332,
+              "scannedCount": 501,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 2,
+              "durationMs": 44785.416125,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462329,
+              "scannedCount": 501,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 3,
+              "durationMs": 46920.928667,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462344,
+              "scannedCount": 501,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 4,
+              "durationMs": 45090.628292,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462365,
+              "scannedCount": 501,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 5,
+              "durationMs": 44734.7235,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462372,
+              "scannedCount": 501,
+              "matchedCount": 0,
+              "returnedCount": 0,
+              "truncated": false,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            }
+          ]
+        },
+        {
+          "label": "body-substring-control",
+          "filter": "reqB:W2XN5BODY",
+          "expectPushdown": false,
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 47193.664584,
+            "p50Ms": 50797.500833,
+            "p95Ms": 52651.178292,
+            "maxMs": 52651.178292
+          },
+          "readBytesMedian": 699462370,
+          "readBytesMin": 699462355,
+          "readBytesMax": 699462390,
+          "scannedCountMedian": 501,
+          "matchedCountMedian": 500,
+          "returnedCountMedian": 5,
+          "pushdownApplied": false,
+          "pushdownReason": "no-url-substring",
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 47316.220208,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462355,
+              "scannedCount": 501,
+              "matchedCount": 500,
+              "returnedCount": 5,
+              "truncated": true,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 2,
+              "durationMs": 47193.664584,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462372,
+              "scannedCount": 501,
+              "matchedCount": 500,
+              "returnedCount": 5,
+              "truncated": true,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 3,
+              "durationMs": 50797.500833,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462358,
+              "scannedCount": 501,
+              "matchedCount": 500,
+              "returnedCount": 5,
+              "truncated": true,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 4,
+              "durationMs": 51162.204291,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462370,
+              "scannedCount": 501,
+              "matchedCount": 500,
+              "returnedCount": 5,
+              "truncated": true,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            },
+            {
+              "index": 5,
+              "durationMs": 52651.178292,
+              "exitCode": 0,
+              "ok": true,
+              "readBytes": 699462390,
+              "scannedCount": 501,
+              "matchedCount": 500,
+              "returnedCount": 5,
+              "truncated": true,
+              "pushdownApplied": false,
+              "pushdownReason": "no-url-substring"
+            }
+          ]
+        }
+      ],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 790,
+        "counterAvailable": true,
+        "counterPids": [
+          13499,
+          4238,
+          91890,
+          9765
+        ],
+        "observerPolls": 0,
+        "unattributed": 790,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe; observer polls come from the last session stats sample"
+      },
+      "loadAverage": {
+        "start": [
+          19.34,
+          17.83,
+          15.58
+        ],
+        "end": [
+          28.3,
+          23.23,
+          19
+        ],
+        "samples": [
+          {
+            "at": "2026-11-09T19:42:11.019Z",
+            "load": [
+              19.34,
+              17.83,
+              15.58
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:15.871Z",
+            "load": [
+              18.19,
+              17.61,
+              15.52
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:21.565Z",
+            "load": [
+              20.02,
+              18,
+              15.66
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:26.375Z",
+            "load": [
+              18.9,
+              17.8,
+              15.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:30.986Z",
+            "load": [
+              19.47,
+              17.94,
+              15.67
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:35.963Z",
+            "load": [
+              20.71,
+              18.22,
+              15.78
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:40.723Z",
+            "load": [
+              20.01,
+              18.12,
+              15.76
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:46.273Z",
+            "load": [
+              19.29,
+              18,
+              15.73
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:51.359Z",
+            "load": [
+              19.19,
+              18,
+              15.74
+            ]
+          },
+          {
+            "at": "2026-11-09T19:42:55.642Z",
+            "load": [
+              19.57,
+              18.1,
+              15.79
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:01.707Z",
+            "load": [
+              18.65,
+              17.93,
+              15.75
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:06.234Z",
+            "load": [
+              17.79,
+              17.77,
+              15.7
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:11.106Z",
+            "load": [
+              18.69,
+              17.95,
+              15.78
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:16.024Z",
+            "load": [
+              17.59,
+              17.74,
+              15.71
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:20.876Z",
+            "load": [
+              16.42,
+              17.49,
+              15.64
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:25.880Z",
+            "load": [
+              15.59,
+              17.3,
+              15.58
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:30.736Z",
+            "load": [
+              14.66,
+              17.08,
+              15.52
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:35.616Z",
+            "load": [
+              14.21,
+              16.94,
+              15.48
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:41.243Z",
+            "load": [
+              13.71,
+              16.8,
+              15.43
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:45.853Z",
+            "load": [
+              13.49,
+              16.7,
+              15.41
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:51.441Z",
+            "load": [
+              13.21,
+              16.59,
+              15.37
+            ]
+          },
+          {
+            "at": "2026-11-09T19:43:56.081Z",
+            "load": [
+              17.12,
+              17.34,
+              15.65
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:00.905Z",
+            "load": [
+              16.55,
+              17.22,
+              15.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:06.502Z",
+            "load": [
+              16.58,
+              17.22,
+              15.62
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:10.736Z",
+            "load": [
+              15.82,
+              17.05,
+              15.57
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:17.605Z",
+            "load": [
+              22.32,
+              18.37,
+              16.05
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:21.666Z",
+            "load": [
+              21.09,
+              18.18,
+              16
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:26.745Z",
+            "load": [
+              22.28,
+              18.48,
+              16.11
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:32.059Z",
+            "load": [
+              22.34,
+              18.55,
+              16.15
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:38.496Z",
+            "load": [
+              20.95,
+              18.33,
+              16.09
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:41.819Z",
+            "load": [
+              19.75,
+              18.12,
+              16.03
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:47.050Z",
+            "load": [
+              18.73,
+              17.94,
+              15.97
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:52.060Z",
+            "load": [
+              17.95,
+              17.79,
+              15.93
+            ]
+          },
+          {
+            "at": "2026-11-09T19:44:57.039Z",
+            "load": [
+              17.24,
+              17.64,
+              15.89
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:03.268Z",
+            "load": [
+              16.42,
+              17.47,
+              15.84
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:07.106Z",
+            "load": [
+              15.34,
+              17.23,
+              15.76
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:12.773Z",
+            "load": [
+              14.43,
+              17.01,
+              15.69
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:16.726Z",
+            "load": [
+              15.92,
+              17.27,
+              15.8
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:21.729Z",
+            "load": [
+              17.69,
+              17.62,
+              15.93
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:27.322Z",
+            "load": [
+              18.43,
+              17.77,
+              15.99
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:31.686Z",
+            "load": [
+              27.61,
+              19.69,
+              16.68
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:36.908Z",
+            "load": [
+              26.36,
+              19.56,
+              16.65
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:41.903Z",
+            "load": [
+              26.01,
+              19.6,
+              16.68
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:46.895Z",
+            "load": [
+              24.49,
+              19.39,
+              16.62
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:51.931Z",
+            "load": [
+              25.81,
+              19.75,
+              16.76
+            ]
+          },
+          {
+            "at": "2026-11-09T19:45:56.724Z",
+            "load": [
+              24.46,
+              19.57,
+              16.72
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:01.692Z",
+            "load": [
+              22.9,
+              19.33,
+              16.65
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:06.604Z",
+            "load": [
+              21.55,
+              19.1,
+              16.59
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:11.841Z",
+            "load": [
+              20.62,
+              18.95,
+              16.55
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:17.002Z",
+            "load": [
+              21.21,
+              19.1,
+              16.62
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:21.650Z",
+            "load": [
+              20.08,
+              18.9,
+              16.56
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:27.432Z",
+            "load": [
+              19.19,
+              18.74,
+              16.51
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:32.386Z",
+            "load": [
+              19.01,
+              18.71,
+              16.52
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:37.233Z",
+            "load": [
+              20.05,
+              18.93,
+              16.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:41.810Z",
+            "load": [
+              20.29,
+              19,
+              16.64
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:47.219Z",
+            "load": [
+              19.54,
+              18.86,
+              16.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:52.266Z",
+            "load": [
+              19.26,
+              18.81,
+              16.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:46:57.176Z",
+            "load": [
+              23.56,
+              19.71,
+              16.94
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:02.200Z",
+            "load": [
+              22.48,
+              19.55,
+              16.9
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:06.919Z",
+            "load": [
+              22.28,
+              19.56,
+              16.91
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:12.809Z",
+            "load": [
+              31.7,
+              21.56,
+              17.64
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:17.137Z",
+            "load": [
+              33.57,
+              22.11,
+              17.85
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:22.175Z",
+            "load": [
+              34.24,
+              22.44,
+              18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:28.430Z",
+            "load": [
+              34.14,
+              22.62,
+              18.08
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:31.750Z",
+            "load": [
+              33.65,
+              22.71,
+              18.14
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:37.112Z",
+            "load": [
+              34.08,
+              22.98,
+              18.26
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:42.210Z",
+            "load": [
+              31.99,
+              22.73,
+              18.2
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:47.603Z",
+            "load": [
+              30.07,
+              22.48,
+              18.14
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:51.608Z",
+            "load": [
+              28.14,
+              22.21,
+              18.07
+            ]
+          },
+          {
+            "at": "2026-11-09T19:47:57.130Z",
+            "load": [
+              26.37,
+              21.94,
+              18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:02.669Z",
+            "load": [
+              24.74,
+              21.68,
+              17.93
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:08.104Z",
+            "load": [
+              24.92,
+              21.76,
+              17.98
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:13.406Z",
+            "load": [
+              28.93,
+              22.65,
+              18.32
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:16.872Z",
+            "load": [
+              27.41,
+              22.44,
+              18.27
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:22.063Z",
+            "load": [
+              25.86,
+              22.2,
+              18.21
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:27.186Z",
+            "load": [
+              25.71,
+              22.23,
+              18.24
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:32.063Z",
+            "load": [
+              24.61,
+              22.06,
+              18.2
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:37.467Z",
+            "load": [
+              23.52,
+              21.87,
+              18.16
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:42.087Z",
+            "load": [
+              23.64,
+              21.93,
+              18.2
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:46.622Z",
+            "load": [
+              22.47,
+              21.71,
+              18.15
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:51.915Z",
+            "load": [
+              22.59,
+              21.75,
+              18.18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:48:57.295Z",
+            "load": [
+              24.78,
+              22.22,
+              18.37
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:01.823Z",
+            "load": [
+              24.4,
+              22.18,
+              18.38
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:06.609Z",
+            "load": [
+              23.33,
+              21.99,
+              18.33
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:12.114Z",
+            "load": [
+              22.1,
+              21.76,
+              18.27
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:18.368Z",
+            "load": [
+              23.05,
+              21.96,
+              18.36
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:22.443Z",
+            "load": [
+              22.73,
+              21.92,
+              18.37
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:26.961Z",
+            "load": [
+              21.95,
+              21.77,
+              18.34
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:32.840Z",
+            "load": [
+              22.35,
+              21.85,
+              18.39
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:38.178Z",
+            "load": [
+              23.13,
+              22.02,
+              18.47
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:42.344Z",
+            "load": [
+              22.31,
+              21.87,
+              18.43
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:47.657Z",
+            "load": [
+              22.69,
+              21.96,
+              18.48
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:53.334Z",
+            "load": [
+              25.84,
+              22.62,
+              18.74
+            ]
+          },
+          {
+            "at": "2026-11-09T19:49:57.842Z",
+            "load": [
+              25.37,
+              22.58,
+              18.75
+            ]
+          },
+          {
+            "at": "2026-11-09T19:50:04.033Z",
+            "load": [
+              28.3,
+              23.23,
+              19
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4007,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4008,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sample cancelled by the end of the measurement window",
+          "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+          "evidence": "scenario.sessionStats.canceled"
+        }
+      ]
+    },
+    {
+      "id": "detail-latency",
+      "title": "detail latency for small and 1 MiB bodies",
+      "description": "Session with one small-bodied record and one 1 MiB-bodied record; traffic detail reads each record with the default projection (which still transfers both bodies).",
+      "expected": "End-to-end traffic detail latency for a small body versus a 1 MiB body.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T19:50:35.914Z",
+      "finishedAt": "2026-11-09T19:51:23.977Z",
+      "durationMs": 7666,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 2,
+        "sent": 2,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 2,
+        "durationMs": 9,
+        "note": "mixed body sizes: 1024 B, 1048576 B"
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 2,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4009,
+        "samples": 9,
+        "missingSamples": 0,
+        "windowMs": 9802,
+        "cpuCumulativeDeltaMs": 70,
+        "cpuPercentOneCore": 0.7141399714344011,
+        "rssSampleMaxBytes": 117276672,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 2,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 540,
+        "maxCpuPercentOneCore": 2,
+        "maxRssBytes": 117276672,
+        "lastSampledAt": "2026-11-09T19:51:01.788Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "searches": [],
+      "details": [
+        {
+          "label": "small-body",
+          "path": "/bench/seed/detail/small",
+          "bodyBytes": 1024,
+          "trafficId": "1794253849242-002",
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 67.88025,
+            "p50Ms": 567.0845,
+            "p95Ms": 1065.56775,
+            "maxMs": 1065.56775
+          },
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 797.283416,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 2,
+              "durationMs": 67.88025,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 3,
+              "durationMs": 567.0845,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 4,
+              "durationMs": 1065.56775,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 5,
+              "durationMs": 82.069459,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            }
+          ]
+        },
+        {
+          "label": "large-body",
+          "path": "/bench/seed/detail/large",
+          "bodyBytes": 1048576,
+          "trafficId": "1794253849246-003",
+          "runs": 5,
+          "okRuns": 5,
+          "failedRuns": 0,
+          "latency": {
+            "count": 5,
+            "unmatchedItems": 0,
+            "minMs": 541.922375,
+            "p50Ms": 990.369292,
+            "p95Ms": 1636.891375,
+            "maxMs": 1636.891375
+          },
+          "errorCodes": [],
+          "results": [
+            {
+              "index": 1,
+              "durationMs": 1147.5465,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 2,
+              "durationMs": 1636.891375,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 3,
+              "durationMs": 990.369292,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 4,
+              "durationMs": 541.922375,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            },
+            {
+              "index": 5,
+              "durationMs": 769.338,
+              "exitCode": 0,
+              "ok": true,
+              "state": "complete"
+            }
+          ]
+        }
+      ],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 24,
+        "counterAvailable": true,
+        "counterPids": [
+          91890,
+          9765,
+          13499,
+          4238,
+          68321
+        ],
+        "observerPolls": 0,
+        "unattributed": 24,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe; observer polls come from the last session stats sample"
+      },
+      "loadAverage": {
+        "start": [
+          28.02,
+          24.55,
+          19.81
+        ],
+        "end": [
+          28.02,
+          24.55,
+          19.81
+        ],
+        "samples": [
+          {
+            "at": "2026-11-09T19:51:00.641Z",
+            "load": [
+              28.02,
+              24.55,
+              19.81
+            ]
+          },
+          {
+            "at": "2026-11-09T19:51:02.537Z",
+            "load": [
+              28.02,
+              24.55,
+              19.81
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4009,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4010,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "soak-wait-cycles",
+      "title": "30-minute wait start/deliver/SIGTERM soak",
+      "description": "Every 10 s a traffic wait is started, one target is delivered, then the wait is cancelled with SIGTERM, under 20 requests/s of background noise; every minute Whistle and w2x RSS/FDs plus the observer's goroutines are sampled.",
+      "expected": "No monotonic growth in Whistle or wait RSS/FDs/goroutines across the run; every cycle exits, is reaped and removes its observer state file. Stability is reported, not gated.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T19:51:23.977Z",
+      "finishedAt": "2026-11-09T20:21:48.555Z",
+      "durationMs": 1800151,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 0,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "durationMs": 0
+      },
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 36040,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 36220,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4011,
+        "samples": 1800,
+        "missingSamples": 0,
+        "windowMs": 1802036,
+        "cpuCumulativeDeltaMs": 52570,
+        "cpuPercentOneCore": 2.9172558150891548,
+        "rssSampleMaxBytes": 249479168,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 360,
+        "failures": 0,
+        "canceled": 1,
+        "failureReasons": [],
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 52950,
+        "maxCpuPercentOneCore": 12,
+        "maxRssBytes": 249479168,
+        "lastSampledAt": "2026-11-09T20:21:32.205Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "searches": [],
+      "details": [],
+      "soak": {
+        "cycles": 180,
+        "deliveredCycles": 180,
+        "cancelledCycles": 180,
+        "naturalExitCycles": 0,
+        "cycleFailures": 0,
+        "failureSamples": [],
+        "samples": [
+          {
+            "at": "2026-11-09T19:51:35.544Z",
+            "elapsedSeconds": 0.905792208,
+            "whistleRssBytes": 125992960,
+            "whistleFds": 25,
+            "whistleCpuMs": 580,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22347776,
+            "waitFds": 11,
+            "waitGoroutines": null,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:52:48.006Z",
+            "elapsedSeconds": 73.243580958,
+            "whistleRssBytes": 162299904,
+            "whistleFds": 25,
+            "whistleCpuMs": 3010,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22822912,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:53:55.780Z",
+            "elapsedSeconds": 141.017404958,
+            "whistleRssBytes": 153387008,
+            "whistleFds": 25,
+            "whistleCpuMs": 5160,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22839296,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:55:07.608Z",
+            "elapsedSeconds": 212.844097708,
+            "whistleRssBytes": 240812032,
+            "whistleFds": 25,
+            "whistleCpuMs": 7330,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22921216,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:56:16.565Z",
+            "elapsedSeconds": 281.800145583,
+            "whistleRssBytes": 142540800,
+            "whistleFds": 25,
+            "whistleCpuMs": 9480,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22986752,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:57:26.689Z",
+            "elapsedSeconds": 351.923244542,
+            "whistleRssBytes": 216104960,
+            "whistleFds": 25,
+            "whistleCpuMs": 11410,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23003136,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:58:36.755Z",
+            "elapsedSeconds": 421.987979292,
+            "whistleRssBytes": 242647040,
+            "whistleFds": 25,
+            "whistleCpuMs": 13480,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23035904,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T19:59:46.242Z",
+            "elapsedSeconds": 491.474102917,
+            "whistleRssBytes": 243466240,
+            "whistleFds": 25,
+            "whistleCpuMs": 15450,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23347200,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:00:58.218Z",
+            "elapsedSeconds": 563.450008917,
+            "whistleRssBytes": 245563392,
+            "whistleFds": 25,
+            "whistleCpuMs": 17430,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22642688,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:02:05.554Z",
+            "elapsedSeconds": 630.785092875,
+            "whistleRssBytes": 246333440,
+            "whistleFds": 25,
+            "whistleCpuMs": 19160,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22249472,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:03:16.370Z",
+            "elapsedSeconds": 701.600149208,
+            "whistleRssBytes": 176504832,
+            "whistleFds": 25,
+            "whistleCpuMs": 21380,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22724608,
+            "waitFds": 11,
+            "waitGoroutines": 8,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:04:26.299Z",
+            "elapsedSeconds": 771.527966917,
+            "whistleRssBytes": 140361728,
+            "whistleFds": 25,
+            "whistleCpuMs": 23440,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23363584,
+            "waitFds": 11,
+            "waitGoroutines": 8,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:05:36.636Z",
+            "elapsedSeconds": 841.864051542,
+            "whistleRssBytes": 203014144,
+            "whistleFds": 25,
+            "whistleCpuMs": 25570,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23068672,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:06:46.441Z",
+            "elapsedSeconds": 911.667538333,
+            "whistleRssBytes": 244842496,
+            "whistleFds": 25,
+            "whistleCpuMs": 27570,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22593536,
+            "waitFds": 11,
+            "waitGoroutines": 8,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:07:56.474Z",
+            "elapsedSeconds": 981.699943875,
+            "whistleRssBytes": 244940800,
+            "whistleFds": 25,
+            "whistleCpuMs": 29500,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22822912,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:09:06.470Z",
+            "elapsedSeconds": 1051.695348417,
+            "whistleRssBytes": 245923840,
+            "whistleFds": 25,
+            "whistleCpuMs": 31390,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23166976,
+            "waitFds": 11,
+            "waitGoroutines": 8,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:10:16.670Z",
+            "elapsedSeconds": 1121.894009708,
+            "whistleRssBytes": 246497280,
+            "whistleFds": 25,
+            "whistleCpuMs": 33310,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22839296,
+            "waitFds": 11,
+            "waitGoroutines": 8,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:11:27.058Z",
+            "elapsedSeconds": 1192.281779667,
+            "whistleRssBytes": 247021568,
+            "whistleFds": 25,
+            "whistleCpuMs": 35240,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23216128,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:12:37.526Z",
+            "elapsedSeconds": 1262.74883275,
+            "whistleRssBytes": 248086528,
+            "whistleFds": 25,
+            "whistleCpuMs": 37200,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23330816,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:13:47.897Z",
+            "elapsedSeconds": 1333.118067333,
+            "whistleRssBytes": 248168448,
+            "whistleFds": 25,
+            "whistleCpuMs": 38980,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22839296,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:14:56.751Z",
+            "elapsedSeconds": 1401.971790083,
+            "whistleRssBytes": 248643584,
+            "whistleFds": 25,
+            "whistleCpuMs": 40820,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 23150592,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:16:06.626Z",
+            "elapsedSeconds": 1471.846061208,
+            "whistleRssBytes": 249085952,
+            "whistleFds": 25,
+            "whistleCpuMs": 42750,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22429696,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:17:16.991Z",
+            "elapsedSeconds": 1542.209747375,
+            "whistleRssBytes": 179421184,
+            "whistleFds": 25,
+            "whistleCpuMs": 45020,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22953984,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:18:27.184Z",
+            "elapsedSeconds": 1612.401813375,
+            "whistleRssBytes": 244252672,
+            "whistleFds": 25,
+            "whistleCpuMs": 47100,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22724608,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:19:36.330Z",
+            "elapsedSeconds": 1681.549645208,
+            "whistleRssBytes": 161087488,
+            "whistleFds": 25,
+            "whistleCpuMs": 49340,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22953984,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          },
+          {
+            "at": "2026-11-09T20:20:45.684Z",
+            "elapsedSeconds": 1750.904295375,
+            "whistleRssBytes": 244678656,
+            "whistleFds": 25,
+            "whistleCpuMs": 51530,
+            "whistleProcessCount": 2,
+            "waitRssBytes": 22511616,
+            "waitFds": 11,
+            "waitGoroutines": 9,
+            "statsOk": true
+          }
+        ],
+        "stability": {
+          "criteria": [
+            "对每个指标取有值的采样序列，按时间三等分，比较首段与末段的中位数（偶数个取中间两个的平均）。",
+            "有效采样少于 6 个时该指标记 unknown：两段各不足 2 个样本，中位数不具描述意义。",
+            "|变化| ≤ 10% 记 flat；10% \u003c |变化| ≤ 25% 记 mild；\u003e 25% 记 drift。",
+            "结论：没有采样 ⇒ no-samples；有失败轮次 ⇒ cycle-failures；任一指标 drift ⇒ drifting；任一指标 unknown ⇒ inconclusive；只有 mild ⇒ mild-change；全部 flat ⇒ stable。",
+            "这些阈值只用于描述趋势，不设置通过/失败门槛，也不改变 harness 退出码（ADR 0019 R34、ADR 0020 R43）。"
+          ],
+          "metrics": [
+            {
+              "metric": "whistle.rssBytes",
+              "samples": 26,
+              "firstMedian": 189202432,
+              "lastMedian": 246382592,
+              "changePercent": 30.221683408382404,
+              "classification": "drift"
+            },
+            {
+              "metric": "whistle.fds",
+              "samples": 26,
+              "firstMedian": 25,
+              "lastMedian": 25,
+              "changePercent": 0,
+              "classification": "flat"
+            },
+            {
+              "metric": "wait.rssBytes",
+              "samples": 26,
+              "firstMedian": 22953984,
+              "lastMedian": 22896640,
+              "changePercent": -0.24982155603140616,
+              "classification": "flat"
+            },
+            {
+              "metric": "wait.fds",
+              "samples": 26,
+              "firstMedian": 11,
+              "lastMedian": 11,
+              "changePercent": 0,
+              "classification": "flat"
+            },
+            {
+              "metric": "wait.goroutines",
+              "samples": 25,
+              "firstMedian": 9,
+              "lastMedian": 9,
+              "changePercent": 0,
+              "classification": "flat"
+            }
+          ],
+          "verdict": "drifting",
+          "notes": []
+        }
+      },
+      "getData": {
+        "whistleSideDelta": 1196,
+        "counterAvailable": true,
+        "counterPids": [
+          4238,
+          68321,
+          72548,
+          91890,
+          9765,
+          13499
+        ],
+        "observerPolls": 0,
+        "unattributed": 1196,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe; observer polls come from the last session stats sample"
+      },
+      "loadAverage": {
+        "start": [
+          22.25,
+          23.69,
+          19.72
+        ],
+        "end": [
+          11.57,
+          13.69,
+          16.08
+        ],
+        "samples": [
+          {
+            "at": "2026-11-09T19:51:40.636Z",
+            "load": [
+              22.25,
+              23.69,
+              19.72
+            ]
+          },
+          {
+            "at": "2026-11-09T19:51:44.925Z",
+            "load": [
+              21.67,
+              23.54,
+              19.69
+            ]
+          },
+          {
+            "at": "2026-11-09T19:51:49.724Z",
+            "load": [
+              22.18,
+              23.62,
+              19.74
+            ]
+          },
+          {
+            "at": "2026-11-09T19:51:55.197Z",
+            "load": [
+              20.96,
+              23.34,
+              19.67
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:00.542Z",
+            "load": [
+              20.08,
+              23.12,
+              19.61
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:06.609Z",
+            "load": [
+              18.88,
+              22.82,
+              19.52
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:10.139Z",
+            "load": [
+              17.68,
+              22.51,
+              19.43
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:14.720Z",
+            "load": [
+              16.59,
+              22.2,
+              19.34
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:20.339Z",
+            "load": [
+              15.66,
+              21.91,
+              19.26
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:25.696Z",
+            "load": [
+              15.13,
+              21.7,
+              19.2
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:30.185Z",
+            "load": [
+              18.8,
+              22.35,
+              19.44
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:34.944Z",
+            "load": [
+              17.93,
+              22.11,
+              19.38
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:40.237Z",
+            "load": [
+              17.3,
+              21.91,
+              19.32
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:45.691Z",
+            "load": [
+              16.39,
+              21.65,
+              19.24
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:49.984Z",
+            "load": [
+              15.88,
+              21.45,
+              19.19
+            ]
+          },
+          {
+            "at": "2026-11-09T19:52:54.964Z",
+            "load": [
+              15.33,
+              21.25,
+              19.13
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:00.221Z",
+            "load": [
+              14.34,
+              20.94,
+              19.03
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:05.978Z",
+            "load": [
+              16.72,
+              21.32,
+              19.18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:09.827Z",
+            "load": [
+              17.22,
+              21.35,
+              19.2
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:14.833Z",
+            "load": [
+              17.92,
+              21.43,
+              19.24
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:19.995Z",
+            "load": [
+              17.45,
+              21.27,
+              19.2
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:25.561Z",
+            "load": [
+              20.21,
+              21.78,
+              19.39
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:30.178Z",
+            "load": [
+              20.04,
+              21.72,
+              19.38
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:35.218Z",
+            "load": [
+              19.15,
+              21.51,
+              19.32
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:40.132Z",
+            "load": [
+              17.78,
+              21.18,
+              19.22
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:44.905Z",
+            "load": [
+              16.68,
+              20.9,
+              19.13
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:50.115Z",
+            "load": [
+              16.46,
+              20.78,
+              19.1
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:55.049Z",
+            "load": [
+              18.19,
+              21.07,
+              19.21
+            ]
+          },
+          {
+            "at": "2026-11-09T19:53:59.812Z",
+            "load": [
+              18.57,
+              21.1,
+              19.23
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:04.926Z",
+            "load": [
+              19.41,
+              21.23,
+              19.29
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:10.636Z",
+            "load": [
+              18.65,
+              21.04,
+              19.23
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:16.414Z",
+            "load": [
+              17.56,
+              20.78,
+              19.15
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:19.822Z",
+            "load": [
+              18.15,
+              20.85,
+              19.18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:24.834Z",
+            "load": [
+              19.98,
+              21.18,
+              19.31
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:29.957Z",
+            "load": [
+              21.91,
+              21.56,
+              19.46
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:35.077Z",
+            "load": [
+              20.47,
+              21.27,
+              19.37
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:40.533Z",
+            "load": [
+              19.31,
+              21.02,
+              19.29
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:44.825Z",
+            "load": [
+              18.01,
+              20.72,
+              19.19
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:49.813Z",
+            "load": [
+              17.85,
+              20.64,
+              19.17
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:55.224Z",
+            "load": [
+              17.06,
+              20.43,
+              19.11
+            ]
+          },
+          {
+            "at": "2026-11-09T19:54:59.854Z",
+            "load": [
+              16.01,
+              20.15,
+              19.02
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:05.646Z",
+            "load": [
+              15.21,
+              19.92,
+              18.94
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:10.712Z",
+            "load": [
+              14.79,
+              19.75,
+              18.89
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:15.398Z",
+            "load": [
+              13.93,
+              19.49,
+              18.8
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:20.228Z",
+            "load": [
+              13.45,
+              19.3,
+              18.74
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:25.008Z",
+            "load": [
+              12.62,
+              19.03,
+              18.65
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:30.967Z",
+            "load": [
+              12.01,
+              18.8,
+              18.56
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:35.066Z",
+            "load": [
+              11.36,
+              18.55,
+              18.48
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:39.951Z",
+            "load": [
+              10.69,
+              18.29,
+              18.39
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:45.343Z",
+            "load": [
+              11.04,
+              18.24,
+              18.37
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:50.625Z",
+            "load": [
+              12.48,
+              18.42,
+              18.43
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:55.952Z",
+            "load": [
+              13.48,
+              18.52,
+              18.47
+            ]
+          },
+          {
+            "at": "2026-11-09T19:55:59.954Z",
+            "load": [
+              17.36,
+              19.25,
+              18.72
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:04.845Z",
+            "load": [
+              16.29,
+              18.99,
+              18.64
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:09.887Z",
+            "load": [
+              15.95,
+              18.88,
+              18.6
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:15.033Z",
+            "load": [
+              15.87,
+              18.81,
+              18.58
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:20.530Z",
+            "load": [
+              15.48,
+              18.68,
+              18.53
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:25.273Z",
+            "load": [
+              14.56,
+              18.44,
+              18.45
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:30.203Z",
+            "load": [
+              13.72,
+              18.2,
+              18.36
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:34.831Z",
+            "load": [
+              12.94,
+              17.96,
+              18.28
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:39.840Z",
+            "load": [
+              12.06,
+              17.7,
+              18.18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:44.843Z",
+            "load": [
+              11.74,
+              17.54,
+              18.12
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:50.618Z",
+            "load": [
+              11.12,
+              17.31,
+              18.04
+            ]
+          },
+          {
+            "at": "2026-11-09T19:56:55.394Z",
+            "load": [
+              11.03,
+              17.19,
+              17.99
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:00.385Z",
+            "load": [
+              10.62,
+              17,
+              17.92
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:05.130Z",
+            "load": [
+              12.26,
+              17.24,
+              18
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:10.595Z",
+            "load": [
+              11.43,
+              16.98,
+              17.9
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:15.270Z",
+            "load": [
+              11.24,
+              16.85,
+              17.85
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:20.007Z",
+            "load": [
+              10.82,
+              16.67,
+              17.78
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:25.660Z",
+            "load": [
+              10.35,
+              16.48,
+              17.71
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:30.281Z",
+            "load": [
+              10.08,
+              16.32,
+              17.64
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:35.126Z",
+            "load": [
+              10.48,
+              16.3,
+              17.63
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:40.418Z",
+            "load": [
+              10.04,
+              16.11,
+              17.55
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:45.257Z",
+            "load": [
+              9.64,
+              15.92,
+              17.48
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:49.851Z",
+            "load": [
+              10.95,
+              16.09,
+              17.53
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:55.222Z",
+            "load": [
+              13.35,
+              16.5,
+              17.67
+            ]
+          },
+          {
+            "at": "2026-11-09T19:57:59.830Z",
+            "load": [
+              13.64,
+              16.51,
+              17.66
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:05.591Z",
+            "load": [
+              12.95,
+              16.32,
+              17.59
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:09.915Z",
+            "load": [
+              12.31,
+              16.13,
+              17.51
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:14.829Z",
+            "load": [
+              11.73,
+              15.95,
+              17.44
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:20.170Z",
+            "load": [
+              11.67,
+              15.86,
+              17.4
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:25.698Z",
+            "load": [
+              11.46,
+              15.75,
+              17.35
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:30.848Z",
+            "load": [
+              11.18,
+              15.62,
+              17.3
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:35.068Z",
+            "load": [
+              11.32,
+              15.58,
+              17.27
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:40.025Z",
+            "load": [
+              11.06,
+              15.45,
+              17.22
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:45.359Z",
+            "load": [
+              11.85,
+              15.54,
+              17.24
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:50.680Z",
+            "load": [
+              11.3,
+              15.37,
+              17.17
+            ]
+          },
+          {
+            "at": "2026-11-09T19:58:55.118Z",
+            "load": [
+              12.56,
+              15.56,
+              17.23
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:00.697Z",
+            "load": [
+              12.12,
+              15.42,
+              17.17
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:05.636Z",
+            "load": [
+              12.03,
+              15.34,
+              17.13
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:10.226Z",
+            "load": [
+              11.3,
+              15.14,
+              17.05
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:14.851Z",
+            "load": [
+              11.6,
+              15.14,
+              17.03
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:20.183Z",
+            "load": [
+              11.79,
+              15.12,
+              17.02
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:25.022Z",
+            "load": [
+              12.21,
+              15.15,
+              17.02
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:29.819Z",
+            "load": [
+              12.11,
+              15.08,
+              16.98
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:35.575Z",
+            "load": [
+              11.86,
+              14.98,
+              16.93
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:40.533Z",
+            "load": [
+              12.83,
+              15.13,
+              16.97
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:45.146Z",
+            "load": [
+              15.09,
+              15.56,
+              17.11
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:49.823Z",
+            "load": [
+              14.28,
+              15.38,
+              17.04
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:54.836Z",
+            "load": [
+              13.62,
+              15.23,
+              16.98
+            ]
+          },
+          {
+            "at": "2026-11-09T19:59:59.821Z",
+            "load": [
+              14.37,
+              15.35,
+              17.01
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:05.065Z",
+            "load": [
+              15.14,
+              15.5,
+              17.05
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:10.362Z",
+            "load": [
+              14.33,
+              15.32,
+              16.98
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:15.279Z",
+            "load": [
+              13.42,
+              15.12,
+              16.9
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:20.254Z",
+            "load": [
+              12.91,
+              14.98,
+              16.84
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:25.136Z",
+            "load": [
+              13.07,
+              14.98,
+              16.83
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:30.639Z",
+            "load": [
+              12.59,
+              14.85,
+              16.77
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:35.107Z",
+            "load": [
+              12.06,
+              14.7,
+              16.71
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:39.917Z",
+            "load": [
+              11.49,
+              14.54,
+              16.64
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:45.173Z",
+            "load": [
+              12.33,
+              14.67,
+              16.67
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:50.560Z",
+            "load": [
+              12.63,
+              14.69,
+              16.67
+            ]
+          },
+          {
+            "at": "2026-11-09T20:00:54.951Z",
+            "load": [
+              12.1,
+              14.54,
+              16.61
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:00.509Z",
+            "load": [
+              11.37,
+              14.35,
+              16.53
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:04.950Z",
+            "load": [
+              11.02,
+              14.23,
+              16.47
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:10.103Z",
+            "load": [
+              10.46,
+              14.06,
+              16.4
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:15.595Z",
+            "load": [
+              10.34,
+              13.98,
+              16.35
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:19.869Z",
+            "load": [
+              9.91,
+              13.83,
+              16.29
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:24.822Z",
+            "load": [
+              9.52,
+              13.68,
+              16.22
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:30.040Z",
+            "load": [
+              9.4,
+              13.58,
+              16.17
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:35.015Z",
+            "load": [
+              10.89,
+              13.82,
+              16.24
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:39.833Z",
+            "load": [
+              10.41,
+              13.68,
+              16.17
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:45.233Z",
+            "load": [
+              10.7,
+              13.68,
+              16.16
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:49.836Z",
+            "load": [
+              11.45,
+              13.79,
+              16.18
+            ]
+          },
+          {
+            "at": "2026-11-09T20:01:55.627Z",
+            "load": [
+              12.37,
+              13.94,
+              16.22
+            ]
+          },
+          {
+            "at": "2026-11-09T20:02:01.030Z",
+            "load": [
+              13.38,
+              14.12,
+              16.27
+            ]
+          },
+          {
+            "at": "2026-11-09T20:02:04.861Z",
+            "load": [
+              13.03,
+              14.04,
+              16.23
+            ]
+          },
+          {
+            "at": "2026-11-09T20:02:10.143Z",
+            "load": [
+              12.15,
+              13.84,
+              16.15
+            ]
+          },
+          {
+            "at": "2026-11-09T20:02:15.333Z",
+            "load": [
+              11.57,
+              13.69,
+              16.08
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4011,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4012,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sample cancelled by the end of the measurement window",
+          "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+          "evidence": "scenario.sessionStats.canceled"
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "source": "docs/notes/benchmarks/checkpoint4-2026-11-07.json",
+    "available": true,
+    "note": "wait share = checkpoint 4 url-pushdown CPU − this run's background-only CPU; both use 20 req/s noise, the same fixture and reqCacheSize 3000, but they are different runs on a shared host",
+    "rows": [
+      {
+        "scenario": "idle-baseline",
+        "whistleCpuPercent": 0.12999041320702598,
+        "whistleRssBytes": 115982336,
+        "noisePerSecond": 0,
+        "note": "idle window without observers or noise; not comparable to the background-only run"
+      },
+      {
+        "scenario": "url-pushdown",
+        "whistleCpuPercent": 5.214241282154488,
+        "whistleRssBytes": 179421184,
+        "noisePerSecond": 20,
+        "note": "same noise rate/method/path prefix and reqCacheSize as background-only"
+      },
+      {
+        "scenario": "no-pushdown",
+        "whistleCpuPercent": 5.143046748267217,
+        "whistleRssBytes": 164872192,
+        "noisePerSecond": 20,
+        "note": "listed for context only"
+      },
+      {
+        "scenario": "parallel-3",
+        "whistleCpuPercent": 5.540974044911053,
+        "whistleRssBytes": 192315392,
+        "noisePerSecond": 20,
+        "note": "listed for context only"
+      },
+      {
+        "scenario": "body-filter",
+        "whistleCpuPercent": 3.6356891114820997,
+        "whistleRssBytes": 172064768,
+        "noisePerSecond": 10,
+        "note": "listed for context only"
+      },
+      {
+        "scenario": "cache-eviction",
+        "whistleCpuPercent": 9.33286396122768,
+        "whistleRssBytes": 243613696,
+        "noisePerSecond": 50,
+        "note": "listed for context only"
+      }
+    ],
+    "waitSharePercent": 2.295906805939711,
+    "backgroundOnlyPercent": 2.9183344762147767
+  },
+  "invariants": [
+    {
+      "id": "no-get-data-without-waits",
+      "description": "With no traffic wait running, Whistle must receive zero get-data requests.",
+      "status": "pass",
+      "evidence": "Whistle-side get-data counter delta is 0 over the background-only window"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "observer-resources-return-to-baseline",
+      "description": "After one observation ends, goroutines and file descriptors return to the pre-observation baseline (small fixed tolerance).",
+      "status": "not-run",
+      "evidence": "verified in-process by go test ./internal/traffic/wait -run TestObservationReleasesGoroutinesAndFDs (runs in make check, no real Whistle)"
+    }
+  ],
+  "findings": [
+    {
+      "title": "session stats sample cancelled by the end of the measurement window",
+      "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+      "evidence": "scenario.sessionStats.canceled"
+    },
+    {
+      "title": "session stats sample cancelled by the end of the measurement window",
+      "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+      "evidence": "scenario.sessionStats.canceled"
+    },
+    {
+      "title": "session stats sample cancelled by the end of the measurement window",
+      "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+      "evidence": "scenario.sessionStats.canceled"
+    },
+    {
+      "title": "session stats sample cancelled by the end of the measurement window",
+      "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+      "evidence": "scenario.sessionStats.canceled"
+    },
+    {
+      "title": "session stats sample cancelled by the end of the measurement window",
+      "detail": "1 in-flight session stats call(s) were cancelled when the window closed; they are counted separately from failures",
+      "evidence": "scenario.sessionStats.canceled"
+    }
+  ],
+  "limitations": [
+    "Single host, single Whistle 2.10.9 instance per scenario; results are not a cross-machine or SLA claim.",
+    "HTTP-only fixture traffic through the Session proxy; no HTTPS MITM, SSE, WebSocket or gzip bodies.",
+    "search latency includes CLI process startup and JSON rendering; it is not a proxy-only latency.",
+    "Whistle 2.10.9 keeps request bodies only up to 1 MiB by default (larger bodies are dropped as body:false); the body-regex scenario seeds bodies just below that retention limit, so it measures regex cost on retained bodies, not the 3 MiB per-field match limit.",
+    "Whistle keeps records in its reqCacheSize; the seeded record count is the intended cache content, not a guaranteed one. The report prints how many records the backend actually received.",
+    "The harness copies and instruments a Whistle package to count get-data requests; the counter adds a small periodic file write per Whistle process.",
+    "Session startup, session kill and process-table sampling themselves are outside the measured windows.",
+    "Each scenario uses a fresh Session; cache and GC state are not carried across scenarios.",
+    "FD sampling uses lsof on darwin and /proc/\u003cpid\u003e/fd on linux; entries are null when the platform source is unavailable, never 0.",
+    "Soak stability thresholds only describe trends; they are not pass/fail gates (ADR 0019 R34, ADR 0020 R43).",
+    "The repository sandbox cannot execute /bin/ps or start a real Whistle, so a template/pending report is not a measurement.",
+    "Comparison with checkpoint 4 uses a previous run's numbers on the same host class, not a simultaneous run; load average and GC state differ.",
+    "When a run fails or -keep is set, the temporary root is preserved and its path is recorded in the JSON report."
+  ]
+}

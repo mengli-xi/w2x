@@ -1,0 +1,158 @@
+package lifecycle
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"w2x/internal/session"
+	"w2x/internal/storage"
+	"w2x/internal/storage/lock"
+	"w2x/internal/whistle/plan"
+	"w2x/internal/whistle/proc"
+)
+
+// TestSyncFaultCaptureOldStop 固定改前生产写出的每份 stopping wire，不在新实现里重造旧 checkpoint。
+func TestSyncFaultCaptureOldStop(t *testing.T) {
+	output := os.Getenv("W2X_SYNC_CAPTURE")
+	if output == "" {
+		return
+	}
+	h := newHarness(t)
+	running, _ := h.seedRunning("legacy")
+	n := 0
+	seen := map[string]bool{}
+	storage.SyncFault = func(kind, path string) {
+		if kind != "directory" {
+			return
+		}
+		p, _ := h.repo.StatePath(running.ID)
+		data, _ := os.ReadFile(p)
+		if seen[string(data)] {
+			return
+		}
+		seen[string(data)] = true
+		state, err := session.DecodeState(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.Lifecycle() != session.StatusStopping {
+			return
+		}
+		dir := filepath.Join(output, "stop")
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		data = []byte(strings.ReplaceAll(string(data), h.home, "@HOME@"))
+		if err := os.WriteFile(filepath.Join(dir, fmt.Sprintf("%02d.json", n)), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		n++
+	}
+	defer func() { storage.SyncFault = nil }()
+	if _, err := h.stop(&running.ID); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestSyncFaultStopEveryBarrier 在 pre-effect fence、合批事实、identity、artifact、stopped 的前后重建用例。
+func TestSyncFaultStopEveryBarrier(t *testing.T) {
+	for at := 1; ; at++ {
+		reached := false
+		t.Run(fmt.Sprint(at), func(t *testing.T) {
+			h := newHarness(t)
+			running, _ := h.seedRunning("legacy")
+			n := 0
+			h.process.setScript(processScript{stop: func(ctx context.Context, p plan.Plan) (proc.StopResult, error) {
+				// 真正 proc.Stop 先确认主进程退出，再清理 artifacts；新 unlink/屏障注入也须遵循该顺序。
+				h.identity.remove(seedPID)
+				h.control.setIdentity("", false)
+				return defaultStop(p), nil
+			}})
+			storage.SyncFault = func(kind, path string) {
+				n++
+				if n == at {
+					reached = true
+					panic("sync-fault")
+				}
+			}
+			func() {
+				defer func() {
+					if v := recover(); v != nil && v != "sync-fault" {
+						panic(v)
+					}
+				}()
+				if _, err := h.stop(&running.ID); err != nil {
+					t.Fatal(err)
+				}
+			}()
+			storage.SyncFault = nil
+			h.locks.held = map[string]*lock.Handle{}
+			repo, err := session.NewRepository(session.RepositoryOptions{Paths: h.paths, Locks: h.locks})
+			if err != nil {
+				t.Fatal(err)
+			}
+			h.repo = repo
+			h.deps.Repository = repo
+			h.useCase, err = New(h.deps)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := h.stop(&running.ID); err != nil {
+				t.Fatalf("resume: %v", err)
+			}
+			if len(h.process.stopCalls) > 1 {
+				t.Fatal("replayed stop after old root exited")
+			}
+			state, err := h.repo.ReadState(running.ID)
+			if err != nil || state.Lifecycle() != session.StatusStopped {
+				t.Fatalf("not stopped: %v", err)
+			}
+		})
+		storage.SyncFault = nil
+		if !reached {
+			t.Logf("covered %d boundary interruptions", at-1)
+			break
+		}
+	}
+}
+
+// TestSyncFaultStopRuntimeError 禁止 runtime 屏障失败后写 artifacts-cleaned 或 stopped。
+func TestSyncFaultStopRuntimeError(t *testing.T) {
+	h := newHarness(t)
+	running, p := h.seedRunning("runtimeerror")
+	h.identity.remove(seedPID)
+	h.control.setIdentity("", false)
+	hit := false
+	storage.SyncFaultError = func(dir string) error {
+		if dir == filepath.Dir(p.MetadataFile) {
+			hit = true
+			return errors.New("injected-sync")
+		}
+		return nil
+	}
+	defer func() { storage.SyncFaultError = nil }()
+	if _, err := h.stop(&running.ID); !hit || err == nil {
+		t.Fatalf("barrier failure hidden: %v", err)
+	}
+	state, err := h.repo.ReadState(running.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recovery, ok := state.(*session.RecoveringStopState)
+	if !ok {
+		t.Fatalf("state=%T, want recovery", state)
+	}
+	for _, step := range recovery.Operation.Checkpoints {
+		if step == session.StopArtifactsCleaned {
+			t.Fatal("checkpoint advanced after failed runtime barrier")
+		}
+	}
+	storage.SyncFaultError = nil
+	if _, err := h.stop(&running.ID); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+}

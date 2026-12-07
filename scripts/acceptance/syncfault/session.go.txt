@@ -1,0 +1,234 @@
+package session
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"w2x/internal/config/origin"
+	"w2x/internal/config/rules"
+	"w2x/internal/config/values"
+	"w2x/internal/protocol"
+	"w2x/internal/storage"
+)
+
+// TestSyncFaultKilledNameBarrier 在真实删除后检查 names 屏障，也覆盖屏障失败后的 absent 重试。
+func TestSyncFaultKilledNameBarrier(t *testing.T) {
+	paths := fixturePaths(t)
+	repository := fixtureRepository(t, paths, nil)
+	record := NewNameRecord(fixtureSessionName, fixtureSessionID, fixtureOperationID, fixtureFixedClock{now: fixtureTime})
+	if err := repository.CreateNameRecord(fixtureNameLockHandle(), record); err != nil {
+		t.Fatal(err)
+	}
+	namePath := filepath.Join(paths.NamesRoot(), fixtureSessionName+".json")
+	count := 0
+	storage.SyncFault = func(kind, path string) {
+		if kind == "directory" && path == paths.NamesRoot() {
+			if _, err := os.Lstat(namePath); !os.IsNotExist(err) {
+				t.Fatalf("name must be absent before barrier: %v", err)
+			}
+			count++
+		}
+	}
+	defer func() { storage.SyncFault = nil }()
+	if err := repository.DeleteKilledNameRecord(fixtureNameLockHandle(), fixtureSessionName, fixtureSessionID); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 {
+		t.Fatalf("names directory syncs = %d, want 1", count)
+	}
+	// 删除后的首次屏障失败/命令退出时，重试仍须刷新目录，不能仅凭 ENOENT 发布 finalized。
+	if err := repository.DeleteKilledNameRecord(fixtureNameLockHandle(), fixtureSessionName, fixtureSessionID); err != nil {
+		t.Fatal(err)
+	}
+	if count != 2 {
+		t.Fatalf("absent retry directory syncs = %d, want 2", count)
+	}
+}
+
+// TestSyncFaultCreationSnapshotEveryBarrier 覆盖 fresh 发布、父目录、state 引用及 retry 的每个持久化窗口。
+func TestSyncFaultCreationSnapshotEveryBarrier(t *testing.T) {
+	for at := 1; ; at++ {
+		reached := false
+		t.Run(fmt.Sprint(at), func(t *testing.T) {
+			paths := fixturePaths(t)
+			repository := fixtureRepository(t, paths, nil)
+			creating := fixtureCreatingState(nil)
+			rs, err := rules.NewSet([]rules.Rule{{Name: "global.p.r", Value: "* statusCode://418", Priority: 500, Sequence: 1, Origin: origin.Profile{Level: "global", Name: "p", Layer: "profile"}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			vs, err := values.NewSet(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			digest := values.Digest(`{"schemaVersion":1,"rules":[{"name":"r","value":"* statusCode://418","priority":500}],"values":{}}`)
+			snapshot := CreationSnapshot{SchemaVersion: 1, SessionID: fixtureSessionID, OperationID: fixtureOperationID, Name: fixtureSessionName, InputDigest: creating.Operation.NormalizedOptionsDigest, Profiles: ProfileSelection{Selectors: []string{"global/p"}, Profiles: []ProfileInfo{{Level: "global", Name: "p", Layer: "profile", Path: filepath.Join(paths.Root(), "p.json"), Digest: digest}}}, Rules: rs, Values: vs}
+			_, ref, err := EncodeCreationSnapshot(snapshot)
+			if err != nil {
+				t.Fatal(err)
+			}
+			creating.Profiles = snapshot.Profiles.Profiles
+			creating.Operation.Profiles = &snapshot.Profiles
+			creating.Operation.ProfileSnapshot = &ref
+			record := NewNameRecord(fixtureSessionName, fixtureSessionID, fixtureOperationID, fixtureFixedClock{now: fixtureTime})
+			if err := repository.CreateNameRecord(fixtureNameLockHandle(), record); err != nil {
+				t.Fatal(err)
+			}
+			n := 0
+			rulesSyncs := 0
+			storage.SyncFault = func(kind, path string) {
+				if kind == "directory" && filepath.Base(path) == "rules" {
+					rulesSyncs++
+				}
+				n++
+				if n == at {
+					reached = true
+					panic("sync-fault")
+				}
+			}
+			func() {
+				defer func() {
+					if v := recover(); v != nil && v != "sync-fault" {
+						panic(v)
+					}
+				}()
+				if err := repository.CreateState(fixtureNameLockHandle(), creating, snapshot); err != nil {
+					t.Fatalf("CreateState: %v %+v", err, protocol.FromError(err).Details)
+				}
+			}()
+			storage.SyncFault = nil
+			repository = fixtureRepository(t, paths, nil)
+			state, err := repository.ReadState(fixtureSessionID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if state == nil {
+				// retry 已有快照仍须同步 rules；不能套用 fresh 已同步的前提。
+				if err := repository.CreateState(fixtureNameLockHandle(), creating, snapshot); err != nil {
+					t.Fatal(err)
+				}
+			}
+			got, err := repository.ReadCreationSnapshot(fixtureSessionID)
+			if err != nil || got == nil {
+				t.Fatalf("snapshot: %v", err)
+			}
+			if !reached && rulesSyncs != 1 {
+				t.Fatalf("fresh rules syncs=%d, want 1", rulesSyncs)
+			}
+		})
+		storage.SyncFault = nil
+		if !reached {
+			t.Logf("covered %d boundary interruptions", at-1)
+			break
+		}
+	}
+}
+
+// TestSyncFaultRollbackDeleteBarriers 要求先持久删除 state/UUID，再释放 reserved name。
+func TestSyncFaultRollbackDeleteBarriers(t *testing.T) {
+	paths := fixturePaths(t)
+	repository := fixtureRepository(t, paths, nil)
+	state := fixtureCreatingState(nil)
+	record := NewNameRecord(fixtureSessionName, fixtureSessionID, fixtureOperationID, fixtureFixedClock{now: fixtureTime})
+	if err := repository.CreateNameRecord(fixtureNameLockHandle(), record); err != nil {
+		t.Fatal(err)
+	}
+	if err := repository.CreateState(fixtureNameLockHandle(), state); err != nil {
+		t.Fatal(err)
+	}
+	statePath, _ := repository.StatePath(fixtureSessionID)
+	counts := map[string]int{}
+	storage.SyncFault = func(kind, path string) {
+		if kind == "directory" {
+			counts[path]++
+		}
+	}
+	defer func() { storage.SyncFault = nil }()
+	if err := repository.DeleteCreatingState(fixtureSessionLockHandle(), state.Revision, fixtureSessionID); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{filepath.Dir(statePath), paths.SessionsRoot()} {
+		if counts[dir] != 1 {
+			t.Fatalf("rollback directory %s syncs=%d, want 1", filepath.Base(dir), counts[dir])
+		}
+	}
+	if err := repository.DeleteNameRecord(fixtureNameLockHandle(), fixtureSessionName, fixtureSessionID); err != nil {
+		t.Fatal(err)
+	}
+	if counts[paths.NamesRoot()] != 1 {
+		t.Fatalf("reserved name syncs=%d, want 1", counts[paths.NamesRoot()])
+	}
+}
+
+// TestSyncFaultReservedNameBarrier 检查回滚释放名称前的持久化屏障。
+func TestSyncFaultReservedNameBarrier(t *testing.T) {
+	paths := fixturePaths(t)
+	repository := fixtureRepository(t, paths, nil)
+	record := NewNameRecord(fixtureSessionName, fixtureSessionID, fixtureOperationID, fixtureFixedClock{now: fixtureTime})
+	if err := repository.CreateNameRecord(fixtureNameLockHandle(), record); err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	storage.SyncFault = func(kind, path string) {
+		if kind == "directory" && path == paths.NamesRoot() {
+			count++
+		}
+	}
+	defer func() { storage.SyncFault = nil }()
+	if err := repository.DeleteNameRecord(fixtureNameLockHandle(), fixtureSessionName, fixtureSessionID); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 {
+		t.Fatalf("reserved name syncs=%d, want 1", count)
+	}
+}
+
+// TestSyncFaultRollbackDeleteErrors 让真实仓库收到屏障错误，重建后补齐 absent 删除。
+func TestSyncFaultRollbackDeleteErrors(t *testing.T) {
+	for _, stage := range []string{"state", "sessions", "name"} {
+		t.Run(stage, func(t *testing.T) {
+			paths := fixturePaths(t)
+			repository := fixtureRepository(t, paths, nil)
+			state := fixtureCreatingState(nil)
+			record := NewNameRecord(fixtureSessionName, fixtureSessionID, fixtureOperationID, fixtureFixedClock{now: fixtureTime})
+			if err := repository.CreateNameRecord(fixtureNameLockHandle(), record); err != nil {
+				t.Fatal(err)
+			}
+			if err := repository.CreateState(fixtureNameLockHandle(), state); err != nil {
+				t.Fatal(err)
+			}
+			statePath, _ := repository.StatePath(fixtureSessionID)
+			target := map[string]string{"state": filepath.Dir(statePath), "sessions": paths.SessionsRoot(), "name": paths.NamesRoot()}[stage]
+			hit := false
+			storage.SyncFaultError = func(dir string) error {
+				if dir == target {
+					hit = true
+					return errors.New("injected-sync")
+				}
+				return nil
+			}
+			defer func() { storage.SyncFaultError = nil }()
+			var err error
+			if stage == "name" {
+				err = repository.DeleteNameRecord(fixtureNameLockHandle(), fixtureSessionName, fixtureSessionID)
+			} else {
+				err = repository.DeleteCreatingState(fixtureSessionLockHandle(), state.Revision, fixtureSessionID)
+			}
+			if !hit || err == nil {
+				t.Fatalf("barrier failure hidden: %v", err)
+			}
+			storage.SyncFaultError = nil
+			repository = fixtureRepository(t, paths, nil)
+			if stage == "name" {
+				err = repository.DeleteNameRecord(fixtureNameLockHandle(), fixtureSessionName, fixtureSessionID)
+			} else {
+				err = repository.DeleteCreatingState(fixtureSessionLockHandle(), state.Revision, fixtureSessionID)
+			}
+			if err != nil {
+				t.Fatalf("absent retry: %v", err)
+			}
+		})
+	}
+}

@@ -1,0 +1,1959 @@
+{
+  "schemaVersion": 1,
+  "kind": "checkpoint4-traffic-wait-benchmark",
+  "status": "full",
+  "startedAt": "2026-11-06T22:04:11.276Z",
+  "finishedAt": "2026-11-06T22:12:33.500Z",
+  "environment": {
+    "platform": "darwin/arm64",
+    "goVersion": "go1.26.4",
+    "nodeVersion": "v24.18.0",
+    "whistleVersion": "2.10.9",
+    "w2xVersion": "2c0a0a8",
+    "binary": "<repo>/bin/w2x",
+    "whistlePackage": "<tmp>/whistle",
+    "whistleInstrumentation": "copied package; get-data handler wrapped in-process; per-PID counters every 250ms",
+    "loadAverage": {
+      "start": [
+        12.53,
+        13.78,
+        15.27
+      ],
+      "end": [
+        12.52,
+        12.66,
+        14.11
+      ],
+      "samples": []
+    },
+    "notes": [
+      "CPU% uses cumulative CPU time delta over the actual sampling window; one fully busy core is 100%.",
+      "RSS values are sampled maxima, not continuous peaks.",
+      "Get-data counts come from a counter injected into a copied Whistle installation."
+    ]
+  },
+  "parameters": {
+    "durationSeconds": 0,
+    "noiseRatePerSecond": 50,
+    "sampleIntervalMs": 1000,
+    "statsIntervalMs": 5000,
+    "scenarioFilter": [],
+    "smoke": false,
+    "keepRoot": false
+  },
+  "scenarios": [
+    {
+      "id": "idle-baseline",
+      "title": "idle baseline",
+      "description": "Session running, no traffic wait and no background traffic.",
+      "expected": "Whistle idle cost with no observers; the Whistle-side get-data counter must not increase.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-06T22:04:22.233Z",
+      "finishedAt": "2026-11-06T22:05:44.255Z",
+      "durationMs": 62158,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4001,
+        "samples": 61,
+        "missingSamples": 0,
+        "windowMs": 61543,
+        "cpuCumulativeDeltaMs": 80,
+        "cpuPercentOneCore": 0.12999041320702598,
+        "rssSampleMaxBytes": 115982336,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 12,
+        "failures": 1,
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 840,
+        "maxCpuPercentOneCore": 1,
+        "maxRssBytes": 115965952,
+        "lastSampledAt": "2026-11-06T22:05:26.888Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "waits": [],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": true,
+        "counterPids": [
+          77485
+        ],
+        "observerPolls": 0,
+        "unattributed": 0,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe"
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown",
+        "note": "no wait in this scenario"
+      },
+      "loadAverage": {
+        "start": [
+          11.78,
+          13.56,
+          15.17
+        ],
+        "end": [
+          12.63,
+          13.44,
+          15.02
+        ],
+        "samples": [
+          {
+            "at": "2026-11-06T22:04:35.278Z",
+            "load": [
+              11.78,
+              13.56,
+              15.17
+            ]
+          },
+          {
+            "at": "2026-11-06T22:04:39.848Z",
+            "load": [
+              11.79,
+              13.53,
+              15.15
+            ]
+          },
+          {
+            "at": "2026-11-06T22:04:44.972Z",
+            "load": [
+              12.61,
+              13.67,
+              15.19
+            ]
+          },
+          {
+            "at": "2026-11-06T22:04:49.742Z",
+            "load": [
+              12.24,
+              13.58,
+              15.15
+            ]
+          },
+          {
+            "at": "2026-11-06T22:04:54.848Z",
+            "load": [
+              11.9,
+              13.48,
+              15.1
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:00.212Z",
+            "load": [
+              11.67,
+              13.41,
+              15.07
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:04.848Z",
+            "load": [
+              11.62,
+              13.37,
+              15.04
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:09.963Z",
+            "load": [
+              11.49,
+              13.31,
+              15.01
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:14.883Z",
+            "load": [
+              11.05,
+              13.19,
+              14.96
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:19.655Z",
+            "load": [
+              11.68,
+              13.29,
+              14.98
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:25.527Z",
+            "load": [
+              12.43,
+              13.42,
+              15.02
+            ]
+          },
+          {
+            "at": "2026-11-06T22:05:29.910Z",
+            "load": [
+              12.63,
+              13.44,
+              15.02
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4001,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4002,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sampling failures",
+          "detail": "1 of 13 session stats calls failed; sessionStats aggregates only successful samples",
+          "evidence": "scenario.sessionStats.failures"
+        }
+      ]
+    },
+    {
+      "id": "url-pushdown",
+      "title": "single wait with URL pushdown",
+      "description": "One traffic wait filtered by a URL substring (pushable), with 20 unrelated requests/s.",
+      "expected": "Discovery only reads matching records; wait delivers each target and exits naturally.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-06T22:05:44.255Z",
+      "finishedAt": "2026-11-06T22:06:53.500Z",
+      "durationMs": 55096,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 1093,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 1099,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4003,
+        "samples": 54,
+        "missingSamples": 0,
+        "windowMs": 54658,
+        "cpuCumulativeDeltaMs": 2850,
+        "cpuPercentOneCore": 5.214241282154488,
+        "rssSampleMaxBytes": 179421184,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 11,
+        "failures": 0,
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 3500,
+        "maxCpuPercentOneCore": 12,
+        "maxRssBytes": 174342144,
+        "lastSampledAt": "2026-11-06T22:06:45.040Z",
+        "observerTotals": {
+          "aliveObservers": 1,
+          "polls": 163,
+          "bytesRead": 665004,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 5
+        }
+      },
+      "waits": [
+        {
+          "label": "url",
+          "filter": "bench/target/url-pushdown",
+          "pid": 4004,
+          "observationId": "f03eead0-00d5-4b09-b0d0-57ada4f2c6bc",
+          "startedAt": "2026-11-06T22:05:53.371Z",
+          "readyAt": "2026-11-06T22:05:53.850Z",
+          "exitedAt": "2026-11-06T22:06:46.062Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 6,
+          "expectedItems": 6,
+          "latency": {
+            "count": 6,
+            "unmatchedItems": 0,
+            "minMs": 17.275375,
+            "p50Ms": 55.697208,
+            "p95Ms": 506.163458,
+            "maxMs": 506.163458
+          },
+          "summary": {
+            "matched": true,
+            "reason": "matched",
+            "requestedCount": 6,
+            "matchedCount": 6,
+            "waitedMs": 51924,
+            "pendingCandidateCount": 0,
+            "pushedDown": true
+          },
+          "error": null,
+          "process": {
+            "pid": 4004,
+            "samples": 52,
+            "missingSamples": 0,
+            "windowMs": 50999,
+            "cpuCumulativeDeltaMs": 250,
+            "cpuPercentOneCore": 0.4902056903076531,
+            "rssSampleMaxBytes": 25853952,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 163,
+            "bytesRead": 665004,
+            "decodeMs": 0,
+            "evalMs": 0,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 5
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 192,
+        "counterAvailable": true,
+        "counterPids": [
+          82857,
+          77485
+        ],
+        "observerPolls": 163,
+        "unattributed": 29,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe"
+      },
+      "coverage": {
+        "boundaryKind": "whistle-end-id",
+        "reasonCodes": [
+          "no-eviction-ledger"
+        ],
+        "r31": "not-applicable",
+        "note": "R31 anchor eviction is only evaluated in the cache-eviction scenario"
+      },
+      "loadAverage": {
+        "start": [
+          15.71,
+          14.09,
+          15.2
+        ],
+        "end": [
+          18,
+          14.87,
+          15.43
+        ],
+        "samples": [
+          {
+            "at": "2026-11-06T22:05:58.827Z",
+            "load": [
+              15.71,
+              14.09,
+              15.2
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:04.442Z",
+            "load": [
+              17.33,
+              14.45,
+              15.32
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:08.739Z",
+            "load": [
+              16.66,
+              14.36,
+              15.28
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:13.885Z",
+            "load": [
+              16.77,
+              14.42,
+              15.3
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:18.925Z",
+            "load": [
+              16.71,
+              14.45,
+              15.3
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:23.916Z",
+            "load": [
+              15.85,
+              14.31,
+              15.25
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:28.484Z",
+            "load": [
+              15.46,
+              14.25,
+              15.22
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:33.609Z",
+            "load": [
+              14.94,
+              14.16,
+              15.18
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:38.579Z",
+            "load": [
+              18.87,
+              14.99,
+              15.47
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:43.821Z",
+            "load": [
+              18,
+              14.87,
+              15.43
+            ]
+          },
+          {
+            "at": "2026-11-06T22:06:46.175Z",
+            "load": [
+              18,
+              14.87,
+              15.43
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4003,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4005,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "no-pushdown",
+      "title": "single wait without pushdown",
+      "description": "One traffic wait filtered by method (m:POST, not pushable), with 20 unrelated requests/s.",
+      "expected": "Every discovery page is scanned in full; wait still delivers each target exactly once.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-06T22:06:53.500Z",
+      "finishedAt": "2026-11-06T22:08:04.034Z",
+      "durationMs": 54642,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 1082,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 1088,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4006,
+        "samples": 53,
+        "missingSamples": 0,
+        "windowMs": 54248,
+        "cpuCumulativeDeltaMs": 2790,
+        "cpuPercentOneCore": 5.143046748267217,
+        "rssSampleMaxBytes": 164872192,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 10,
+        "failures": 1,
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 3160,
+        "maxCpuPercentOneCore": 10,
+        "maxRssBytes": 147128320,
+        "lastSampledAt": "2026-11-06T22:07:48.471Z",
+        "observerTotals": {
+          "aliveObservers": 1,
+          "polls": 144,
+          "bytesRead": 2100697,
+          "decodeMs": 9,
+          "evalMs": 2,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 4
+        }
+      },
+      "waits": [
+        {
+          "label": "method",
+          "filter": "m:POST",
+          "pid": 4007,
+          "observationId": "4f7f1f79-d660-4be2-9b08-beeaf31af87e",
+          "startedAt": "2026-11-06T22:07:02.177Z",
+          "readyAt": "2026-11-06T22:07:02.545Z",
+          "exitedAt": "2026-11-06T22:07:54.292Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 6,
+          "expectedItems": 6,
+          "latency": {
+            "count": 6,
+            "unmatchedItems": 0,
+            "minMs": 186.139708,
+            "p50Ms": 235.931167,
+            "p95Ms": 496.209916,
+            "maxMs": 496.209916
+          },
+          "summary": {
+            "matched": true,
+            "reason": "matched",
+            "requestedCount": 6,
+            "matchedCount": 6,
+            "waitedMs": 51724,
+            "pendingCandidateCount": 0,
+            "pushedDown": false
+          },
+          "error": null,
+          "process": {
+            "pid": 4007,
+            "samples": 51,
+            "missingSamples": 0,
+            "windowMs": 50001,
+            "cpuCumulativeDeltaMs": 590,
+            "cpuPercentOneCore": 1.1799764004719906,
+            "rssSampleMaxBytes": 26116096,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 163,
+            "bytesRead": 2390463,
+            "decodeMs": 10,
+            "evalMs": 2,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 5
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 189,
+        "counterAvailable": true,
+        "counterPids": [
+          87423,
+          77485,
+          82857
+        ],
+        "observerPolls": 163,
+        "unattributed": 26,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe"
+      },
+      "coverage": {
+        "boundaryKind": "whistle-end-id",
+        "reasonCodes": [
+          "no-eviction-ledger"
+        ],
+        "r31": "not-applicable",
+        "note": "R31 anchor eviction is only evaluated in the cache-eviction scenario"
+      },
+      "loadAverage": {
+        "start": [
+          15.74,
+          14.56,
+          15.3
+        ],
+        "end": [
+          12.83,
+          13.86,
+          14.99
+        ],
+        "samples": [
+          {
+            "at": "2026-11-06T22:07:07.833Z",
+            "load": [
+              15.74,
+              14.56,
+              15.3
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:12.421Z",
+            "load": [
+              14.8,
+              14.38,
+              15.23
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:17.648Z",
+            "load": [
+              14.18,
+              14.26,
+              15.18
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:22.322Z",
+            "load": [
+              13.84,
+              14.19,
+              15.15
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:27.655Z",
+            "load": [
+              13.22,
+              14.05,
+              15.1
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:32.362Z",
+            "load": [
+              12.72,
+              13.94,
+              15.05
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:37.607Z",
+            "load": [
+              12.74,
+              13.92,
+              15.04
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:42.737Z",
+            "load": [
+              12.84,
+              13.92,
+              15.03
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:47.837Z",
+            "load": [
+              12.69,
+              13.87,
+              15.01
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:52.717Z",
+            "load": [
+              12.56,
+              13.82,
+              14.98
+            ]
+          },
+          {
+            "at": "2026-11-06T22:07:54.879Z",
+            "load": [
+              12.83,
+              13.86,
+              14.99
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4006,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4008,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sampling failures",
+          "detail": "1 of 11 session stats calls failed; sessionStats aggregates only successful samples",
+          "evidence": "scenario.sessionStats.failures"
+        }
+      ]
+    },
+    {
+      "id": "parallel-3",
+      "title": "three waits in parallel",
+      "description": "Three concurrent traffic waits with different URL filters under the same noise.",
+      "expected": "Observers do not block each other; each target is delivered by its own waiter.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-06T22:08:04.034Z",
+      "finishedAt": "2026-11-06T22:09:07.697Z",
+      "durationMs": 49047,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 960,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 969,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4009,
+        "samples": 48,
+        "missingSamples": 0,
+        "windowMs": 48006,
+        "cpuCumulativeDeltaMs": 2660,
+        "cpuPercentOneCore": 5.540974044911053,
+        "rssSampleMaxBytes": 192315392,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 10,
+        "failures": 0,
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 3240,
+        "maxCpuPercentOneCore": 10,
+        "maxRssBytes": 192004096,
+        "lastSampledAt": "2026-11-06T22:09:00.424Z",
+        "observerTotals": {
+          "aliveObservers": 0,
+          "polls": 0,
+          "bytesRead": 0,
+          "decodeMs": 0,
+          "evalMs": 0,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "waits": [
+        {
+          "label": "alpha",
+          "filter": "bench/target/parallel/alpha",
+          "pid": 4010,
+          "observationId": "e6082d03-81a6-42cd-91be-d743786ce45c",
+          "startedAt": "2026-11-06T22:08:13.980Z",
+          "readyAt": "2026-11-06T22:08:14.063Z",
+          "exitedAt": "2026-11-06T22:08:59.532Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 3,
+          "expectedItems": 3,
+          "latency": {
+            "count": 3,
+            "unmatchedItems": 0,
+            "minMs": 235.640875,
+            "p50Ms": 319.878083,
+            "p95Ms": 395.652083,
+            "maxMs": 395.652083
+          },
+          "summary": {
+            "matched": true,
+            "reason": "matched",
+            "requestedCount": 3,
+            "matchedCount": 3,
+            "waitedMs": 45320,
+            "pendingCandidateCount": 0,
+            "pushedDown": true
+          },
+          "error": null,
+          "process": {
+            "pid": 4010,
+            "samples": 45,
+            "missingSamples": 0,
+            "windowMs": 43999,
+            "cpuCumulativeDeltaMs": 170,
+            "cpuPercentOneCore": 0.3863724175549444,
+            "rssSampleMaxBytes": 24657920,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 111,
+            "bytesRead": 319997,
+            "decodeMs": 0,
+            "evalMs": 0,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 2
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        },
+        {
+          "label": "beta",
+          "filter": "bench/target/parallel/beta",
+          "pid": 4011,
+          "observationId": "3f57eaab-006b-489f-b612-12c9ee848c0c",
+          "startedAt": "2026-11-06T22:08:14.100Z",
+          "readyAt": "2026-11-06T22:08:14.490Z",
+          "exitedAt": "2026-11-06T22:08:59.934Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 3,
+          "expectedItems": 3,
+          "latency": {
+            "count": 3,
+            "unmatchedItems": 0,
+            "minMs": 162.397708,
+            "p50Ms": 296.596458,
+            "p95Ms": 421.036333,
+            "maxMs": 421.036333
+          },
+          "summary": {
+            "matched": true,
+            "reason": "matched",
+            "requestedCount": 3,
+            "matchedCount": 3,
+            "waitedMs": 45421,
+            "pendingCandidateCount": 0,
+            "pushedDown": true
+          },
+          "error": null,
+          "process": {
+            "pid": 4011,
+            "samples": 45,
+            "missingSamples": 0,
+            "windowMs": 43999,
+            "cpuCumulativeDeltaMs": 150,
+            "cpuPercentOneCore": 0.34091683901906866,
+            "rssSampleMaxBytes": 24231936,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 111,
+            "bytesRead": 318235,
+            "decodeMs": 0,
+            "evalMs": 0,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 2
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        },
+        {
+          "label": "gamma",
+          "filter": "bench/target/parallel/gamma",
+          "pid": 4012,
+          "observationId": "2c855dc6-b310-462b-bb07-6fca03f47c4b",
+          "startedAt": "2026-11-06T22:08:14.546Z",
+          "readyAt": "2026-11-06T22:08:14.637Z",
+          "exitedAt": "2026-11-06T22:09:00.355Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 3,
+          "expectedItems": 3,
+          "latency": {
+            "count": 3,
+            "unmatchedItems": 0,
+            "minMs": 276.713667,
+            "p50Ms": 379.38975,
+            "p95Ms": 427.841208,
+            "maxMs": 427.841208
+          },
+          "summary": {
+            "matched": true,
+            "reason": "matched",
+            "requestedCount": 3,
+            "matchedCount": 3,
+            "waitedMs": 45379,
+            "pendingCandidateCount": 0,
+            "pushedDown": true
+          },
+          "error": null,
+          "process": {
+            "pid": 4012,
+            "samples": 46,
+            "missingSamples": 0,
+            "windowMs": 44999,
+            "cpuCumulativeDeltaMs": 170,
+            "cpuPercentOneCore": 0.37778617302606726,
+            "rssSampleMaxBytes": 24772608,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 111,
+            "bytesRead": 320001,
+            "decodeMs": 0,
+            "evalMs": 0,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 2
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 460,
+        "counterAvailable": true,
+        "counterPids": [
+          82857,
+          87423,
+          92048,
+          77485
+        ],
+        "observerPolls": 333,
+        "unattributed": 127,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe"
+      },
+      "coverage": {
+        "boundaryKind": "whistle-end-id",
+        "reasonCodes": [
+          "no-eviction-ledger"
+        ],
+        "r31": "not-applicable",
+        "note": "R31 anchor eviction is only evaluated in the cache-eviction scenario"
+      },
+      "loadAverage": {
+        "start": [
+          14.2,
+          14.1,
+          15.04
+        ],
+        "end": [
+          14.04,
+          14.1,
+          15
+        ],
+        "samples": [
+          {
+            "at": "2026-11-06T22:08:19.093Z",
+            "load": [
+              14.2,
+              14.1,
+              15.04
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:24.132Z",
+            "load": [
+              14.02,
+              14.06,
+              15.02
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:29.486Z",
+            "load": [
+              13.78,
+              14.01,
+              15
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:34.392Z",
+            "load": [
+              13.96,
+              14.04,
+              15.01
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:39.828Z",
+            "load": [
+              14.6,
+              14.17,
+              15.05
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:44.105Z",
+            "load": [
+              15.43,
+              14.35,
+              15.1
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:49.413Z",
+            "load": [
+              15.4,
+              14.36,
+              15.1
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:54.319Z",
+            "load": [
+              14.57,
+              14.21,
+              15.04
+            ]
+          },
+          {
+            "at": "2026-11-06T22:08:59.561Z",
+            "load": [
+              14.04,
+              14.1,
+              15
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:01.144Z",
+            "load": [
+              14.04,
+              14.1,
+              15
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4009,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4013,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "body-filter",
+      "title": "body filter under large JSON noise",
+      "description": "One traffic wait with a body filter (b:), noise carries tens-of-KB JSON request bodies.",
+      "expected": "Body conditions force full-record reads; targets are matched only when the marker is present.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-06T22:09:07.697Z",
+      "finishedAt": "2026-11-06T22:10:16.104Z",
+      "durationMs": 54066,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 10,
+        "requests": 535,
+        "errors": 1,
+        "bodyBytes": 40960,
+        "backendRequests": 542,
+        "backendSawNeedle": 6
+      },
+      "whistle": {
+        "pid": 4014,
+        "samples": 54,
+        "missingSamples": 0,
+        "windowMs": 53910,
+        "cpuCumulativeDeltaMs": 1960,
+        "cpuPercentOneCore": 3.6356891114820997,
+        "rssSampleMaxBytes": 172064768,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 11,
+        "failures": 0,
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 2530,
+        "maxCpuPercentOneCore": 6,
+        "maxRssBytes": 171343872,
+        "lastSampledAt": "2026-11-06T22:10:08.966Z",
+        "observerTotals": {
+          "aliveObservers": 1,
+          "polls": 156,
+          "bytesRead": 26053890,
+          "decodeMs": 1276,
+          "evalMs": 37,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 5
+        }
+      },
+      "waits": [
+        {
+          "label": "body",
+          "filter": "b:W2XBNEEDLE",
+          "pid": 4015,
+          "observationId": "f3e24573-eda5-4ec1-aaea-67cfad901bc1",
+          "startedAt": "2026-11-06T22:09:17.389Z",
+          "readyAt": "2026-11-06T22:09:18.018Z",
+          "exitedAt": "2026-11-06T22:10:09.745Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 6,
+          "expectedItems": 6,
+          "latency": {
+            "count": 6,
+            "unmatchedItems": 0,
+            "minMs": 262.046791,
+            "p50Ms": 321.854292,
+            "p95Ms": 687.944666,
+            "maxMs": 687.944666
+          },
+          "summary": {
+            "matched": true,
+            "reason": "matched",
+            "requestedCount": 6,
+            "matchedCount": 6,
+            "waitedMs": 51691,
+            "pendingCandidateCount": 0,
+            "pushedDown": false
+          },
+          "error": null,
+          "process": {
+            "pid": 4015,
+            "samples": 52,
+            "missingSamples": 0,
+            "windowMs": 51001,
+            "cpuCumulativeDeltaMs": 3050,
+            "cpuPercentOneCore": 5.980274896570656,
+            "rssSampleMaxBytes": 27656192,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 156,
+            "bytesRead": 26053890,
+            "decodeMs": 1276,
+            "evalMs": 37,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 5
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 183,
+        "counterAvailable": true,
+        "counterPids": [
+          92048,
+          95904,
+          77485,
+          82857,
+          87423
+        ],
+        "observerPolls": 156,
+        "unattributed": 27,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe"
+      },
+      "coverage": {
+        "boundaryKind": "whistle-end-id",
+        "reasonCodes": [
+          "no-eviction-ledger"
+        ],
+        "r31": "not-applicable",
+        "note": "R31 anchor eviction is only evaluated in the cache-eviction scenario"
+      },
+      "loadAverage": {
+        "start": [
+          12.33,
+          13.71,
+          14.84
+        ],
+        "end": [
+          11.22,
+          13.18,
+          14.58
+        ],
+        "samples": [
+          {
+            "at": "2026-11-06T22:09:22.784Z",
+            "load": [
+              12.33,
+              13.71,
+              14.84
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:28.030Z",
+            "load": [
+              12.08,
+              13.6,
+              14.79
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:32.961Z",
+            "load": [
+              12.08,
+              13.6,
+              14.79
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:37.832Z",
+            "load": [
+              12.15,
+              13.59,
+              14.78
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:42.615Z",
+            "load": [
+              11.66,
+              13.47,
+              14.72
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:47.743Z",
+            "load": [
+              11.53,
+              13.41,
+              14.7
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:53.123Z",
+            "load": [
+              11.39,
+              13.31,
+              14.65
+            ]
+          },
+          {
+            "at": "2026-11-06T22:09:57.953Z",
+            "load": [
+              11.39,
+              13.31,
+              14.65
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:02.771Z",
+            "load": [
+              11.44,
+              13.29,
+              14.63
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:07.662Z",
+            "load": [
+              11.24,
+              13.22,
+              14.6
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:10.258Z",
+            "load": [
+              11.22,
+              13.18,
+              14.58
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4014,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4016,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "background traffic errors",
+          "detail": "1 background requests failed; latency/CPU numbers cover a lighter load than configured",
+          "evidence": "scenario.Noise.Errors"
+        }
+      ]
+    },
+    {
+      "id": "cache-eviction",
+      "title": "anchor eviction with reqCacheSize=600",
+      "description": "Session with --req-cache-size 600 under 50 requests/s; no matching target, the wait runs to its timeout. After the window, a second wait is cancelled with SIGTERM to cover the cancellation cleanup path.",
+      "expected": "Whistle evicts the starting anchor; the wait records anchor-evicted-reanchored (R31) or fails with OBSERVATION_BOUNDARY_LOST. Both outcomes are recorded, not judged as success/failure. The SIGTERM probe must exit with CLI_COMMAND_CANCELLED and remove its state file.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-06T22:10:16.104Z",
+      "finishedAt": "2026-11-06T22:12:33.500Z",
+      "durationMs": 122339,
+      "requestCacheSize": 600,
+      "noise": {
+        "ratePerSecond": 50,
+        "requests": 6105,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 6105,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 4017,
+        "samples": 122,
+        "missingSamples": 0,
+        "windowMs": 122149,
+        "cpuCumulativeDeltaMs": 11400,
+        "cpuPercentOneCore": 9.33286396122768,
+        "rssSampleMaxBytes": 243613696,
+        "note": "RSS is a sampled maximum, not a continuous peak"
+      },
+      "sessionStats": {
+        "samples": 24,
+        "failures": 1,
+        "maxProcessCount": 2,
+        "maxCpuCumulativeMs": 11540,
+        "maxCpuPercentOneCore": 18,
+        "maxRssBytes": 243597312,
+        "lastSampledAt": "2026-11-06T22:12:20.756Z",
+        "observerTotals": {
+          "aliveObservers": 1,
+          "polls": 218,
+          "bytesRead": 10871554,
+          "decodeMs": 41,
+          "evalMs": 7,
+          "candidates": 0,
+          "targets": 0,
+          "delivered": 0
+        }
+      },
+      "waits": [
+        {
+          "label": "eviction",
+          "filter": "m:DELETE",
+          "pid": 4018,
+          "observationId": "1faa264d-7add-4887-a94b-e9416981a75f",
+          "startedAt": "2026-11-06T22:10:24.223Z",
+          "readyAt": "2026-11-06T22:10:24.537Z",
+          "exitedAt": "2026-11-06T22:12:24.825Z",
+          "exitCode": 0,
+          "reaped": true,
+          "terminatedByHarness": false,
+          "ready": true,
+          "items": 0,
+          "expectedItems": 1,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": {
+            "matched": false,
+            "reason": "timeout",
+            "requestedCount": 1,
+            "matchedCount": 0,
+            "waitedMs": 120002,
+            "pendingCandidateCount": 0,
+            "pushedDown": false
+          },
+          "error": null,
+          "process": {
+            "pid": 4018,
+            "samples": 120,
+            "missingSamples": 0,
+            "windowMs": 118999,
+            "cpuCumulativeDeltaMs": 1960,
+            "cpuPercentOneCore": 1.6470726644761722,
+            "rssSampleMaxBytes": 27131904,
+            "note": "RSS is a sampled maximum, not a continuous peak"
+          },
+          "counters": {
+            "polls": 218,
+            "bytesRead": 10871554,
+            "decodeMs": 41,
+            "evalMs": 7,
+            "candidates": 0,
+            "targets": 0,
+            "delivered": 0
+          },
+          "stateFileDeleted": true,
+          "notes": []
+        },
+        {
+          "label": "sigterm-probe",
+          "filter": "m:DELETE",
+          "pid": 4019,
+          "observationId": "1ad7d29e-abf9-4668-bcdc-5fdf9c687dbb",
+          "startedAt": "2026-11-06T22:12:25.393Z",
+          "readyAt": "2026-11-06T22:12:25.703Z",
+          "exitedAt": "2026-11-06T22:12:26.288Z",
+          "exitCode": 1,
+          "reaped": true,
+          "terminatedByHarness": true,
+          "ready": true,
+          "items": 0,
+          "expectedItems": 1,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": {
+            "code": "CLI_COMMAND_CANCELLED",
+            "message": "Command was cancelled"
+          },
+          "process": {
+            "pid": 4019,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null,
+            "note": "process was never observed in the sampling window"
+          },
+          "counters": null,
+          "stateFileDeleted": true,
+          "notes": [
+            "SIGTERM cleanup probe runs outside the measurement window"
+          ]
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 238,
+        "counterAvailable": true,
+        "counterPids": [
+          77485,
+          82857,
+          87423,
+          92048,
+          95904,
+          99616
+        ],
+        "observerPolls": 218,
+        "unattributed": 20,
+        "note": "Whistle-side count from the patched get-data handler (250ms flush); observer polls are self-reported and include the preparation probe"
+      },
+      "coverage": {
+        "boundaryKind": "whistle-end-id",
+        "reasonCodes": [
+          "no-eviction-ledger"
+        ],
+        "r31": "none",
+        "note": "anchor eviction was not reached in this window (smoke or too little traffic)"
+      },
+      "loadAverage": {
+        "start": [
+          10.26,
+          12.83,
+          14.42
+        ],
+        "end": [
+          11.87,
+          12.53,
+          14.09
+        ],
+        "samples": [
+          {
+            "at": "2026-11-06T22:10:29.530Z",
+            "load": [
+              10.26,
+              12.83,
+              14.42
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:34.599Z",
+            "load": [
+              10.56,
+              12.85,
+              14.42
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:39.751Z",
+            "load": [
+              10.51,
+              12.8,
+              14.39
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:44.458Z",
+            "load": [
+              10.15,
+              12.69,
+              14.34
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:49.440Z",
+            "load": [
+              10.3,
+              12.68,
+              14.33
+            ]
+          },
+          {
+            "at": "2026-11-06T22:10:54.312Z",
+            "load": [
+              10.03,
+              12.58,
+              14.28
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:00.096Z",
+            "load": [
+              9.87,
+              12.51,
+              14.25
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:04.803Z",
+            "load": [
+              9.56,
+              12.4,
+              14.2
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:09.573Z",
+            "load": [
+              10.08,
+              12.46,
+              14.21
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:14.348Z",
+            "load": [
+              10.23,
+              12.45,
+              14.19
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:19.566Z",
+            "load": [
+              10.21,
+              12.41,
+              14.17
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:24.468Z",
+            "load": [
+              9.79,
+              12.29,
+              14.12
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:29.395Z",
+            "load": [
+              9.57,
+              12.2,
+              14.07
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:34.533Z",
+            "load": [
+              9.36,
+              12.11,
+              14.03
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:39.562Z",
+            "load": [
+              9.25,
+              12.04,
+              14
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:44.457Z",
+            "load": [
+              11.24,
+              12.41,
+              14.11
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:49.318Z",
+            "load": [
+              11.06,
+              12.35,
+              14.08
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:54.582Z",
+            "load": [
+              13.77,
+              12.89,
+              14.26
+            ]
+          },
+          {
+            "at": "2026-11-06T22:11:59.772Z",
+            "load": [
+              13.47,
+              12.84,
+              14.24
+            ]
+          },
+          {
+            "at": "2026-11-06T22:12:04.901Z",
+            "load": [
+              13.03,
+              12.76,
+              14.2
+            ]
+          },
+          {
+            "at": "2026-11-06T22:12:09.549Z",
+            "load": [
+              13.11,
+              12.78,
+              14.2
+            ]
+          },
+          {
+            "at": "2026-11-06T22:12:14.740Z",
+            "load": [
+              12.94,
+              12.75,
+              14.18
+            ]
+          },
+          {
+            "at": "2026-11-06T22:12:19.339Z",
+            "load": [
+              12.39,
+              12.64,
+              14.13
+            ]
+          },
+          {
+            "at": "2026-11-06T22:12:24.843Z",
+            "load": [
+              11.87,
+              12.53,
+              14.09
+            ]
+          },
+          {
+            "at": "2026-11-06T22:12:24.986Z",
+            "load": [
+              11.87,
+              12.53,
+              14.09
+            ]
+          }
+        ]
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4017,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4020,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": [
+        {
+          "title": "session stats sampling failures",
+          "detail": "1 of 25 session stats calls failed; sessionStats aggregates only successful samples",
+          "evidence": "scenario.sessionStats.failures"
+        }
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "no-get-data-without-waits",
+      "description": "With no traffic wait running, Whistle must receive zero get-data requests.",
+      "status": "pass",
+      "evidence": "Whistle-side get-data counter delta is 0 over the idle window"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "observer-resources-return-to-baseline",
+      "description": "After one observation ends, goroutines and file descriptors return to the pre-observation baseline (small fixed tolerance).",
+      "status": "not-run",
+      "evidence": "verified in-process by go test ./internal/traffic/wait -run TestObservationReleasesGoroutinesAndFDs (runs in make check, no real Whistle)"
+    }
+  ],
+  "findings": [
+    {
+      "title": "session stats sampling failures",
+      "detail": "1 of 13 session stats calls failed; sessionStats aggregates only successful samples",
+      "evidence": "scenario.sessionStats.failures"
+    },
+    {
+      "title": "session stats sampling failures",
+      "detail": "1 of 11 session stats calls failed; sessionStats aggregates only successful samples",
+      "evidence": "scenario.sessionStats.failures"
+    },
+    {
+      "title": "background traffic errors",
+      "detail": "1 background requests failed; latency/CPU numbers cover a lighter load than configured",
+      "evidence": "scenario.Noise.Errors"
+    },
+    {
+      "title": "session stats sampling failures",
+      "detail": "1 of 25 session stats calls failed; sessionStats aggregates only successful samples",
+      "evidence": "scenario.sessionStats.failures"
+    }
+  ],
+  "limitations": [
+    "Single host, single Whistle 2.10.9 instance per scenario; results are not a cross-machine or SLA claim.",
+    "HTTP-only fixture traffic through the Session proxy; no HTTPS MITM, SSE, WebSocket or gzip bodies.",
+    "The harness copies and instruments a Whistle package to count get-data requests; the counter adds a small periodic file write per Whistle process.",
+    "Session startup, session kill and process-table sampling themselves are outside the measured window.",
+    "Scenario order is fixed and each scenario uses a fresh Session; cache and GC state are not carried across scenarios.",
+    "cache-eviction needs the default 120s (or at least ~40s at 50 req/s with reqCacheSize=600) to reach Whistle cleanup; smoke mode does not prove R31.",
+    "The repository sandbox cannot execute /bin/ps or start a real Whistle, so a template/pending report is not a measurement; checkpoint4.md only becomes evidence after a host run replaces the placeholders.",
+    "The Whistle-side get-data counter is a benchmark-only patch in a copied installation; its file is flushed every 250ms, so the window edge has up to one flush interval of uncertainty.",
+    "Observer poll/byte counters come from the 5s state-file writer (or summary.stats when a file was never sampled); they can lag the process by several seconds.",
+    "Target latency includes harness pipe/JSON decoding and the wait command's own output path; it is not a product SLA or a proxy-only latency.",
+    "When a run fails or -keep is set, the temporary root is preserved and its path is recorded in the JSON report; inspect it before deleting."
+  ]
+}

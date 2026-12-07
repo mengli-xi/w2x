@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Check
+        run: make check
+        env:
+          GOFLAGS: ''
+      - name: Build distribution archives
+        run: scripts/release/build.sh "${GITHUB_REF_NAME#v}"
+      - name: Publish release
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "w2x $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

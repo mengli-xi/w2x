@@ -1,0 +1,55 @@
+{
+  "started_utc": "2026-11-03T19:34:23Z",
+  "run_status": "failed CLI launcher pilot; no performance measurements",
+  "failure_codes": ["WHISTLE_API_INCOMPATIBLE", "SESSION_KILL_INCOMPLETE"],
+  "cleanup_failure_step": "captures",
+  "cleanup_followup": {
+    "cli_retry_result": "SESSION_KILL_INCOMPLETE at captures; original failure preserved",
+    "state_proof": "target kind unallocated; every resource verified-absent or deleted; no symlinks in owned fixture",
+    "owned_fixture_removed": true,
+    "remaining_directory": null
+  },
+  "cleanup_confirmed_steps": ["active-round", "collector", "process", "storage", "runtime"],
+  "versions": {
+    "go": "go1.26.4",
+    "node": "v24.18.0",
+    "os": "darwin/arm64",
+    "whistle": "2.10.9"
+  },
+  "parameters": {
+    "background_first_scan": "immediate, then anchored interval; non-overlapping; missed starts counted",
+    "compression": "Accept-Encoding: identity; automatic decompression disabled; bytes count JSON entity, excludes HTTP framing",
+    "cpu": "cumulative CPU delta / measured wall; one core = 100%; ps helper CPU excluded",
+    "foreground_hz": 4,
+    "full_body_validation": "every full response base64 decoded; exact synthetic length and all bytes x checked",
+    "light_validation": "known ID/endTime/res.size/status retained; request and response base64 absent; offsets from verified complete reads",
+    "memory_sample_interval_ms": 250,
+    "order": "baseline, known-ID light 5s, known-ID light 1s, full-body 5s, baseline repeat",
+    "req_cache_size": 10000,
+    "scan_batch_items": 100,
+    "seconds_per_condition": 2
+  },
+  "limitations": [
+    "Synthetic static completed requests only; not an end-to-end Go product benchmark.",
+    "Known-ID reconciliation cannot discover never-observed requests or count unobserved evictions.",
+    "No second traffic/body cache; only known IDs and actual observed base64 lengths retained.",
+    "Foreground and background share one Go process; Go CPU includes JSON parsing/body verification and sampler, excludes CLI setup and ps subprocess CPU.",
+    "RSS/Go heap are sampled maxima, not guaranteed true peaks; Whistle CPU uses ps cumulative time precision.",
+    "Fixed condition order and repeated baseline expose but do not eliminate host noise or GC/order effects.",
+    "Scans in progress finish before measurement closes; measured wall includes draining, and overdue/skipped scans are reported."
+  ],
+  "loads": [
+    {
+      "requests": 30,
+      "response_body_bytes_each": 1024,
+      "verified_complete_cached_requests": 0,
+      "preparation_decoded_json_bytes": 0,
+      "owned_collector_stopped": false,
+      "cli_kill_cleanup_confirmed": false,
+      "conditions": null,
+      "error": "session new failed; owned session cleanup unproven",
+      "preserved_directory": null,
+      "originally_preserved_directory": "<tmp>/cache-benchmark"
+    }
+  ]
+}

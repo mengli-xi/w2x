@@ -1,0 +1,326 @@
+package kill
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"w2x/internal/session"
+	"w2x/internal/session/attach"
+	"w2x/internal/session/killstore"
+	"w2x/internal/session/workspace"
+	"w2x/internal/storage"
+	"w2x/internal/storage/lock"
+)
+
+// restartSyncFault 丢弃 mutation owner、仓库和用例，只从磁盘续接；fake OS 事实不回退。
+func (h *harness) restartSyncFault() {
+	h.locks.held = map[string]*lock.Handle{}
+	var err error
+	h.repo, err = session.NewRepository(session.RepositoryOptions{Paths: h.paths, Locks: h.locks})
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	h.store, err = killstore.NewStore(killstore.Options{Paths: h.paths, Locks: h.locks, Clock: h.clock, Identity: h.identity, PID: claimantPID})
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	h.archive, err = attach.NewService(attach.Deps{Paths: h.paths, Repository: h.repo, Locks: h.locks, Bindings: h.bindings, Registry: h.registry, Identity: workspace.OSIdentity{Cwd: func() (string, error) { return h.home, nil }}, Clock: h.clock, NewUUID: h.newUUID})
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	h.deps.Repository = h.repo
+	h.deps.Store = h.store
+	h.deps.Attachments = h.archive
+	h.useCase = h.newUseCase()
+}
+
+// TestSyncFaultKillEveryBarrier 在每个目录屏障前后丢失命令内存，覆盖落后回执与删除未 checkpoint 窗口。
+func TestSyncFaultKillEveryBarrier(t *testing.T) {
+	for at := 1; ; at++ {
+		reached := false
+		t.Run(fmt.Sprint(at), func(t *testing.T) {
+			h := newHarness(t)
+			running, p := h.seedRunning("syncfault")
+			// 两份配置和 diagnostics 保证批量删除不是空路径。
+			for _, base := range []string{"rules", "values", "diagnostics"} {
+				dir := filepath.Join(h.paths.SessionsRoot(), running.ID, base)
+				if err := os.MkdirAll(dir, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "fixture"), []byte("owned"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			n := 0
+			storage.SyncFault = func(kind, path string) {
+				n++
+				if n == at {
+					reached = true
+					panic("sync-fault")
+				}
+			}
+			func() {
+				defer func() {
+					if v := recover(); v != nil && v != "sync-fault" {
+						panic(v)
+					}
+				}()
+				_, err := h.kill(running.ID, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}()
+			storage.SyncFault = nil
+			h.identity.setLive(claimantPID, 1000) // 旧 prepared claimant 已退出，新命令可接管未 commit 的预留。
+			h.restartSyncFault()
+			result, err := h.kill(running.ID, false)
+			if err != nil {
+				t.Fatalf("resume: %v", err)
+			}
+			if result.Receipt.Phase != killstore.PhaseCompleted || !result.Receipt.NameMappingFinalized {
+				t.Fatalf("receipt: %+v", result.Receipt)
+			}
+			if _, err := os.Stat(p.StorageDir); !os.IsNotExist(err) {
+				t.Fatalf("storage survived: %v", err)
+			}
+			entries, err := os.ReadDir(filepath.Join(h.paths.SessionsRoot(), running.ID))
+			if err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			if len(entries) != 0 {
+				t.Fatalf("state resources survived: %v", entries)
+			}
+		})
+		storage.SyncFault = nil
+		if !reached {
+			t.Logf("covered %d boundary interruptions", at-1)
+			break
+		}
+	}
+}
+
+// TestSyncFaultCaptureOldKill 由 733a070 的生产代码生成中间 wire；只在显式 capture 环境写 fixture。
+func TestSyncFaultCaptureOldKill(t *testing.T) {
+	output := os.Getenv("W2X_SYNC_CAPTURE")
+	if output == "" {
+		return
+	}
+	h := newHarness(t)
+	running, _ := h.seedRunning("legacy")
+	n := 0
+	seen := map[string]bool{}
+	storage.SyncFault = func(kind, path string) {
+		if kind != "directory" {
+			return
+		}
+		statePath, _ := h.repo.StatePath(running.ID)
+		state, _ := os.ReadFile(statePath)
+		receiptPath, _ := h.store.FilePath()
+		receipt, _ := os.ReadFile(receiptPath)
+		if len(receipt) == 0 {
+			return
+		}
+		key := string(state) + string(receipt)
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		dir := filepath.Join(output, "kill", fmt.Sprintf("%02d", n))
+		n++
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		for name, data := range map[string][]byte{"state.json": state, "receipt.json": receipt} {
+			data = []byte(strings.ReplaceAll(string(data), h.home, "@HOME@"))
+			if err := os.WriteFile(filepath.Join(dir, name), data, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	defer func() { storage.SyncFault = nil }()
+	if _, err := h.kill(running.ID, false); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestSyncFaultKillLostDirectoryDeletes 模拟掉电只保留部分 unlink，覆盖合并目录屏障后的恢复责任。
+func TestSyncFaultKillLostDirectoryDeletes(t *testing.T) {
+	for _, batch := range []string{"config", "diagnostics", "name"} {
+		t.Run(batch, func(t *testing.T) {
+			h := newHarness(t)
+			running, p := h.seedRunning("lostdelete")
+			dir := filepath.Join(h.paths.SessionsRoot(), running.ID)
+			for _, base := range []string{"rules", "values", "diagnostics"} {
+				if err := os.MkdirAll(filepath.Join(dir, base), 0700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			namePath := filepath.Join(h.paths.NamesRoot(), "lostdelete.json")
+			nameData, err := os.ReadFile(namePath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			hit := false
+			storage.SyncFault = func(kind, path string) {
+				if kind != "before-directory" || hit {
+					return
+				}
+				statePath, _ := h.repo.StatePath(running.ID)
+				switch batch {
+				case "config":
+					state, err := h.repo.ReadState(running.ID)
+					if err != nil {
+						t.Fatal(err)
+					}
+					k, ok := state.(*session.KillingState)
+					if path != dir || !ok || k.Operation.Resources.Config != session.KillResourcePending {
+						return
+					}
+					if _, err := os.Stat(filepath.Join(dir, "values")); !os.IsNotExist(err) {
+						return
+					}
+					for _, base := range []string{"rules", "values"} {
+						if err := os.MkdirAll(filepath.Join(dir, base), 0700); err != nil {
+							t.Fatal(err)
+						}
+					}
+				case "diagnostics":
+					if path != dir {
+						return
+					}
+					if _, err := os.Stat(statePath); !os.IsNotExist(err) {
+						return
+					}
+					if err := os.MkdirAll(filepath.Join(dir, "diagnostics"), 0700); err != nil {
+						t.Fatal(err)
+					}
+				case "name":
+					if path != h.paths.NamesRoot() {
+						return
+					}
+					if _, err := os.Stat(namePath); !os.IsNotExist(err) {
+						return
+					}
+					if err := os.WriteFile(namePath, nameData, 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
+				hit = true
+				panic("sync-fault")
+			}
+			func() {
+				defer func() {
+					if v := recover(); v != nil && v != "sync-fault" {
+						panic(v)
+					}
+				}()
+				if _, err := h.kill(running.ID, false); err != nil {
+					t.Fatal(err)
+				}
+			}()
+			storage.SyncFault = nil
+			if !hit {
+				t.Fatal("lost deletion window not reached")
+			}
+			h.restartSyncFault()
+			if _, err := h.kill(running.ID, false); err != nil {
+				t.Fatal(err)
+			}
+			for _, path := range []string{dir, p.StorageDir, namePath} {
+				if _, err := os.Lstat(path); !os.IsNotExist(err) {
+					t.Fatalf("unfinished deletion: %s: %v", path, err)
+				}
+			}
+		})
+	}
+}
+
+// TestSyncFaultDirectoryError 不仅中断，也让真实用例收到目录同步失败，确认失败出口不越过 checkpoint。
+func TestSyncFaultDirectoryError(t *testing.T) {
+	for _, batch := range []string{"config", "state", "name", "runtime"} {
+		t.Run(batch, func(t *testing.T) {
+			h := newHarness(t)
+			running, p := h.seedRunning("syncerror")
+			if batch == "runtime" {
+				h.identity.remove(seedPID)
+				h.control.setIdentity("", false)
+			}
+			dir := filepath.Join(h.paths.SessionsRoot(), running.ID)
+			for _, base := range []string{"rules", "values", "diagnostics"} {
+				if err := os.MkdirAll(filepath.Join(dir, base), 0700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			hit := false
+			storage.SyncFaultError = func(path string) error {
+				switch batch {
+				case "runtime":
+					if path != filepath.Dir(p.MetadataFile) {
+						return nil
+					}
+				case "config":
+					if path != dir {
+						return nil
+					}
+					state, err := h.repo.ReadState(running.ID)
+					if err != nil {
+						t.Fatal(err)
+					}
+					k, ok := state.(*session.KillingState)
+					if !ok || k.Operation.Resources.Config != session.KillResourcePending {
+						return nil
+					}
+					if _, err := os.Stat(filepath.Join(dir, "values")); !os.IsNotExist(err) {
+						return nil
+					}
+				case "state":
+					if path != dir {
+						return nil
+					}
+					p, _ := h.repo.StatePath(running.ID)
+					if _, err := os.Stat(p); !os.IsNotExist(err) {
+						return nil
+					}
+				case "name":
+					if path != h.paths.NamesRoot() {
+						return nil
+					}
+				}
+				hit = true
+				return errors.New("injected-directory-sync-failure")
+			}
+			_, err := h.kill(running.ID, false)
+			storage.SyncFaultError = nil
+			if !hit || err == nil {
+				t.Fatalf("failure not observed: %v", err)
+			}
+			receipt := h.receipt(running.ID)
+			if receipt.NameMappingFinalized {
+				t.Fatal("finalized after failed barrier")
+			}
+			if batch == "runtime" {
+				state := h.state(running.ID).(*session.KillingState)
+				if state.Operation.Resources.Runtime != session.KillResourcePending {
+					t.Fatal("runtime checkpoint advanced after failed barrier")
+				}
+			}
+			if batch == "config" {
+				state := h.state(running.ID).(*session.KillingState)
+				if state.Operation.Resources.Config != session.KillResourcePending {
+					t.Fatal("config checkpoint advanced after failed barrier")
+				}
+			}
+			h.restartSyncFault()
+			if _, err := h.kill(running.ID, false); err != nil {
+				t.Fatalf("retry: %v", err)
+			}
+			if !h.receipt(running.ID).NameMappingFinalized {
+				t.Fatal("retry did not finalize")
+			}
+		})
+		storage.SyncFaultError = nil
+	}
+}

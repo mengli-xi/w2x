@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "kind": "checkpoint4-traffic-wait-benchmark",
+  "status": "template",
+  "startedAt": "",
+  "finishedAt": "",
+  "environment": {
+    "platform": "darwin/arm64",
+    "goVersion": "go1.26.4",
+    "nodeVersion": "",
+    "whistleVersion": "",
+    "w2xVersion": "",
+    "binary": "",
+    "whistlePackage": "",
+    "whistleInstrumentation": "",
+    "loadAverage": {
+      "start": null,
+      "end": null,
+      "samples": []
+    },
+    "notes": [
+      "CPU% uses cumulative CPU time delta over the actual sampling window; one fully busy core is 100%.",
+      "RSS values are sampled maxima, not continuous peaks.",
+      "Get-data counts come from a counter injected into a copied Whistle installation."
+    ]
+  },
+  "parameters": {
+    "durationSeconds": 0,
+    "noiseRatePerSecond": 50,
+    "sampleIntervalMs": 1000,
+    "statsIntervalMs": 5000,
+    "scenarioFilter": [],
+    "smoke": false,
+    "keepRoot": false
+  },
+  "scenarios": [
+    {
+      "id": "idle-baseline",
+      "title": "idle baseline",
+      "description": "Session running, no traffic wait and no background traffic.",
+      "expected": "Whistle idle cost with no observers; the Whistle-side get-data counter must not increase.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "waits": [],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown"
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "url-pushdown",
+      "title": "single wait with URL pushdown",
+      "description": "One traffic wait filtered by a URL substring (pushable), with 20 unrelated requests/s.",
+      "expected": "Discovery only reads matching records; wait delivers each target and exits naturally.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "waits": [
+        {
+          "label": "url",
+          "filter": "bench/target/url-pushdown",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 6,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown"
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "no-pushdown",
+      "title": "single wait without pushdown",
+      "description": "One traffic wait filtered by method (m:POST, not pushable), with 20 unrelated requests/s.",
+      "expected": "Every discovery page is scanned in full; wait still delivers each target exactly once.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "waits": [
+        {
+          "label": "method",
+          "filter": "m:POST",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 6,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown"
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "parallel-3",
+      "title": "three waits in parallel",
+      "description": "Three concurrent traffic waits with different URL filters under the same noise.",
+      "expected": "Observers do not block each other; each target is delivered by its own waiter.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "waits": [
+        {
+          "label": "alpha",
+          "filter": "bench/target/parallel/alpha",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 3,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        },
+        {
+          "label": "beta",
+          "filter": "bench/target/parallel/beta",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 3,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        },
+        {
+          "label": "gamma",
+          "filter": "bench/target/parallel/gamma",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 3,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown"
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "body-filter",
+      "title": "body filter under large JSON noise",
+      "description": "One traffic wait with a body filter (b:), noise carries tens-of-KB JSON request bodies.",
+      "expected": "Body conditions force full-record reads; targets are matched only when the marker is present.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "noise": {
+        "ratePerSecond": 10,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 40960,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "waits": [
+        {
+          "label": "body",
+          "filter": "b:W2XBNEEDLE",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 6,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown"
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "cache-eviction",
+      "title": "anchor eviction with reqCacheSize=600",
+      "description": "Session with --req-cache-size 600 under 50 requests/s; no matching target, the wait runs to its timeout. After the window, a second wait is cancelled with SIGTERM to cover the cancellation cleanup path.",
+      "expected": "Whistle evicts the starting anchor; the wait records anchor-evicted-reanchored (R31) or fails with OBSERVATION_BOUNDARY_LOST. Both outcomes are recorded, not judged as success/failure. The SIGTERM probe must exit with CLI_COMMAND_CANCELLED and remove its state file.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 600,
+      "noise": {
+        "ratePerSecond": 50,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "waits": [
+        {
+          "label": "eviction",
+          "filter": "m:DELETE",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 1,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        },
+        {
+          "label": "sigterm-probe",
+          "filter": "m:DELETE",
+          "pid": 0,
+          "observationId": "",
+          "startedAt": "",
+          "exitCode": null,
+          "reaped": false,
+          "terminatedByHarness": false,
+          "ready": false,
+          "items": 0,
+          "expectedItems": 1,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "summary": null,
+          "error": null,
+          "process": {
+            "pid": 0,
+            "samples": 0,
+            "missingSamples": 0,
+            "windowMs": 0,
+            "cpuCumulativeDeltaMs": null,
+            "cpuPercentOneCore": null,
+            "rssSampleMaxBytes": null
+          },
+          "counters": null,
+          "stateFileDeleted": false,
+          "notes": [
+            "not measured (template)"
+          ]
+        }
+      ],
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "coverage": {
+        "reasonCodes": [],
+        "r31": "unknown"
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    }
+  ],
+  "invariants": [
+    {
+      "id": "observer-resources-return-to-baseline",
+      "description": "After one observation ends, goroutines and file descriptors return to the pre-observation baseline (small fixed tolerance).",
+      "status": "not-run",
+      "evidence": "verified in-process by go test ./internal/traffic/wait -run TestObservationReleasesGoroutinesAndFDs (runs in make check, no real Whistle)"
+    }
+  ],
+  "findings": [],
+  "limitations": [
+    "Single host, single Whistle 2.10.9 instance per scenario; results are not a cross-machine or SLA claim.",
+    "HTTP-only fixture traffic through the Session proxy; no HTTPS MITM, SSE, WebSocket or gzip bodies.",
+    "The harness copies and instruments a Whistle package to count get-data requests; the counter adds a small periodic file write per Whistle process.",
+    "Session startup, session kill and process-table sampling themselves are outside the measured window.",
+    "Scenario order is fixed and each scenario uses a fresh Session; cache and GC state are not carried across scenarios.",
+    "cache-eviction needs the default 120s (or at least ~40s at 50 req/s with reqCacheSize=600) to reach Whistle cleanup; smoke mode does not prove R31.",
+    "The repository sandbox cannot execute /bin/ps or start a real Whistle, so a template/pending report is not a measurement; checkpoint4.md only becomes evidence after a host run replaces the placeholders.",
+    "The Whistle-side get-data counter is a benchmark-only patch in a copied installation; its file is flushed every 250ms, so the window edge has up to one flush interval of uncertainty.",
+    "Observer poll/byte counters come from the 5s state-file writer (or summary.stats when a file was never sampled); they can lag the process by several seconds.",
+    "Target latency includes harness pipe/JSON decoding and the wait command's own output path; it is not a product SLA or a proxy-only latency.",
+    "When a run fails or -keep is set, the temporary root is preserved and its path is recorded in the JSON report; inspect it before deleting."
+  ]
+}

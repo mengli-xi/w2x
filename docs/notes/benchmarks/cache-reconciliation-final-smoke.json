@@ -1,0 +1,234 @@
+{
+  "started_utc": "2026-11-03T19:52:44Z",
+  "versions": {
+    "go": "go1.26.4",
+    "node": "v24.18.0",
+    "os": "darwin/arm64",
+    "whistle": "2.10.9"
+  },
+  "parameters": {
+    "background_first_scan": "immediate, then anchored interval; non-overlapping; missed starts counted",
+    "compression": "Accept-Encoding: identity; automatic decompression disabled; bytes count JSON entity, excludes HTTP framing",
+    "cpu": "cumulative CPU delta / measured wall; one core = 100%; ps helper CPU excluded",
+    "foreground_hz": 4,
+    "full_body_validation": "every full response base64 decoded; exact synthetic length and all bytes x checked",
+    "launcher": "direct Node child via official Whistle module; no w2x/Collector; stdin capability exit + reaped child Wait; global plugins disabled",
+    "light_validation": "known ID/endTime/res.size/status retained; request and response base64 absent; offsets from verified complete reads",
+    "memory_sample_interval_ms": 250,
+    "order": "baseline, known-ID light 5s, known-ID light 1s, full-body 5s, baseline repeat",
+    "req_cache_size": 10000,
+    "scan_batch_items": 100,
+    "seconds_per_condition": 1
+  },
+  "limitations": [
+    "Synthetic static completed requests only; not an end-to-end Go product benchmark.",
+    "Known-ID reconciliation cannot discover never-observed requests or count unobserved evictions.",
+    "No second traffic/body cache; only known IDs and actual observed base64 lengths retained.",
+    "Foreground and background share one Go process; Go CPU includes JSON parsing/body verification and sampler, excludes CLI setup and ps subprocess CPU.",
+    "RSS/Go heap are sampled maxima, not guaranteed true peaks; Whistle CPU uses ps cumulative time precision.",
+    "Fixed condition order and repeated baseline expose but do not eliminate host noise or GC/order effects.",
+    "Scans in progress finish before measurement closes; measured wall includes draining, and overdue/skipped scans are reported."
+  ],
+  "loads": [
+    {
+      "requests": 30,
+      "response_body_bytes_each": 1024,
+      "verified_complete_cached_requests": 30,
+      "known_ids_present_after_all_conditions": 30,
+      "preparation_decoded_json_bytes": 90737,
+      "no_collector_started": true,
+      "owned_child_exit_confirmed": true,
+      "conditions": [
+        {
+          "condition": "baseline",
+          "scheduled_seconds": 1,
+          "measured_wall_seconds": 1.010661375,
+          "whistle_cpu_seconds": 0.010000000000000009,
+          "go_cpu_seconds": 0.03015799999999999,
+          "whistle_cpu_percent_one_core": 0.9894510908760127,
+          "go_cpu_percent_one_core": 2.9839865998638757,
+          "whistle_rss_sample_max_bytes": 98107392,
+          "go_rss_sample_max_bytes": 59752448,
+          "go_heap_alloc_sample_max_bytes": 2119984,
+          "memory_samples": 5,
+          "foreground": {
+            "requests": 4,
+            "decoded_json_bytes": 16421,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "background": {
+            "requests": 0,
+            "decoded_json_bytes": 0,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "detail_p50_ms": 1.999625,
+          "detail_p95_ms": 2.113666,
+          "detail_max_ms": 2.129875
+        },
+        {
+          "condition": "known_id_light_5s",
+          "scheduled_seconds": 1,
+          "measured_wall_seconds": 1.011263916,
+          "whistle_cpu_seconds": 0.019999999999999962,
+          "go_cpu_seconds": 0.032531000000000004,
+          "whistle_cpu_percent_one_core": 1.977723093206854,
+          "go_cpu_percent_one_core": 3.2168654972556143,
+          "whistle_rss_sample_max_bytes": 101892096,
+          "go_rss_sample_max_bytes": 61177856,
+          "go_heap_alloc_sample_max_bytes": 3078320,
+          "memory_samples": 5,
+          "foreground": {
+            "requests": 4,
+            "decoded_json_bytes": 16612,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "background": {
+            "requests": 1,
+            "decoded_json_bytes": 16774,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "durations_ms": [
+              4.2
+            ],
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 1
+          },
+          "detail_p50_ms": 2.196083,
+          "detail_p95_ms": 2.214959,
+          "detail_max_ms": 2.331792
+        },
+        {
+          "condition": "known_id_light_1s",
+          "scheduled_seconds": 1,
+          "measured_wall_seconds": 1.011584125,
+          "whistle_cpu_seconds": 0.040000000000000036,
+          "go_cpu_seconds": 0.035085000000000005,
+          "whistle_cpu_percent_one_core": 3.9541941210277534,
+          "go_cpu_percent_one_core": 3.4683225184064654,
+          "whistle_rss_sample_max_bytes": 120750080,
+          "go_rss_sample_max_bytes": 64684032,
+          "go_heap_alloc_sample_max_bytes": 1334608,
+          "memory_samples": 5,
+          "foreground": {
+            "requests": 4,
+            "decoded_json_bytes": 16613,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "background": {
+            "requests": 1,
+            "decoded_json_bytes": 16770,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "durations_ms": [
+              3.686042
+            ],
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 1
+          },
+          "detail_p50_ms": 2.185333,
+          "detail_p95_ms": 2.485125,
+          "detail_max_ms": 2.605209
+        },
+        {
+          "condition": "full_body_5s",
+          "scheduled_seconds": 1,
+          "measured_wall_seconds": 1.010579875,
+          "whistle_cpu_seconds": 0.010000000000000009,
+          "go_cpu_seconds": 0.034333,
+          "whistle_cpu_percent_one_core": 0.9895308869078765,
+          "go_cpu_percent_one_core": 3.3973563940208096,
+          "whistle_rss_sample_max_bytes": 120750080,
+          "go_rss_sample_max_bytes": 65486848,
+          "go_heap_alloc_sample_max_bytes": 2672472,
+          "memory_samples": 5,
+          "foreground": {
+            "requests": 4,
+            "decoded_json_bytes": 16652,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "background": {
+            "requests": 1,
+            "decoded_json_bytes": 74073,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "durations_ms": [
+              7.264916
+            ],
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 1
+          },
+          "detail_p50_ms": 1.867792,
+          "detail_p95_ms": 1.876458,
+          "detail_max_ms": 2.096417
+        },
+        {
+          "condition": "baseline_repeat",
+          "scheduled_seconds": 1,
+          "measured_wall_seconds": 1.009795875,
+          "whistle_cpu_seconds": 0,
+          "go_cpu_seconds": 0.030617000000000005,
+          "whistle_cpu_percent_one_core": 0,
+          "go_cpu_percent_one_core": 3.0319989176030258,
+          "whistle_rss_sample_max_bytes": 120750080,
+          "go_rss_sample_max_bytes": 66191360,
+          "go_heap_alloc_sample_max_bytes": 3278856,
+          "memory_samples": 5,
+          "foreground": {
+            "requests": 4,
+            "decoded_json_bytes": 16652,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "background": {
+            "requests": 0,
+            "decoded_json_bytes": 0,
+            "errors": 0,
+            "missing_ids": 0,
+            "invalid_items": 0,
+            "rounds_over_interval": 0,
+            "skipped_scheduled_starts": 0,
+            "completed_rounds": 0
+          },
+          "detail_p50_ms": 1.87975,
+          "detail_p95_ms": 2.004708,
+          "detail_max_ms": 2.056791
+        }
+      ]
+    }
+  ]
+}

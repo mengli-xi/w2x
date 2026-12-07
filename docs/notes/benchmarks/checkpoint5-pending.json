@@ -1,0 +1,753 @@
+{
+  "schemaVersion": 1,
+  "kind": "checkpoint5-performance-benchmark",
+  "status": "template",
+  "startedAt": "",
+  "finishedAt": "",
+  "environment": {
+    "platform": "darwin/arm64",
+    "goVersion": "go1.26.4",
+    "nodeVersion": "",
+    "whistleVersion": "",
+    "w2xVersion": "",
+    "binary": "",
+    "whistlePackage": "",
+    "whistleInstrumentation": "",
+    "loadAverage": {
+      "start": null,
+      "end": null,
+      "samples": []
+    },
+    "notes": [
+      "CPU% uses cumulative CPU time delta over the actual sampling window; one fully busy core is 100%.",
+      "RSS and FD values are sampled maxima, not continuous peaks.",
+      "search/detail latency is the end-to-end CLI process wall time, including process start, Whistle reads, projection and JSON output.",
+      "readBytes/scannedCount/matchedCount come from the search summary of each run; they are not derived by the harness.",
+      "Observer goroutines come from the 5s observer state file, so they can lag the process by up to one write interval.",
+      "Get-data counts come from a counter injected into a copied Whistle installation."
+    ]
+  },
+  "parameters": {
+    "sampleIntervalMs": 1000,
+    "statsIntervalMs": 5000,
+    "searchRuns": 5,
+    "detailRuns": 5,
+    "soakDurationSeconds": 1800,
+    "soakCycleSeconds": 10,
+    "soakSampleIntervalSeconds": 60,
+    "largeBodyBytes": 1048576,
+    "bodyRegexBytes": 3144704,
+    "recordsOverride": 0,
+    "noiseRatePerSecond": 20,
+    "scenarioFilter": [],
+    "smoke": false,
+    "keepRoot": false
+  },
+  "scenarios": [
+    {
+      "id": "background-only",
+      "title": "background traffic without any wait",
+      "description": "Session with the default reqCacheSize, 20 requests/s of noise and no traffic wait; same rate, method and path prefix as checkpoint 4's url-pushdown scenario.",
+      "expected": "Whistle CPU for background traffic alone; subtracting it from checkpoint 4's url-pushdown isolates the cost of one wait.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 0,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "durationMs": 0,
+        "note": "not measured (template)"
+      },
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "searches": [],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "search-cache-3000",
+      "title": "search latency with a 3000-record cache",
+      "description": "Session with --req-cache-size 3000 filled with 3000 records (every 500th URL carries the pushable needle), then traffic search with a pushable URL filter and a non-pushable method filter.",
+      "expected": "A pushable filter scans only the matching candidates; a method-only filter evaluates every record in the cache. Both report readBytes and scannedCount from the summary.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 3000,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 256,
+        "backendRequests": 0,
+        "durationMs": 0,
+        "note": "not measured (template)"
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "searches": [
+        {
+          "label": "url-pushdown",
+          "filter": "bench/seed/hot",
+          "expectPushdown": true,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "readBytesMedian": null,
+          "readBytesMin": null,
+          "readBytesMax": null,
+          "scannedCountMedian": null,
+          "matchedCountMedian": null,
+          "returnedCountMedian": null,
+          "pushdownApplied": null,
+          "errorCodes": [],
+          "results": []
+        },
+        {
+          "label": "no-pushdown",
+          "filter": "m:POST",
+          "expectPushdown": false,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "readBytesMedian": null,
+          "readBytesMin": null,
+          "readBytesMax": null,
+          "scannedCountMedian": null,
+          "matchedCountMedian": null,
+          "returnedCountMedian": null,
+          "pushdownApplied": null,
+          "errorCodes": [],
+          "results": []
+        }
+      ],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "search-cache-10000",
+      "title": "search latency with a 10000-record cache",
+      "description": "Same as search-cache-3000 but with --req-cache-size 10000 and 10000 records.",
+      "expected": "Compare against search-cache-3000: the cost of a full-cache scan at the largest supported reqCacheSize (10000 is session.MaxRequestCacheSize).",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 10000,
+      "seed": {
+        "targetRecords": 10000,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 256,
+        "backendRequests": 0,
+        "durationMs": 0,
+        "note": "not measured (template)"
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "searches": [
+        {
+          "label": "url-pushdown",
+          "filter": "bench/seed/hot",
+          "expectPushdown": true,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "readBytesMedian": null,
+          "readBytesMin": null,
+          "readBytesMax": null,
+          "scannedCountMedian": null,
+          "matchedCountMedian": null,
+          "returnedCountMedian": null,
+          "pushdownApplied": null,
+          "errorCodes": [],
+          "results": []
+        },
+        {
+          "label": "no-pushdown",
+          "filter": "m:POST",
+          "expectPushdown": false,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "readBytesMedian": null,
+          "readBytesMin": null,
+          "readBytesMax": null,
+          "scannedCountMedian": null,
+          "matchedCountMedian": null,
+          "returnedCountMedian": null,
+          "pushdownApplied": null,
+          "errorCodes": [],
+          "results": []
+        }
+      ],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "body-regex-budget",
+      "title": "body regex near the evaluation budget",
+      "description": "Session filled with records whose request body is one byte below the 3 MiB field-match limit; search runs a body regex that has to scan every body, plus a substring control with the same I/O.",
+      "expected": "Records whether FILTER_EVALUATION_TIMEOUT is reached and how much I/O the scan does; the substring control separates I/O cost from regex evaluation cost.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 400,
+      "seed": {
+        "targetRecords": 200,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 3144704,
+        "backendRequests": 0,
+        "durationMs": 0,
+        "note": "not measured (template)"
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "searches": [
+        {
+          "label": "body-regex-scan",
+          "filter": "reqB:/W2XN5BODY[0-9]{8}/",
+          "expectPushdown": false,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "readBytesMedian": null,
+          "readBytesMin": null,
+          "readBytesMax": null,
+          "scannedCountMedian": null,
+          "matchedCountMedian": null,
+          "returnedCountMedian": null,
+          "pushdownApplied": null,
+          "errorCodes": [],
+          "results": []
+        },
+        {
+          "label": "body-substring-control",
+          "filter": "reqB:W2XN5BODY",
+          "expectPushdown": false,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "timeoutRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "readBytesMedian": null,
+          "readBytesMin": null,
+          "readBytesMax": null,
+          "scannedCountMedian": null,
+          "matchedCountMedian": null,
+          "returnedCountMedian": null,
+          "pushdownApplied": null,
+          "errorCodes": [],
+          "results": []
+        }
+      ],
+      "details": [],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "detail-latency",
+      "title": "detail latency for small and 1 MiB bodies",
+      "description": "Session with one small-bodied record and one 1 MiB-bodied record; traffic detail reads each record with the default projection (which still transfers both bodies).",
+      "expected": "End-to-end traffic detail latency for a small body versus a 1 MiB body.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 2,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "durationMs": 0,
+        "note": "not measured (template)"
+      },
+      "noise": {
+        "ratePerSecond": 0,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "searches": [],
+      "details": [
+        {
+          "label": "small-body",
+          "path": "/bench/seed/detail/small",
+          "bodyBytes": 1024,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "errorCodes": [],
+          "results": []
+        },
+        {
+          "label": "large-body",
+          "path": "/bench/seed/detail/large",
+          "bodyBytes": 1048576,
+          "runs": 0,
+          "okRuns": 0,
+          "failedRuns": 0,
+          "latency": {
+            "count": 0,
+            "unmatchedItems": 0,
+            "minMs": null,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null
+          },
+          "errorCodes": [],
+          "results": []
+        }
+      ],
+      "soak": null,
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    },
+    {
+      "id": "soak-wait-cycles",
+      "title": "30-minute wait start/deliver/SIGTERM soak",
+      "description": "Every 10 s a traffic wait is started, one target is delivered, then the wait is cancelled with SIGTERM, under 20 requests/s of background noise; every minute Whistle and w2x RSS/FDs plus the observer's goroutines are sampled.",
+      "expected": "No monotonic growth in Whistle or wait RSS/FDs/goroutines across the run; every cycle exits, is reaped and removes its observer state file. Stability is reported, not gated.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "seed": {
+        "targetRecords": 0,
+        "sent": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "durationMs": 0,
+        "note": "not measured (template)"
+      },
+      "noise": {
+        "ratePerSecond": 20,
+        "requests": 0,
+        "errors": 0,
+        "bodyBytes": 0,
+        "backendRequests": 0,
+        "backendSawNeedle": 0
+      },
+      "whistle": {
+        "pid": 0,
+        "samples": 0,
+        "missingSamples": 0,
+        "windowMs": 0,
+        "cpuCumulativeDeltaMs": null,
+        "cpuPercentOneCore": null,
+        "rssSampleMaxBytes": null
+      },
+      "sessionStats": {
+        "samples": 0,
+        "failures": 0,
+        "canceled": 0,
+        "failureReasons": [],
+        "maxProcessCount": null,
+        "maxCpuCumulativeMs": null,
+        "maxCpuPercentOneCore": null,
+        "maxRssBytes": null,
+        "observerTotals": null
+      },
+      "searches": [],
+      "details": [],
+      "soak": {
+        "cycles": 0,
+        "deliveredCycles": 0,
+        "cancelledCycles": 0,
+        "naturalExitCycles": 0,
+        "cycleFailures": 0,
+        "failureSamples": [],
+        "samples": [],
+        "stability": {
+          "criteria": [
+            "对每个指标取有值的采样序列，按时间三等分，比较首段与末段的中位数（偶数个取中间两个的平均）。",
+            "有效采样少于 6 个时该指标记 unknown：两段各不足 2 个样本，中位数不具描述意义。",
+            "|变化| ≤ 10% 记 flat；10% \u003c |变化| ≤ 25% 记 mild；\u003e 25% 记 drift。",
+            "结论：没有采样 ⇒ no-samples；有失败轮次 ⇒ cycle-failures；任一指标 drift ⇒ drifting；任一指标 unknown ⇒ inconclusive；只有 mild ⇒ mild-change；全部 flat ⇒ stable。",
+            "这些阈值只用于描述趋势，不设置通过/失败门槛，也不改变 harness 退出码（ADR 0019 R34、ADR 0020 R43）。"
+          ],
+          "metrics": [],
+          "verdict": "no-samples",
+          "notes": [
+            "not measured (template)"
+          ]
+        }
+      },
+      "getData": {
+        "whistleSideDelta": 0,
+        "counterAvailable": false,
+        "counterPids": [],
+        "observerPolls": 0,
+        "unattributed": null,
+        "note": ""
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "errors": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "findings": []
+    }
+  ],
+  "comparison": {
+    "available": false,
+    "note": "template: no checkpoint 4 report was read",
+    "rows": [],
+    "waitSharePercent": null,
+    "backgroundOnlyPercent": null
+  },
+  "invariants": [
+    {
+      "id": "observer-resources-return-to-baseline",
+      "description": "After one observation ends, goroutines and file descriptors return to the pre-observation baseline (small fixed tolerance).",
+      "status": "not-run",
+      "evidence": "verified in-process by go test ./internal/traffic/wait -run TestObservationReleasesGoroutinesAndFDs (runs in make check, no real Whistle)"
+    }
+  ],
+  "findings": [],
+  "limitations": [
+    "Single host, single Whistle 2.10.9 instance per scenario; results are not a cross-machine or SLA claim.",
+    "HTTP-only fixture traffic through the Session proxy; no HTTPS MITM, SSE, WebSocket or gzip bodies.",
+    "search latency includes CLI process startup and JSON rendering; it is not a proxy-only latency.",
+    "Body sizes are limited by Whistle retention (16 MiB per side) and by the 3 MiB per-field match limit; the body-regex scenario seeds bodies just below that field limit.",
+    "Whistle keeps records in its reqCacheSize; the seeded record count is the intended cache content, not a guaranteed one. The report prints how many records the backend actually received.",
+    "The harness copies and instruments a Whistle package to count get-data requests; the counter adds a small periodic file write per Whistle process.",
+    "Session startup, session kill and process-table sampling themselves are outside the measured windows.",
+    "Each scenario uses a fresh Session; cache and GC state are not carried across scenarios.",
+    "FD sampling uses lsof on darwin and /proc/\u003cpid\u003e/fd on linux; entries are null when the platform source is unavailable, never 0.",
+    "Soak stability thresholds only describe trends; they are not pass/fail gates (ADR 0019 R34, ADR 0020 R43).",
+    "The repository sandbox cannot execute /bin/ps or start a real Whistle, so a template/pending report is not a measurement.",
+    "Comparison with checkpoint 4 uses a previous run's numbers on the same host class, not a simultaneous run; load average and GC state differ.",
+    "When a run fails or -keep is set, the temporary root is preserved and its path is recorded in the JSON report."
+  ]
+}

@@ -1,0 +1,76 @@
+package proc
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"w2x/internal/storage"
+)
+
+// TestSyncFaultRuntimeUnlinkBarrier 防止仅有页缓存 ENOENT 就宣布 artifact 清理成功。
+func TestSyncFaultRuntimeUnlinkBarrier(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "artifact")
+	if err := os.WriteFile(path, []byte("owned"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	storage.SyncFault = func(kind, target string) {
+		if kind == "directory" && target == dir {
+			count++
+		}
+	}
+	defer func() { storage.SyncFault = nil }()
+	if got := RemoveOwnedFile(path); got.Status != RemovalRemoved {
+		t.Fatalf("remove: %+v", got)
+	}
+	if count != 1 {
+		t.Fatalf("runtime parent syncs=%d, want 1", count)
+	}
+	if got := RemoveOwnedFile(path); got.Status != RemovalAbsent {
+		t.Fatalf("retry: %+v", got)
+	}
+	if count != 2 {
+		t.Fatalf("absent retry syncs=%d, want 2", count)
+	}
+}
+
+// TestSyncFaultRuntimeBatchBarrier 同目录两次 unlink 共用屏障，错误不伪装成删除成功。
+func TestSyncFaultRuntimeBatchBarrier(t *testing.T) {
+	dir := t.TempDir()
+	paths := []string{filepath.Join(dir, "metadata"), filepath.Join(dir, "error")}
+	for _, path := range paths {
+		if err := os.WriteFile(path, []byte("owned"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	count := 0
+	storage.SyncFault = func(kind, target string) {
+		if kind == "directory" && target == dir {
+			count++
+		}
+	}
+	defer func() { storage.SyncFault = nil; storage.SyncFaultError = nil }()
+	storage.SyncFaultError = func(target string) error {
+		if target == dir {
+			return errors.New("injected-sync")
+		}
+		return nil
+	}
+	for _, result := range RemoveOwnedFiles(paths...) {
+		if result.Status != RemovalFailed || result.Reason != "ARTIFACT_DIRECTORY_SYNC_FAILED" {
+			t.Fatalf("hidden sync failure: %+v", result)
+		}
+	}
+	storage.SyncFaultError = nil
+	count = 0
+	for _, result := range RemoveOwnedFiles(paths...) {
+		if result.Status != RemovalAbsent {
+			t.Fatalf("retry: %+v", result)
+		}
+	}
+	if count != 1 {
+		t.Fatalf("batch syncs=%d, want 1", count)
+	}
+}

@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "kind": "checkpoint5-correctness-benchmark",
+  "status": "full",
+  "startedAt": "2026-11-09T20:37:23.092Z",
+  "finishedAt": "2026-11-09T20:52:02.062Z",
+  "environment": {
+    "platform": "darwin/arm64",
+    "goVersion": "go1.26.4",
+    "nodeVersion": "v24.18.0",
+    "whistleVersion": "2.10.9",
+    "w2xVersion": "0861c5b",
+    "binary": "<repo>/bin/w2x",
+    "whistlePackage": "<tmp>/whistle",
+    "whistleInstrumentation": "copied package; get-data handler wrapped in-process; per-PID counters every 250ms",
+    "loadAverage": {
+      "start": [
+        18.65,
+        21.11,
+        19.72
+      ],
+      "end": [
+        16.07,
+        15.75,
+        16.88
+      ],
+      "samples": []
+    },
+    "notes": [
+      "CPU% uses cumulative CPU time delta over the actual sampling window; one fully busy core is 100%.",
+      "RSS values are sampled maxima, not continuous peaks.",
+      "Get-data counts come from a counter injected into a copied Whistle installation."
+    ]
+  },
+  "parameters": {
+    "records": 400,
+    "concurrency": [
+      1,
+      8,
+      32
+    ],
+    "cleanupRecords": 2000,
+    "noiseRatePerSecond": 50,
+    "waitTimeoutMs": 60000,
+    "readyTimeoutMs": 20000,
+    "cleanupTimeoutMs": 120000,
+    "commandTimeoutMs": 120000,
+    "killTimeoutMs": 90000,
+    "searchLimit": 500,
+    "scenarioFilter": [],
+    "smoke": false,
+    "keepRoot": false,
+    "noiseScale": 1,
+    "searchCacheSize": 10000,
+    "cleanupCacheSize": 600,
+    "waitCacheSize": 3000,
+    "replayCacheSize": 3000,
+    "corpusShapes": [
+      "get-text",
+      "post-text",
+      "put-64k",
+      "delete-empty",
+      "head-text",
+      "options-empty",
+      "post-1m",
+      "post-binary",
+      "post-gzip-request",
+      "get-301",
+      "get-404",
+      "get-500",
+      "get-slow",
+      "get-aborted",
+      "get-res-near-limit",
+      "get-res-over-limit",
+      "get-with-body",
+      "post-empty",
+      "get-empty-response",
+      "post-over-limit",
+      "header-variants"
+    ],
+    "bulkShapes": [
+      "get-text",
+      "post-text",
+      "put-64k",
+      "delete-empty",
+      "get-404",
+      "get-500",
+      "post-binary",
+      "post-empty",
+      "get-empty-response",
+      "post-gzip-request"
+    ],
+    "cleanupShapes": [
+      "get-text",
+      "delete-empty",
+      "get-404"
+    ],
+    "replayShapeSampling": [
+      "get-text",
+      "post-text",
+      "put-64k",
+      "delete-empty",
+      "options-empty",
+      "post-binary"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "search-fidelity",
+      "title": "search completeness and fidelity under 1/8/32 concurrency",
+      "description": "A Session with --req-cache-size 10000 receives the full shape corpus plus hundreds of bulk requests at each concurrency level; every request is located by its unique URL substring, then traffic detail compares method, URL, status, headers, body sha256/length, state and completeness.",
+      "expected": "Every sent request appears exactly once within the retained cache; detail fields match the truth ledger byte for byte except contract-declared differences.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T20:37:49.132Z",
+      "finishedAt": "2026-11-09T20:50:12.891Z",
+      "durationMs": 743672,
+      "requestCacheSize": 10000,
+      "sent": 1227,
+      "fixtureReceived": 1227,
+      "fixtureUnknown": 0,
+      "checks": [
+        {
+          "kind": "transport",
+          "label": "corpus",
+          "expected": 21,
+          "compared": 21,
+          "diffs": [],
+          "expectedDifferences": [
+            {
+              "id": "get-body-not-forwarded",
+              "shape": "get-with-body",
+              "field": "transport.body",
+              "expectation": "300 字节线上正文不会到达上游",
+              "observed": "fixture 收到 0 字节",
+              "contract": "Whistle 2.10.9 lib/util/common.js:1647-1660 (hasRequestBody) / docs/contracts/whistle-2.10.9-composer.md §3",
+              "uncertain": false
+            },
+            {
+              "id": "transport-duplicate-header-join",
+              "shape": "header-variants",
+              "field": "transport.headers.x-w2xc-multi",
+              "expectation": "one, two",
+              "observed": "one, two",
+              "contract": "docs/contracts/whistle-2.10.9-composer.md §3（Node 把重复 header 连接成单值）",
+              "uncertain": false
+            }
+          ],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:38:10.376Z",
+          "loadAverage": [
+            19.44,
+            21.1,
+            19.76
+          ]
+        },
+        {
+          "kind": "transport",
+          "label": "c1",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:38:10.406Z",
+          "loadAverage": [
+            19.44,
+            21.1,
+            19.76
+          ]
+        },
+        {
+          "kind": "transport",
+          "label": "c8",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:38:10.426Z",
+          "loadAverage": [
+            19.44,
+            21.1,
+            19.76
+          ]
+        },
+        {
+          "kind": "transport",
+          "label": "c32",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:38:10.441Z",
+          "loadAverage": [
+            19.44,
+            21.1,
+            19.76
+          ]
+        },
+        {
+          "kind": "search-single",
+          "label": "corpus",
+          "expected": 21,
+          "compared": 21,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "每个 ID 用唯一 URL 子串过滤，必须恰好 1 条；批次 search 的 matchedCount/returnedCount/truncated 再与账本条数比较"
+          ],
+          "observedAt": "2026-11-09T20:38:10.459Z",
+          "loadAverage": [
+            19.44,
+            21.1,
+            19.76
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "corpus",
+          "expected": 0,
+          "compared": 21,
+          "diffs": [],
+          "expectedDifferences": [
+            {
+              "id": "duplicate-header-node-join",
+              "shape": "header-variants",
+              "field": "request.headers.x-w2xc-multi",
+              "expectation": "one, two",
+              "observed": "one, two",
+              "contract": "docs/contracts/whistle-2.10.9-composer.md §3（Node 把重复 header 连接成单值）",
+              "uncertain": false
+            }
+          ],
+          "notes": [],
+          "observedAt": "2026-11-09T20:38:10.515Z",
+          "loadAverage": [
+            19.44,
+            21.1,
+            19.76
+          ]
+        },
+        {
+          "kind": "search-batch",
+          "label": "corpus",
+          "expected": 21,
+          "compared": 21,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:38:20.631Z",
+          "loadAverage": [
+            18.91,
+            20.92,
+            19.71
+          ]
+        },
+        {
+          "kind": "search-single",
+          "label": "c1",
+          "expected": 0,
+          "compared": 0,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "每个 ID 用唯一 URL 子串过滤，必须恰好 1 条；批次 search 的 matchedCount/returnedCount/truncated 再与账本条数比较"
+          ],
+          "observedAt": "2026-11-09T20:38:21.327Z",
+          "loadAverage": [
+            18.91,
+            20.92,
+            19.71
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "c1",
+          "expected": 0,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:38:21.425Z",
+          "loadAverage": [
+            18.91,
+            20.92,
+            19.71
+          ]
+        },
+        {
+          "kind": "search-batch",
+          "label": "c1",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:41:50.135Z",
+          "loadAverage": [
+            13.81,
+            17.74,
+            18.66
+          ]
+        },
+        {
+          "kind": "search-single",
+          "label": "c8",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "每个 ID 用唯一 URL 子串过滤，必须恰好 1 条；批次 search 的 matchedCount/returnedCount/truncated 再与账本条数比较"
+          ],
+          "observedAt": "2026-11-09T20:41:51.040Z",
+          "loadAverage": [
+            13.02,
+            17.51,
+            18.57
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "c8",
+          "expected": 0,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:41:51.474Z",
+          "loadAverage": [
+            13.02,
+            17.51,
+            18.57
+          ]
+        },
+        {
+          "kind": "search-batch",
+          "label": "c8",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:46:21.925Z",
+          "loadAverage": [
+            17.07,
+            16.08,
+            17.53
+          ]
+        },
+        {
+          "kind": "search-single",
+          "label": "c32",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "每个 ID 用唯一 URL 子串过滤，必须恰好 1 条；批次 search 的 matchedCount/returnedCount/truncated 再与账本条数比较"
+          ],
+          "observedAt": "2026-11-09T20:46:22.895Z",
+          "loadAverage": [
+            17.07,
+            16.08,
+            17.53
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "c32",
+          "expected": 0,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:46:23.121Z",
+          "loadAverage": [
+            17.07,
+            16.08,
+            17.53
+          ]
+        },
+        {
+          "kind": "search-batch",
+          "label": "c32",
+          "expected": 402,
+          "compared": 402,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:50:00.144Z",
+          "loadAverage": [
+            19.17,
+            16.6,
+            17.36
+          ]
+        }
+      ],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4001,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4002,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": [
+          18.65,
+          21.11,
+          19.72
+        ],
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    },
+    {
+      "id": "cache-cleanup",
+      "title": "cache cleanup is measured before Whistle's time ageing starts",
+      "description": "A Session with --req-cache-size 600 receives more than 3x that many requests so Whistle's forced truncation runs; the snapshot is taken right after that cleanup tick and before the 2-minute endTime ageing window, enumerating every item of each 100-record bucket.",
+      "expected": "The evicted records are the oldest prefix (retained 2N..total-reqCacheSize, newest bucket intact), no evicted record appears in any query, and the search summary/coverage report the retained count honestly. Missing items in the middle are allowed once endTime ageing runs.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T20:50:12.891Z",
+      "finishedAt": "2026-11-09T20:50:46.672Z",
+      "durationMs": 33779,
+      "requestCacheSize": 600,
+      "sent": 2000,
+      "fixtureReceived": 2000,
+      "fixtureUnknown": 0,
+      "checks": [
+        {
+          "kind": "transport",
+          "label": "e",
+          "expected": 2000,
+          "compared": 2000,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:50:20.293Z",
+          "loadAverage": [
+            17.43,
+            16.34,
+            17.24
+          ]
+        },
+        {
+          "kind": "cleanup",
+          "label": "e",
+          "expected": 0,
+          "compared": 0,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "每 100 条一个桶，桶 search 用 --limit=桶容量 取回桶内全部条目；桶计数之和、桶条目数与整批 matchedCount 必须一致",
+            "断言按 Whistle 真实规则：强制截断只删最旧前缀（保留量 2N..total-reqCacheSize），按 endTime 老化会产生任意位置的缺口，所以不要求严格连续后缀；已淘汰的记录不得出现在任何查询结果里",
+            "清理窗口：发送于 2026-11-09T20:50:19.486Z 开始、2026-11-09T20:50:20.293Z 结束（耗时 807ms），整批计数稳定于 2026-11-09T20:50:27.464Z，桶枚举 2026-11-09T20:50:27.464Z 至 2026-11-09T20:50:39.572Z（耗时 12.107s）；Whistle 每 6s 一个清理 tick，最早在发送开始后 2m0s 才可能按 endTime 老化（CACHE_TIME），本次测量在按 endTime 老化开始之前完成；时间线 500ms=2000 4.4s=1200 7.2s=1200",
+            "清理快照：保留 1200/2000 条（reqCacheSize=600），最早保留 index=800、最新 index=1999，最早保留之后 0 处缺口，错位保留 0 条；老化开始前"
+          ],
+          "observedAt": "2026-11-09T20:50:39.572Z",
+          "loadAverage": [
+            15.91,
+            16.09,
+            17.14
+          ]
+        }
+      ],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4003,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4004,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": [
+          16.69,
+          16.17,
+          17.19
+        ],
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    },
+    {
+      "id": "wait-accuracy",
+      "title": "traffic wait delivers each target once and nothing else",
+      "description": "Three waits with different filters and counts run under continuous background noise; requests matching the same batch prefix are sent before ready, then the targets are sent after ready.",
+      "expected": "Each target is delivered exactly once with ledger-matching content; pre-ready requests and noise requests are never delivered.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T20:50:46.672Z",
+      "finishedAt": "2026-11-09T20:51:09.271Z",
+      "durationMs": 22598,
+      "requestCacheSize": 3000,
+      "sent": 8,
+      "fixtureReceived": 158,
+      "fixtureUnknown": 150,
+      "checks": [
+        {
+          "kind": "wait",
+          "label": "wait-a",
+          "expected": 1,
+          "compared": 1,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "ready 之前已存在的同前缀请求不得交付；噪声请求不得被误匹配；交付的 trafficId 再用 detail 与账本比较"
+          ],
+          "observedAt": "2026-11-09T20:51:01.213Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "wait-a",
+          "expected": 0,
+          "compared": 1,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:51:01.690Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "wait",
+          "label": "wait-b",
+          "expected": 2,
+          "compared": 2,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "ready 之前已存在的同前缀请求不得交付；噪声请求不得被误匹配；交付的 trafficId 再用 detail 与账本比较"
+          ],
+          "observedAt": "2026-11-09T20:51:01.762Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "wait-b",
+          "expected": 0,
+          "compared": 1,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:51:01.777Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "wait-b",
+          "expected": 0,
+          "compared": 1,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:51:01.842Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "wait",
+          "label": "wait-c",
+          "expected": 1,
+          "compared": 1,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "ready 之前已存在的同前缀请求不得交付；噪声请求不得被误匹配；交付的 trafficId 再用 detail 与账本比较"
+          ],
+          "observedAt": "2026-11-09T20:51:01.913Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "wait-c",
+          "expected": 0,
+          "compared": 1,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [],
+          "observedAt": "2026-11-09T20:51:01.917Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        },
+        {
+          "kind": "transport",
+          "label": "wait",
+          "expected": 8,
+          "compared": 8,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:51:01.960Z",
+          "loadAverage": [
+            13.09,
+            15.4,
+            16.86
+          ]
+        }
+      ],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "deleted",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4005,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4006,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": [
+          14.07,
+          15.7,
+          16.98
+        ],
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    },
+    {
+      "id": "detail-replay",
+      "title": "detail and replay agree with the fixture",
+      "description": "One representative of every corpus shape is read with a full detail projection and compared to the ledger; replayable requests are replayed and the fixture's second receipt is compared, while non-replayable requests must be rejected without a new fixture receipt.",
+      "expected": "Detail matches the ledger for every shape; replay preserves method/path/query/headers/body and the response; rejected replays never reach the fixture.",
+      "status": "ok",
+      "measured": true,
+      "startedAt": "2026-11-09T20:51:09.271Z",
+      "finishedAt": "2026-11-09T20:52:02.062Z",
+      "durationMs": 52786,
+      "requestCacheSize": 3000,
+      "sent": 21,
+      "fixtureReceived": 21,
+      "fixtureUnknown": 0,
+      "checks": [
+        {
+          "kind": "transport",
+          "label": "r",
+          "expected": 21,
+          "compared": 21,
+          "diffs": [],
+          "expectedDifferences": [
+            {
+              "id": "get-body-not-forwarded",
+              "shape": "get-with-body",
+              "field": "transport.body",
+              "expectation": "300 字节线上正文不会到达上游",
+              "observed": "fixture 收到 0 字节",
+              "contract": "Whistle 2.10.9 lib/util/common.js:1647-1660 (hasRequestBody) / docs/contracts/whistle-2.10.9-composer.md §3",
+              "uncertain": false
+            },
+            {
+              "id": "transport-duplicate-header-join",
+              "shape": "header-variants",
+              "field": "transport.headers.x-w2xc-multi",
+              "expectation": "one, two",
+              "observed": "one, two",
+              "contract": "docs/contracts/whistle-2.10.9-composer.md §3（Node 把重复 header 连接成单值）",
+              "uncertain": false
+            }
+          ],
+          "notes": [
+            "fixture receipts are the wire truth: method, path, query, ledger headers and body sha256/length"
+          ],
+          "observedAt": "2026-11-09T20:51:27.501Z",
+          "loadAverage": [
+            15.89,
+            15.8,
+            16.95
+          ]
+        },
+        {
+          "kind": "detail",
+          "label": "corpus",
+          "expected": 0,
+          "compared": 21,
+          "diffs": [],
+          "expectedDifferences": [
+            {
+              "id": "duplicate-header-node-join",
+              "shape": "header-variants",
+              "field": "request.headers.x-w2xc-multi",
+              "expectation": "one, two",
+              "observed": "one, two",
+              "contract": "docs/contracts/whistle-2.10.9-composer.md §3（Node 把重复 header 连接成单值）",
+              "uncertain": false
+            }
+          ],
+          "notes": [
+            "每种形态抽样 detail 全量投影：method/url/status/headers/body sha256/state/completeness 与账本比较"
+          ],
+          "observedAt": "2026-11-09T20:51:27.627Z",
+          "loadAverage": [
+            15.89,
+            15.8,
+            16.95
+          ]
+        },
+        {
+          "kind": "replay",
+          "label": "sampling",
+          "expected": 0,
+          "compared": 9,
+          "diffs": [],
+          "expectedDifferences": [],
+          "notes": [
+            "可重放请求在 fixture 侧多出恰好一条到达且方法/路径/query/头/正文一致；不可重放请求必须被拒绝且没有新到达"
+          ],
+          "observedAt": "2026-11-09T20:51:38.627Z",
+          "loadAverage": [
+            15.79,
+            15.79,
+            16.94
+          ]
+        }
+      ],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": true,
+        "receiptResources": {
+          "config": "deleted",
+          "operations": "absent",
+          "process": "deleted",
+          "runtime": "absent",
+          "sidecars": "deleted",
+          "state": "deleted",
+          "storage": "deleted",
+          "workspaceBindings": "deleted"
+        },
+        "identityChecks": [
+          {
+            "pid": 4007,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          },
+          {
+            "pid": 4008,
+            "before": "darwin-ps-v1:<boot-session>:<start-time>",
+            "afterStatus": "missing",
+            "after": "",
+            "residual": false
+          }
+        ],
+        "identityVerified": true,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": [
+          12.76,
+          15.29,
+          16.81
+        ],
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    }
+  ],
+  "coverage": [
+    {
+      "dimension": "method",
+      "value": "GET",
+      "shapes": [
+        "get-text",
+        "get-with-body"
+      ],
+      "evidence": "detail 的 summary.method 与账本逐条比较"
+    },
+    {
+      "dimension": "method",
+      "value": "POST",
+      "shapes": [
+        "post-text",
+        "post-binary",
+        "post-gzip-request"
+      ],
+      "evidence": "detail 的 summary.method 与账本逐条比较"
+    },
+    {
+      "dimension": "method",
+      "value": "PUT / DELETE / HEAD / OPTIONS",
+      "shapes": [
+        "put-64k",
+        "delete-empty",
+        "head-text",
+        "options-empty"
+      ],
+      "evidence": "同上；HEAD/204 的响应正文按契约 absent"
+    },
+    {
+      "dimension": "request body",
+      "value": "GET 带正文（Whistle 视为无正文）",
+      "shapes": [
+        "get-with-body"
+      ],
+      "evidence": "fixture 收到 0 字节列为预期差异；记录按 unavailable + body-missing 比较"
+    },
+    {
+      "dimension": "request body",
+      "value": "empty / 300 B text / 64 KiB / 1 MiB-1 KiB / binary(0x00+非 UTF-8) / gzip / over 1 MiB",
+      "shapes": [
+        "post-empty",
+        "post-text",
+        "put-64k",
+        "post-1m",
+        "post-binary",
+        "post-gzip-request",
+        "post-over-limit"
+      ],
+      "evidence": "detail 的 req.body sha256/length/state/completeness 与账本比较"
+    },
+    {
+      "dimension": "response body",
+      "value": "empty / text / JSON / binary / gzip / chunked / 近 1 MiB / 超 1 MiB",
+      "shapes": [
+        "get-empty-response",
+        "get-text",
+        "get-500",
+        "post-binary",
+        "post-gzip-request",
+        "put-64k",
+        "get-res-near-limit",
+        "get-res-over-limit"
+      ],
+      "evidence": "detail 的 res.body sha256/length/state 与账本比较；超限按契约 unavailable"
+    },
+    {
+      "dimension": "status",
+      "value": "200 / 204 / 301 / 404 / 500",
+      "shapes": [
+        "get-text",
+        "delete-empty",
+        "get-301",
+        "get-404",
+        "get-500"
+      ],
+      "evidence": "search 与 detail 的 status 与账本比较"
+    },
+    {
+      "dimension": "behavior",
+      "value": "2 s 慢响应 / 上游中途断开",
+      "shapes": [
+        "get-slow",
+        "get-aborted"
+      ],
+      "evidence": "慢响应只影响耗时；中断按 state=aborted 与 body-missing 比较"
+    },
+    {
+      "dimension": "headers",
+      "value": "自定义头 / 同名多值 / 大小写不同",
+      "shapes": [
+        "header-variants",
+        "所有形状的 X-W2XC-Case"
+      ],
+      "evidence": "headers.entries 的小写名与值逐项比较；rawHeaderNames 回退作为事实记录"
+    }
+  ],
+  "expectedDifferences": [
+    {
+      "id": "head-no-response-body",
+      "shape": "head-text",
+      "field": "response.body.state",
+      "expectation": "absent，且不产生 body-missing",
+      "contract": "docs/traffic-model.md §3.6 / docs/contracts/whistle-2.10.9-get-data.md §10",
+      "status": "enforced"
+    },
+    {
+      "id": "status-204-no-response-body",
+      "shape": "delete-empty, options-empty",
+      "field": "response.body.state",
+      "expectation": "absent，且不产生 body-missing",
+      "contract": "docs/traffic-model.md §3.6",
+      "status": "enforced"
+    },
+    {
+      "id": "gzip-request-stored-decompressed",
+      "shape": "post-gzip-request",
+      "field": "request.body",
+      "expectation": "记录的是解压后的字节；sha256 按解压结果比较",
+      "contract": "docs/contracts/whistle-2.10.9-composer.md §4（探针 gzip_request_body_is_stored_decompressed）",
+      "status": "enforced"
+    },
+    {
+      "id": "gzip-response-stored-decompressed",
+      "shape": "post-gzip-request",
+      "field": "response.body",
+      "expectation": "记录的是解压后的字节；gzip 正文可能晚于 endTime，detail 有界重读",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §6 / §15.4（C4 gzip 晚到）",
+      "status": "enforced"
+    },
+    {
+      "id": "request-over-whistle-limit-unavailable",
+      "shape": "post-over-limit",
+      "field": "request.body",
+      "expectation": "unavailable + body-missing（Whistle 整段丢弃正文，只留 req.size）",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §10（请求侧 1 MiB 上限）",
+      "status": "enforced"
+    },
+    {
+      "id": "response-over-whistle-limit-unavailable",
+      "shape": "get-res-over-limit",
+      "field": "response.body",
+      "expectation": "unavailable + body-missing（Whistle 整段丢弃正文，只留 res.size）",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §10（响应侧 1 MiB 上限）",
+      "status": "enforced"
+    },
+    {
+      "id": "get-with-body-record-unavailable",
+      "shape": "get-with-body",
+      "field": "request.body",
+      "expectation": "unavailable + body-missing：Whistle 不转发也不记录 GET 正文，w2x 因 Content-Length\u003e0 如实标不完整",
+      "contract": "Whistle 2.10.9 lib/util/common.js:1647-1660 (hasRequestBody) / docs/traffic-model.md §3.6",
+      "status": "enforced"
+    },
+    {
+      "id": "get-with-body-not-forwarded",
+      "shape": "get-with-body",
+      "field": "transport.body",
+      "expectation": "fixture 收到 0 字节请求正文",
+      "contract": "Whistle 2.10.9 lib/util/common.js:1647-1660 (hasRequestBody) / docs/contracts/whistle-2.10.9-composer.md §3（探针 methods_decide_whether_body_is_sent）",
+      "status": "enforced"
+    },
+    {
+      "id": "aborted-mid-response",
+      "shape": "get-aborted",
+      "field": "state",
+      "expectation": "state=aborted、statusCode 仍是 200、响应正文 unavailable + body-missing",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §8（上游在响应头之后断开）",
+      "status": "enforced"
+    },
+    {
+      "id": "duplicate-header-node-join",
+      "shape": "header-variants",
+      "field": "*.headers.\u003cname\u003e",
+      "expectation": "同名多值头可以分别成条，也可以是单条 \"a, b\"",
+      "contract": "docs/contracts/whistle-2.10.9-composer.md §3（探针 duplicate_request_headers_survive_replay）",
+      "status": "enforced"
+    },
+    {
+      "id": "header-raw-name-fallback",
+      "shape": "header-variants",
+      "field": "*.headers.\u003cname\u003e.originalName",
+      "expectation": "mixed-case 拼写被保留；rawHeaderNames 缺失时回退观察拼写（事实，不判失败）",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §14.3",
+      "status": "enforced"
+    },
+    {
+      "id": "zero-length-body-recorded-empty",
+      "shape": "post-empty, delete-empty, get-empty-response, get-301",
+      "field": "request/response.body.state",
+      "expectation": "empty + complete（修复 cp5-emptybody 后；修复合入前 harness 会失败，这是预期的）",
+      "contract": "docs/traffic-model.md §3.6（零长正文）",
+      "status": "enforced",
+      "note": "宿主机实测 Whistle 写 body:false + size:0；w2x 曾误判 unavailable + incomplete"
+    },
+    {
+      "id": "capture-3mib-truncation-unreachable",
+      "shape": "all",
+      "field": "response.body.state",
+      "expectation": "本 harness 不触发 w2x 的 3 MiB 截断（Whistle 1 MiB 上限先丢弃正文）",
+      "contract": "docs/traffic-model.md §3.6 / docs/contracts/whistle-2.10.9-get-data.md §10",
+      "status": "not-covered",
+      "note": "触发 3 MiB 截断需要 enable://bigData 规则（16 MiB 保留），本工作包未纳入语料"
+    },
+    {
+      "id": "replay-2mib-early-response",
+      "shape": "replay",
+      "field": "response.body.state",
+      "expectation": "重放回包超过 2 MiB 时只证明前缀（truncated，totalBytes=null）",
+      "contract": "docs/contracts/whistle-2.10.9-composer.md §2.3",
+      "status": "not-covered",
+      "note": "默认 replay 抽样只选小正文形状，避免把 composer 的 2 MiB 提前回包当成正文不一致"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "correctness-reconciliation",
+      "description": "Every ledger request is found exactly once and every compared field matches the ledger or a contract-declared expected difference.",
+      "status": "pass",
+      "evidence": "4506 reconciliation item(s) matched the ledger; no unexplained difference"
+    },
+    {
+      "id": "correctness-fixture-ledger",
+      "description": "Every request in the truth ledger reached the fixture exactly once, so a missing w2x record cannot be explained by a request that was never sent.",
+      "status": "pass",
+      "evidence": "1227 ledger request(s) reached the fixture; 0 unrelated noise receipt(s)"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "correctness-reconciliation",
+      "description": "Every ledger request is found exactly once and every compared field matches the ledger or a contract-declared expected difference.",
+      "status": "pass",
+      "evidence": "2000 reconciliation item(s) matched the ledger; no unexplained difference"
+    },
+    {
+      "id": "correctness-fixture-ledger",
+      "description": "Every request in the truth ledger reached the fixture exactly once, so a missing w2x record cannot be explained by a request that was never sent.",
+      "status": "pass",
+      "evidence": "2000 ledger request(s) reached the fixture; 0 unrelated noise receipt(s)"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "correctness-reconciliation",
+      "description": "Every ledger request is found exactly once and every compared field matches the ledger or a contract-declared expected difference.",
+      "status": "pass",
+      "evidence": "16 reconciliation item(s) matched the ledger; no unexplained difference"
+    },
+    {
+      "id": "correctness-fixture-ledger",
+      "description": "Every request in the truth ledger reached the fixture exactly once, so a missing w2x record cannot be explained by a request that was never sent.",
+      "status": "pass",
+      "evidence": "8 ledger request(s) reached the fixture; 150 unrelated noise receipt(s)"
+    },
+    {
+      "id": "wait-exits-and-state-file-removed",
+      "description": "After success, timeout or SIGTERM, every wait process exits and its observer state file is removed.",
+      "status": "pass",
+      "evidence": "every wait exited, was reaped, and removed its observer state file"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "correctness-reconciliation",
+      "description": "Every ledger request is found exactly once and every compared field matches the ledger or a contract-declared expected difference.",
+      "status": "pass",
+      "evidence": "51 reconciliation item(s) matched the ledger; no unexplained difference"
+    },
+    {
+      "id": "correctness-fixture-ledger",
+      "description": "Every request in the truth ledger reached the fixture exactly once, so a missing w2x record cannot be explained by a request that was never sent.",
+      "status": "pass",
+      "evidence": "21 ledger request(s) reached the fixture; 0 unrelated noise receipt(s)"
+    },
+    {
+      "id": "no-residual-process-or-temp-file",
+      "description": "After session kill, no owned Whistle process (by birth identity) and no benchmark temp file remains.",
+      "status": "pass",
+      "evidence": "session kill deleted the owned resources; every recorded birth identity is gone and no benchmark artifact remains"
+    },
+    {
+      "id": "observer-resources-return-to-baseline",
+      "description": "After one observation ends, goroutines and file descriptors return to the pre-observation baseline (small fixed tolerance).",
+      "status": "not-run",
+      "evidence": "verified in-process by go test ./internal/traffic/wait -run TestObservationReleasesGoroutinesAndFDs (runs in make check, no real Whistle)"
+    }
+  ],
+  "findings": [],
+  "openQuestions": [],
+  "limitations": [
+    "Single host, single Whistle 2.10.9 instance per scenario; results are not a cross-machine claim.",
+    "HTTP-only fixture traffic through the Session proxy; no HTTPS MITM, SSE, WebSocket or CONNECT tunnels.",
+    "Bodies above Whistle's 1 MiB per-side retention limit are expected to be dropped whole; w2x's 3 MiB truncation path needs enable://bigData and is not covered.",
+    "Whistle does not forward request bodies for GET/HEAD/OPTIONS/CONNECT (lib/util/common.js:1647-1660), so the fixture receipt for get-with-body is expected to be empty while the record is incomplete + body-missing.",
+    "Zero-length bodies (POST/DELETE empty request, 200/301 empty response) must be recorded as empty + complete; a run against a build before the cp5-emptybody fix fails by design.",
+    "The fixture records method/URL/headers/body sha256+length only; request bodies are not retained by the harness.",
+    "Background noise in the wait scenario uses the same fixture but a different path prefix, so it never enters the target ledger.",
+    "Cache cleanup runs under two independent Whistle rules (lib/util/data-server.js:18-24,147-203): forced truncation (len\u003e=3x reqCacheSize, keeps 2x) and endTime ageing (anything older than 2 minutes, whatever its id order). The snapshot is therefore taken right after the truncation tick and before sendStarted+2min, and its bucket counts, bucket items and whole matchedCount must agree; when the measurement does end up inside the ageing window the retained-count lower bound and the newest-bucket gate are dropped and the report says so.",
+    "Per-ID search/detail calls are separate CLI processes; their process startup is part of the run time, not of the correctness claim.",
+    "The repository sandbox cannot execute /bin/ps or bind local ports, so a template/pending report is not a measurement.",
+    "When a run fails or -keep is set, the temporary root is preserved and its path is recorded in the JSON report."
+  ]
+}

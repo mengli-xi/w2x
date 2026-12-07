@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 1,
+  "kind": "checkpoint5-correctness-benchmark",
+  "status": "template",
+  "startedAt": "",
+  "finishedAt": "",
+  "environment": {
+    "platform": "darwin/arm64",
+    "goVersion": "go1.26.4",
+    "nodeVersion": "",
+    "whistleVersion": "",
+    "w2xVersion": "",
+    "binary": "",
+    "whistlePackage": "",
+    "whistleInstrumentation": "",
+    "loadAverage": {
+      "start": null,
+      "end": null,
+      "samples": []
+    },
+    "notes": [
+      "All comparisons are against the truth ledger built before sending; the comparator never derives expectations from the CLI output.",
+      "Body equality is sha256 + byte length computed from the projected body (utf8 or base64 decoded).",
+      "Only ledger headers are compared: Whistle/Node adds Host, Accept-Encoding, Connection and similar headers that are not part of the request surface under test.",
+      "Search completeness counts distinct URLs per batch; detail fidelity compares method, URL, status, headers, body, state and completeness.",
+      "Expected differences are declared in code with a contract section; anything else is a hard-gate diff."
+    ]
+  },
+  "parameters": {
+    "records": 400,
+    "concurrency": [
+      1,
+      8,
+      32
+    ],
+    "cleanupRecords": 2000,
+    "noiseRatePerSecond": 50,
+    "waitTimeoutMs": 60000,
+    "readyTimeoutMs": 20000,
+    "cleanupTimeoutMs": 120000,
+    "commandTimeoutMs": 120000,
+    "killTimeoutMs": 90000,
+    "searchLimit": 500,
+    "scenarioFilter": [],
+    "smoke": false,
+    "keepRoot": false,
+    "noiseScale": 1,
+    "searchCacheSize": 10000,
+    "cleanupCacheSize": 600,
+    "waitCacheSize": 3000,
+    "replayCacheSize": 3000,
+    "corpusShapes": [
+      "get-text",
+      "post-text",
+      "put-64k",
+      "delete-empty",
+      "head-text",
+      "options-empty",
+      "post-1m",
+      "post-binary",
+      "post-gzip-request",
+      "get-301",
+      "get-404",
+      "get-500",
+      "get-slow",
+      "get-aborted",
+      "get-res-near-limit",
+      "get-res-over-limit",
+      "get-with-body",
+      "post-empty",
+      "get-empty-response",
+      "post-over-limit",
+      "header-variants"
+    ],
+    "bulkShapes": [
+      "get-text",
+      "post-text",
+      "put-64k",
+      "delete-empty",
+      "get-404",
+      "get-500",
+      "post-binary",
+      "post-empty",
+      "get-empty-response",
+      "post-gzip-request"
+    ],
+    "cleanupShapes": [
+      "get-text",
+      "delete-empty",
+      "get-404"
+    ],
+    "replayShapeSampling": [
+      "get-text",
+      "post-text",
+      "put-64k",
+      "delete-empty",
+      "options-empty",
+      "post-binary"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "search-fidelity",
+      "title": "search completeness and fidelity under 1/8/32 concurrency",
+      "description": "A Session with --req-cache-size 10000 receives the full shape corpus plus hundreds of bulk requests at each concurrency level; every request is located by its unique URL substring, then traffic detail compares method, URL, status, headers, body sha256/length, state and completeness.",
+      "expected": "Every sent request appears exactly once within the retained cache; detail fields match the truth ledger byte for byte except contract-declared differences.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 10000,
+      "sent": 0,
+      "fixtureReceived": 0,
+      "fixtureUnknown": 0,
+      "checks": [],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    },
+    {
+      "id": "cache-cleanup",
+      "title": "cache cleanup is a contiguous oldest prefix",
+      "description": "A Session with --req-cache-size 600 receives more than 3x that many requests so Whistle's forced truncation runs; presence is measured per 100-record bucket plus every slot of the boundary bucket.",
+      "expected": "The retained set is exactly the newest contiguous suffix (no middle gap), the evicted set is the oldest prefix, and the search summary/coverage report the retained count honestly.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 600,
+      "sent": 0,
+      "fixtureReceived": 0,
+      "fixtureUnknown": 0,
+      "checks": [],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    },
+    {
+      "id": "wait-accuracy",
+      "title": "traffic wait delivers each target once and nothing else",
+      "description": "Three waits with different filters and counts run under continuous background noise; requests matching the same batch prefix are sent before ready, then the targets are sent after ready.",
+      "expected": "Each target is delivered exactly once with ledger-matching content; pre-ready requests and noise requests are never delivered.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "sent": 0,
+      "fixtureReceived": 0,
+      "fixtureUnknown": 0,
+      "checks": [],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    },
+    {
+      "id": "detail-replay",
+      "title": "detail and replay agree with the fixture",
+      "description": "One representative of every corpus shape is read with a full detail projection and compared to the ledger; replayable requests are replayed and the fixture's second receipt is compared, while non-replayable requests must be rejected without a new fixture receipt.",
+      "expected": "Detail matches the ledger for every shape; replay preserves method/path/query/headers/body and the response; rejected replays never reach the fixture.",
+      "status": "skipped",
+      "measured": false,
+      "reason": "template only; run on a host with Whistle 2.10.9",
+      "startedAt": "",
+      "finishedAt": "",
+      "durationMs": 0,
+      "requestCacheSize": 3000,
+      "sent": 0,
+      "fixtureReceived": 0,
+      "fixtureUnknown": 0,
+      "checks": [],
+      "diffs": [],
+      "cleanup": {
+        "sessionKillOk": false,
+        "receiptResources": {},
+        "identityChecks": [],
+        "identityVerified": false,
+        "residualArtifacts": [],
+        "notes": []
+      },
+      "loadAverage": {
+        "start": null,
+        "end": null,
+        "samples": []
+      },
+      "findings": []
+    }
+  ],
+  "coverage": [
+    {
+      "dimension": "method",
+      "value": "GET",
+      "shapes": [
+        "get-text",
+        "get-with-body"
+      ],
+      "evidence": "detail 的 summary.method 与账本逐条比较"
+    },
+    {
+      "dimension": "method",
+      "value": "POST",
+      "shapes": [
+        "post-text",
+        "post-binary",
+        "post-gzip-request"
+      ],
+      "evidence": "detail 的 summary.method 与账本逐条比较"
+    },
+    {
+      "dimension": "method",
+      "value": "PUT / DELETE / HEAD / OPTIONS",
+      "shapes": [
+        "put-64k",
+        "delete-empty",
+        "head-text",
+        "options-empty"
+      ],
+      "evidence": "同上；HEAD/204 的响应正文按契约 absent"
+    },
+    {
+      "dimension": "request body",
+      "value": "GET 带正文（Whistle 视为无正文）",
+      "shapes": [
+        "get-with-body"
+      ],
+      "evidence": "fixture 收到 0 字节列为预期差异；记录按 unavailable + body-missing 比较"
+    },
+    {
+      "dimension": "request body",
+      "value": "empty / 300 B text / 64 KiB / 1 MiB-1 KiB / binary(0x00+非 UTF-8) / gzip / over 1 MiB",
+      "shapes": [
+        "post-empty",
+        "post-text",
+        "put-64k",
+        "post-1m",
+        "post-binary",
+        "post-gzip-request",
+        "post-over-limit"
+      ],
+      "evidence": "detail 的 req.body sha256/length/state/completeness 与账本比较"
+    },
+    {
+      "dimension": "response body",
+      "value": "empty / text / JSON / binary / gzip / chunked / 近 1 MiB / 超 1 MiB",
+      "shapes": [
+        "get-empty-response",
+        "get-text",
+        "get-500",
+        "post-binary",
+        "post-gzip-request",
+        "put-64k",
+        "get-res-near-limit",
+        "get-res-over-limit"
+      ],
+      "evidence": "detail 的 res.body sha256/length/state 与账本比较；超限按契约 unavailable"
+    },
+    {
+      "dimension": "status",
+      "value": "200 / 204 / 301 / 404 / 500",
+      "shapes": [
+        "get-text",
+        "delete-empty",
+        "get-301",
+        "get-404",
+        "get-500"
+      ],
+      "evidence": "search 与 detail 的 status 与账本比较"
+    },
+    {
+      "dimension": "behavior",
+      "value": "2 s 慢响应 / 上游中途断开",
+      "shapes": [
+        "get-slow",
+        "get-aborted"
+      ],
+      "evidence": "慢响应只影响耗时；中断按 state=aborted 与 body-missing 比较"
+    },
+    {
+      "dimension": "headers",
+      "value": "自定义头 / 同名多值 / 大小写不同",
+      "shapes": [
+        "header-variants",
+        "所有形状的 X-W2XC-Case"
+      ],
+      "evidence": "headers.entries 的小写名与值逐项比较；rawHeaderNames 回退作为事实记录"
+    }
+  ],
+  "expectedDifferences": [
+    {
+      "id": "head-no-response-body",
+      "shape": "head-text",
+      "field": "response.body.state",
+      "expectation": "absent，且不产生 body-missing",
+      "contract": "docs/traffic-model.md §3.6 / docs/contracts/whistle-2.10.9-get-data.md §10",
+      "status": "enforced"
+    },
+    {
+      "id": "status-204-no-response-body",
+      "shape": "delete-empty, options-empty",
+      "field": "response.body.state",
+      "expectation": "absent，且不产生 body-missing",
+      "contract": "docs/traffic-model.md §3.6",
+      "status": "enforced"
+    },
+    {
+      "id": "gzip-request-stored-decompressed",
+      "shape": "post-gzip-request",
+      "field": "request.body",
+      "expectation": "记录的是解压后的字节；sha256 按解压结果比较",
+      "contract": "docs/contracts/whistle-2.10.9-composer.md §4（探针 gzip_request_body_is_stored_decompressed）",
+      "status": "enforced"
+    },
+    {
+      "id": "gzip-response-stored-decompressed",
+      "shape": "post-gzip-request",
+      "field": "response.body",
+      "expectation": "记录的是解压后的字节；gzip 正文可能晚于 endTime，detail 有界重读",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §6 / §15.4（C4 gzip 晚到）",
+      "status": "enforced"
+    },
+    {
+      "id": "request-over-whistle-limit-unavailable",
+      "shape": "post-over-limit",
+      "field": "request.body",
+      "expectation": "unavailable + body-missing（Whistle 整段丢弃正文，只留 req.size）",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §10（请求侧 1 MiB 上限）",
+      "status": "enforced"
+    },
+    {
+      "id": "response-over-whistle-limit-unavailable",
+      "shape": "get-res-over-limit",
+      "field": "response.body",
+      "expectation": "unavailable + body-missing（Whistle 整段丢弃正文，只留 res.size）",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §10（响应侧 1 MiB 上限）",
+      "status": "enforced"
+    },
+    {
+      "id": "get-with-body-record-unavailable",
+      "shape": "get-with-body",
+      "field": "request.body",
+      "expectation": "unavailable + body-missing：Whistle 不转发也不记录 GET 正文，w2x 因 Content-Length\u003e0 如实标不完整",
+      "contract": "Whistle 2.10.9 lib/util/common.js:1647-1660 (hasRequestBody) / docs/traffic-model.md §3.6",
+      "status": "enforced"
+    },
+    {
+      "id": "get-with-body-not-forwarded",
+      "shape": "get-with-body",
+      "field": "transport.body",
+      "expectation": "fixture 收到 0 字节请求正文",
+      "contract": "Whistle 2.10.9 lib/util/common.js:1647-1660 (hasRequestBody) / docs/contracts/whistle-2.10.9-composer.md §3（探针 methods_decide_whether_body_is_sent）",
+      "status": "enforced"
+    },
+    {
+      "id": "aborted-mid-response",
+      "shape": "get-aborted",
+      "field": "state",
+      "expectation": "state=aborted、statusCode 仍是 200、响应正文 unavailable + body-missing",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §8（上游在响应头之后断开）",
+      "status": "enforced"
+    },
+    {
+      "id": "duplicate-header-node-join",
+      "shape": "header-variants",
+      "field": "*.headers.\u003cname\u003e",
+      "expectation": "同名多值头可以分别成条，也可以是单条 \"a, b\"",
+      "contract": "docs/contracts/whistle-2.10.9-composer.md §3（探针 duplicate_request_headers_survive_replay）",
+      "status": "enforced"
+    },
+    {
+      "id": "header-raw-name-fallback",
+      "shape": "header-variants",
+      "field": "*.headers.\u003cname\u003e.originalName",
+      "expectation": "mixed-case 拼写被保留；rawHeaderNames 缺失时回退观察拼写（事实，不判失败）",
+      "contract": "docs/contracts/whistle-2.10.9-get-data.md §14.3",
+      "status": "enforced"
+    },
+    {
+      "id": "zero-length-body-recorded-empty",
+      "shape": "post-empty, delete-empty, get-empty-response, get-301",
+      "field": "request/response.body.state",
+      "expectation": "empty + complete（修复 cp5-emptybody 后；修复合入前 harness 会失败，这是预期的）",
+      "contract": "docs/traffic-model.md §3.6（零长正文）",
+      "status": "enforced",
+      "note": "宿主机实测 Whistle 写 body:false + size:0；w2x 曾误判 unavailable + incomplete"
+    },
+    {
+      "id": "capture-3mib-truncation-unreachable",
+      "shape": "all",
+      "field": "response.body.state",
+      "expectation": "本 harness 不触发 w2x 的 3 MiB 截断（Whistle 1 MiB 上限先丢弃正文）",
+      "contract": "docs/traffic-model.md §3.6 / docs/contracts/whistle-2.10.9-get-data.md §10",
+      "status": "not-covered",
+      "note": "触发 3 MiB 截断需要 enable://bigData 规则（16 MiB 保留），本工作包未纳入语料"
+    },
+    {
+      "id": "replay-2mib-early-response",
+      "shape": "replay",
+      "field": "response.body.state",
+      "expectation": "重放回包超过 2 MiB 时只证明前缀（truncated，totalBytes=null）",
+      "contract": "docs/contracts/whistle-2.10.9-composer.md §2.3",
+      "status": "not-covered",
+      "note": "默认 replay 抽样只选小正文形状，避免把 composer 的 2 MiB 提前回包当成正文不一致"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "observer-resources-return-to-baseline",
+      "description": "After one observation ends, goroutines and file descriptors return to the pre-observation baseline (small fixed tolerance).",
+      "status": "not-run",
+      "evidence": "verified in-process by go test ./internal/traffic/wait -run TestObservationReleasesGoroutinesAndFDs (runs in make check, no real Whistle)"
+    }
+  ],
+  "findings": [],
+  "openQuestions": [],
+  "limitations": [
+    "Single host, single Whistle 2.10.9 instance per scenario; results are not a cross-machine claim.",
+    "HTTP-only fixture traffic through the Session proxy; no HTTPS MITM, SSE, WebSocket or CONNECT tunnels.",
+    "Bodies above Whistle's 1 MiB per-side retention limit are expected to be dropped whole; w2x's 3 MiB truncation path needs enable://bigData and is not covered.",
+    "Whistle does not forward request bodies for GET/HEAD/OPTIONS/CONNECT (lib/util/common.js:1647-1660), so the fixture receipt for get-with-body is expected to be empty while the record is incomplete + body-missing.",
+    "Zero-length bodies (POST/DELETE empty request, 200/301 empty response) must be recorded as empty + complete; a run against a build before the cp5-emptybody fix fails by design.",
+    "The fixture records method/URL/headers/body sha256+length only; request bodies are not retained by the harness.",
+    "Background noise in the wait scenario uses the same fixture but a different path prefix, so it never enters the target ledger.",
+    "Cache cleanup needs Whistle's 6 s cleanup tick and the 3x reqCacheSize forced-truncation threshold; the snapshot is taken only after two consecutive light observations (7 s apart, 30 s cap) agree and the post-snapshot matchedCount is unchanged, so a cross-tick mixed count is not reported as a middle gap.",
+    "Per-ID search/detail calls are separate CLI processes; their process startup is part of the run time, not of the correctness claim.",
+    "The repository sandbox cannot execute /bin/ps or bind local ports, so a template/pending report is not a measurement.",
+    "When a run fails or -keep is set, the temporary root is preserved and its path is recorded in the JSON report."
+  ]
+}

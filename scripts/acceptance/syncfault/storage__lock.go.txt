@@ -1,0 +1,89 @@
+package lock
+
+import (
+	"errors"
+	"os"
+	"testing"
+	"w2x/internal/storage"
+)
+
+// TestSyncFaultLockUsesOrdinaryFsync 检查真实 acquire/release 的全部 owner 与目录屏障仍存在。
+func TestSyncFaultLockUsesOrdinaryFsync(t *testing.T) {
+	paths := testPaths(t)
+	locker, _ := newTestLocker(t, paths, liveIdentity(map[int]string{ownerPID: testToken(ownerPID)}), nil)
+	files, dirs, strongDirs := 0, 0, 0
+	LockSyncFault = func(file *os.File) error {
+		info, err := file.Stat()
+		if err != nil {
+			return err
+		}
+		if info.IsDir() {
+			dirs++
+		} else {
+			files++
+		}
+		return nil
+	}
+	storage.SyncFault = func(kind, path string) {
+		if kind == "directory" {
+			strongDirs++
+		}
+	}
+	defer func() { LockSyncFault = nil; storage.SyncFault = nil }()
+	handle, err := locker.Acquire(storage.SessionLockResource(testSessionA), OperationSessionStop, operationID1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := locker.AssertOwned(handle); err != nil {
+		t.Fatal(err)
+	}
+	if result := locker.Release(handle); !result.Released {
+		t.Fatalf("release: %+v", result)
+	}
+	if files != 2 || dirs != 4 || strongDirs != 0 {
+		t.Fatalf("file/dir/strong-dir=%d/%d/%d, want 2/4/0", files, dirs, strongDirs)
+	}
+}
+
+// TestSyncFaultLockFsyncErrors 保留 pending/canonical 发布与释放的同步失败出口。
+func TestSyncFaultLockFsyncErrors(t *testing.T) {
+	for _, at := range []int{1, 2, 3, 4, 5, 6} {
+		t.Run(string(rune('0'+at)), func(t *testing.T) {
+			paths := testPaths(t)
+			locker, _ := newTestLocker(t, paths, liveIdentity(map[int]string{ownerPID: testToken(ownerPID)}), nil)
+			n := 0
+			LockSyncFault = func(*os.File) error {
+				n++
+				if n == at {
+					return errors.New("injected-fsync")
+				}
+				return nil
+			}
+			defer func() { LockSyncFault = nil }()
+			handle, err := locker.Acquire(storage.SessionLockResource(testSessionA), OperationSessionStop, operationID1)
+			if at <= 5 {
+				if err == nil {
+					t.Fatal("acquired after failed fsync")
+				}
+			} else {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if result := locker.Release(handle); result.Released || result.Reason != ReleaseIOFailed {
+					t.Fatalf("release: %+v", result)
+				}
+			}
+			if n < at {
+				t.Fatal("fsync boundary not reached")
+			}
+			LockSyncFault = nil
+			next, err := locker.Acquire(storage.SessionLockResource(testSessionA), OperationSessionStop, operationID2)
+			if err != nil {
+				t.Fatalf("retry after fsync failure: %v", err)
+			}
+			if result := locker.Release(next); !result.Released {
+				t.Fatalf("retry release: %+v", result)
+			}
+		})
+	}
+}

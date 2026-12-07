@@ -1,0 +1,76 @@
+package create
+
+import (
+	"os"
+	"testing"
+	"w2x/internal/session"
+	"w2x/internal/storage"
+	"w2x/internal/storage/lock"
+	"w2x/internal/whistle/plan"
+	"w2x/internal/whistle/proc"
+)
+
+type syncConfigProcess struct{ *fakeProcess }
+
+func (p syncConfigProcess) WriteConfig(plan plan.Plan) error { return proc.WriteConfig(plan) }
+
+// TestSyncFaultGeneratedConfig 在实际 WriteConfig 的 write/close 后中断，再从 durable fence 恢复。
+func TestSyncFaultGeneratedConfig(t *testing.T) {
+	for _, point := range []string{"config-written", "config-closed"} {
+		t.Run(point, func(t *testing.T) {
+			h := newHarness(t, 18080, 18081)
+			h.deps.Process = syncConfigProcess{h.process}
+			var setupErr error
+			h.useCase, setupErr = New(h.deps)
+			if setupErr != nil {
+				t.Fatal(setupErr)
+			}
+			hit := false
+			oldPath := ""
+			storage.SyncFault = func(kind, path string) {
+				if kind == point {
+					hit = true
+					oldPath = path
+					panic("sync-fault")
+				}
+			}
+			func() {
+				defer func() {
+					if v := recover(); v != nil && v != "sync-fault" {
+						panic(v)
+					}
+				}()
+				if _, err := h.run(Input{Name: "configfault", GlobalPlugins: true}); err != nil {
+					t.Fatal(err)
+				}
+			}()
+			storage.SyncFault = nil
+			if !hit {
+				t.Fatal("config boundary not reached")
+			}
+			state := h.onlyState().(*session.CreatingState)
+			if state.Candidate.Stage != session.CandidateStageSpawnStarted {
+				t.Fatal("config written without durable fence")
+			}
+			if len(h.process.spawns) != 0 {
+				t.Fatal("spawn before config close")
+			}
+			h.locks.held = map[string]*lock.Handle{}
+			var err error
+			h.useCase, err = New(h.deps)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := h.run(Input{Name: "configfault", GlobalPlugins: true}); err != nil {
+				t.Fatal(err)
+			}
+			if len(h.process.spawns) != 1 || h.process.spawns[0].ConfigPath == oldPath {
+				t.Fatal("replayed old candidate")
+			}
+			if _, err := os.Lstat(oldPath); !os.IsNotExist(err) {
+				t.Fatalf("old config: %v", err)
+			}
+		})
+		storage.SyncFault = nil
+	}
+}

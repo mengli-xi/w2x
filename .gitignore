@@ -1,0 +1,9 @@
+coverage/
+
+.env
+.env.*
+*.pem
+
+# Go 构建产物
+/bin/
+/dist/
