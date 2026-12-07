@@ -30,6 +30,13 @@ func installerCancelled(result install.Result) bool {
 	return false
 }
 
+// installerReportedError 只用于安装已核对成功后的 warning，不用上游失败回执否定已安装的事实。
+// skills@1.7.4 的 Installation failed 可能来自后续步骤，普通含 Canceled 的日志仍不算取消回执。
+func installerReportedError(result install.Result) bool {
+	return result.ExitCode != 0 || installerCancelled(result) ||
+		strings.Contains(ansi.ReplaceAllString(string(result.Stdout)+"\n"+string(result.Stderr), ""), "Installation failed")
+}
+
 // cancelledInstallation 保留 errors.Is(context.Canceled)，同时明确安装阶段取消可能已有不可回滚的部分写入。
 func cancelledInstallation() error {
 	return protocol.Wrap(context.Canceled, protocol.CategoryOperational, protocol.CodeCancelled,

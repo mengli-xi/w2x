@@ -302,13 +302,21 @@ global lock 原文不变、原 0644 项目 lock 写回后仍为 0644、回执包
 
 单测用可注入终端判定与 Runner 覆盖 stdin/stderr 的四种 TTY 组合、非终端缺 Agent 的 usage / 2、
 `--project` argv 与范围回执、交互 stdio 接线、双范围核对成功/无匹配/命令失败/取消。
+交互 add 除 w2x 自身中断或父 context 已结束外，一律先核对两个范围；上游非零退出或取消回执不能跳过核对。
+核对命令失败/JSON 非法优先报 verify 阶段错误，不因 add 的取消回执改报取消。
 真实 termios 判定覆盖 `/dev/null`、普通文件、关闭 fd 的拒绝及隔离伪终端的接受；`/dev/null` 输入/错误输出
 经 CLI 入口在任何预检前返回 usage / 2。宿主机终端补验：
 在临时 HOME、npm cache 和项目目录运行 `w2x skills install`，分别选择 Project/Global，确认 stdout 只有最终
-契约回执、界面在 stderr，取消报 `CLI_COMMAND_CANCELLED`，退出后终端输入与回显恢复；交互选择不受 3 分钟限制。
-扫描源/安装 spinner 的 Ctrl-C 回归使用固定版 clack 的 ANSI `◇  Canceled` 回执（上游 exit 0），断言不再
-调用 list、退出 1、stdout 为空、临时源被清理；安装阶段已写出的合成部分文件保留，取消 message/hint 明确提示
-可能已部分安装。普通含 Canceled 的日志不能误判为取消。
+契约回执、界面在 stderr，取消且核对不到本次源时报 `CLI_COMMAND_CANCELLED`，退出后终端输入与回显恢复；
+交互选择不受 3 分钟限制。
+扫描源/安装 spinner 的 Ctrl-C 回归使用固定版 clack 的 ANSI `◇  Canceled` 回执（上游 exit 0），断言先
+调用两次 list；核对不到时退出 1、stdout 为空、临时源被清理；安装阶段已写出的合成部分文件保留，取消
+message/hint 明确提示可能已部分安装。`Installation cancelled` 和 exit 130 同样先核对；只有 Runner 的
+`Interrupted` 或父 context 已结束时不再核对。普通含 Canceled 的日志不能误判为取消。
+Runner fake 另覆盖上游 exit 0/非零且输出含 `Canceled` 回执、`Installation failed` 或仅非零退出，核对到
+本次源的 use-w2x 时返回成功并带 `SKILL_INSTALLER_REPORTED_ERROR` warning，项目 lock 仍删除本次条目、
+保留其他条目与权限。warning 不猜具体后续步骤，提示查看上游输出；JSON envelope 和 text 均可见，
+还能与项目 lock 清理 warning 同时返回。这些安装回归不真跑 npx、不依赖外网失败。
 `--project` 不带 `--agent` 应提示显式 Agent，不能进入上游范围选择。上游首次安装可能另问是否安装
 `find-skills`，只验收 use-w2x 时回答 No；探测到恰好一个 Agent 时会跳过 Agent 多选，需验证多选时可在
 隔离 HOME 预建 `.claude` 和 `.codex` 目录。

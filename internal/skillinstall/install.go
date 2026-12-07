@@ -207,16 +207,16 @@ func Install(ctx context.Context, d Deps, options Options) (out Outcome, err err
 	}
 	command.Args = args
 	res, e := d.Runtime.Runner.Run(ctx, command)
-	// 提示和 spinner 的取消输出不同，须先识别，不能把 spinner 的 exit 0 送去 list 核对。
-	if interactive && installerCancelled(res) {
+	// 仅 w2x 自身中断或父 context 结束时不能再核对；上游回执可能来自安装后的可选步骤。
+	if interactive && res.Interrupted {
 		return out, cancelledInstallation()
 	}
-	if e != nil || res.ExitCode != 0 || ctx.Err() != nil {
+	if parent.Err() != nil || !interactive && (e != nil || res.ExitCode != 0 || ctx.Err() != nil) {
 		return out, classify(e, res, "npx")
 	}
 	out = Outcome{Skill: bundled.Name, Agents: agents, Scope: scope, Cwd: cwd, SkillsCLIVersion: Version}
 	if interactive {
-		// 两个范围都核对，不把 exit 0（包括上游部分失败）直接当作安装成功。
+		// 不论 add 退出码或取消/失败回执，先核对两个范围，以本次源的实际安装结果为准。
 		ctx, cancel = context.WithTimeout(parent, d.Limits.Timeout)
 		defer cancel()
 		out.Agents = nil
@@ -242,14 +242,26 @@ func Install(ctx context.Context, d Deps, options Options) (out Outcome, err err
 			}
 		}
 		if len(matches) != 1 {
+			if installerCancelled(res) {
+				return out, cancelledInstallation()
+			}
+			if e != nil || res.ExitCode != 0 {
+				return out, classify(e, res, "npx")
+			}
 			return out, classify(nil, install.Result{}, "verify-result")
 		}
 		out.Scope, out.AgentDisplayNames = matches[0].Scope, matches[0].Agents
+		if e != nil || installerReportedError(res) {
+			out.Warnings = append(out.Warnings, protocol.Warning{
+				Code:    "SKILL_INSTALLER_REPORTED_ERROR",
+				Message: "use-w2x is installed, but skills CLI subsequently reported an error or cancellation (for example, in an optional follow-up step). Review the skills CLI output above.",
+			})
+		}
 	} else if !installed(res.Stdout, scope) {
 		return out, classify(nil, res, "result")
 	}
 	if out.Scope == "project" {
-		out.Warnings = cleanProjectLock(cwd, temp)
+		out.Warnings = append(out.Warnings, cleanProjectLock(cwd, temp)...)
 	}
 	return out, nil
 }

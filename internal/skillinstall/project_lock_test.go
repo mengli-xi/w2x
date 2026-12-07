@@ -152,8 +152,24 @@ func TestProjectLockDoesNotFollowSymlink(t *testing.T) {
 
 // TestProjectLockCleanupThroughInstall 覆盖两个真实用例分支，核对完成前不能清除 list 所需的 source。
 func TestProjectLockCleanupThroughInstall(t *testing.T) {
-	for _, interactive := range []bool{false, true} {
-		t.Run(map[bool]string{false: "explicit", true: "interactive"}[interactive], func(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		interactive bool
+		result      install.Result
+		warning     bool
+	}{
+		{name: "explicit"},
+		{name: "interactive", interactive: true},
+		{name: "canceled-exit-zero", interactive: true, result: install.Result{Stdout: []byte("\x1b[31m■\x1b[39m  Canceled\n")}, warning: true},
+		{name: "canceled-exit-one", interactive: true, result: install.Result{ExitCode: 1, Stderr: []byte("Failed to clone repository\nInstallation failed\n■  Canceled\n")}, warning: true},
+		{name: "cancelled", interactive: true, result: install.Result{Stdout: []byte("Installation cancelled")}, warning: true},
+		{name: "exit-130", interactive: true, result: install.Result{ExitCode: 130}, warning: true},
+		{name: "failed-exit-zero", interactive: true, result: install.Result{Stderr: []byte("\x1b[31mInstallation failed\x1b[0m\n")}, warning: true},
+		{name: "exit-one", interactive: true, result: install.Result{ExitCode: 1}, warning: true},
+		{name: "ordinary-canceled-log", interactive: true, result: install.Result{Stdout: []byte("Previously Canceled operation")}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			interactive := tc.interactive
 			var source, cwd string
 			checks := 0
 			d := fixture(t, func(_ context.Context, c install.Command) (install.Result, error) {
@@ -166,6 +182,9 @@ func TestProjectLockCleanupThroughInstall(t *testing.T) {
 					}
 					if err := os.Chmod(filepath.Join(cwd, "skills-lock.json"), 0644); err != nil {
 						t.Fatal(err)
+					}
+					if interactive {
+						return tc.result, nil
 					}
 					return install.Result{Stdout: []byte(strings.ReplaceAll(successOutput, "global", "project"))}, nil
 				}
@@ -187,8 +206,15 @@ func TestProjectLockCleanupThroughInstall(t *testing.T) {
 				options = Options{Stdin: strings.NewReader(""), Stderr: &bytes.Buffer{}}
 			}
 			out, err := Install(context.Background(), d, options)
-			if err != nil || len(out.Warnings) != 0 || out.Scope != "project" {
+			if err != nil || out.Scope != "project" {
 				t.Fatalf("out=%+v err=%v", out, err)
+			}
+			if tc.warning {
+				if len(out.Warnings) != 1 || out.Warnings[0].Code != "SKILL_INSTALLER_REPORTED_ERROR" || !strings.Contains(out.Warnings[0].Message, "use-w2x is installed") || !strings.Contains(out.Warnings[0].Message, "skills CLI output above") {
+					t.Fatalf("warnings=%+v", out.Warnings)
+				}
+			} else if len(out.Warnings) != 0 {
+				t.Fatal(out.Warnings)
 			}
 			raw, _ := os.ReadFile(filepath.Join(cwd, "skills-lock.json"))
 			var lock struct{ Skills map[string]json.RawMessage }

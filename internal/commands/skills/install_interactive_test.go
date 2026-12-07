@@ -33,7 +33,7 @@ func TestDevNullRequiresAgentThroughCLI(t *testing.T) {
 
 // TestInteractiveInstallThroughCLI 验证终端判定和 IO 从真实命令入口传到 Runner，不污染 stdout。
 func TestInteractiveInstallThroughCLI(t *testing.T) {
-	for _, kind := range []string{"success", "cancel", "verify-failed", "scan-spinner-cancel", "install-spinner-cancel"} {
+	for _, kind := range []string{"success", "cancel", "verify-failed", "scan-spinner-cancel", "install-spinner-cancel", "reported-error-zero", "reported-error-one", "reported-error-zero-text", "reported-error-one-text", "reported-error-lock-warning"} {
 		t.Run(kind, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			stdin := strings.NewReader("")
@@ -48,6 +48,8 @@ func TestInteractiveInstallThroughCLI(t *testing.T) {
 			}
 			d.Runtime.LookupEnv = func(key string) (string, bool) { return d.TempRoot, key == "PATH" }
 			var source string
+			checks := 0
+			reportedError := strings.HasPrefix(kind, "reported-error-")
 			d.Runtime.Runner = installRunner(func(_ context.Context, c install.Command) (install.Result, error) {
 				if filepath.Base(c.Path) == "node" {
 					return install.Result{Stdout: []byte("v24.18.0")}, nil
@@ -58,6 +60,20 @@ func TestInteractiveInstallThroughCLI(t *testing.T) {
 						t.Fatal("stdio not connected")
 					}
 					c.Stdout.Write([]byte("PROMPT\n"))
+					if reportedError {
+						if kind != "reported-error-lock-warning" {
+							raw, _ := json.Marshal(map[string]any{"version": 1, "skills": map[string]any{"use-w2x": map[string]any{"source": source, "sourceType": "local"}}})
+							if err := os.WriteFile(filepath.Join(d.TempRoot, "skills-lock.json"), raw, 0600); err != nil {
+								t.Fatal(err)
+							}
+						}
+						c.Stderr.Write([]byte("■  Canceled\n"))
+						code := 0
+						if strings.Contains(kind, "-one") {
+							code = 1
+						}
+						return install.Result{ExitCode: code, Stderr: []byte("■  Canceled\n")}, nil
+					}
 					if kind == "cancel" {
 						return install.Result{Stdout: []byte("Installation cancelled")}, nil
 					}
@@ -66,17 +82,55 @@ func TestInteractiveInstallThroughCLI(t *testing.T) {
 					}
 					return install.Result{}, nil
 				}
+				checks++
 				if kind == "verify-failed" {
 					return install.Result{}, errors.New("private")
 				}
-				if len(c.Args) == 5 {
+				if len(c.Args) == 5 || kind == "cancel" || strings.HasSuffix(kind, "spinner-cancel") {
 					return install.Result{Stdout: []byte("[]")}, nil
 				}
 				raw, _ := json.Marshal([]map[string]any{{"name": "use-w2x", "scope": "project", "agents": []string{"Codex"}, "source": source, "sourceType": "local"}})
 				return install.Result{Stdout: raw}, nil
 			})
-			exit := cli.Run(context.Background(), cli.Env{Stdin: stdin, Stdout: &stdout, Stderr: &stderr, LookupEnv: func(string) (string, bool) { return "", false }}, []string{"skills", "install"}, cli.Spec{Groups: []cli.Group{Group()}, Modules: []cli.Module{InstallModule(d)}})
-			if kind == "success" {
+			args := []string{"skills", "install"}
+			text := strings.HasSuffix(kind, "-text")
+			if text {
+				args = append(args, "--format", "text")
+			}
+			exit := cli.Run(context.Background(), cli.Env{Stdin: stdin, Stdout: &stdout, Stderr: &stderr, LookupEnv: func(string) (string, bool) { return "", false }}, args, cli.Spec{Groups: []cli.Group{Group()}, Modules: []cli.Module{InstallModule(d)}})
+			if reportedError {
+				if exit != 0 || stderr.String() != "PROMPT\n■  Canceled\n" {
+					t.Fatalf("exit=%d stdout=%s stderr=%s", exit, &stdout, &stderr)
+				}
+				if text {
+					if !strings.Contains(stdout.String(), "Installed use-w2x for Codex (project,") || !strings.Contains(stdout.String(), "Warning [SKILL_INSTALLER_REPORTED_ERROR]:") {
+						t.Fatal(stdout.String())
+					}
+				} else {
+					var envelope struct {
+						OK       bool                    `json:"ok"`
+						Data     skillinstall.Outcome    `json:"data"`
+						Warnings []struct{ Code string } `json:"warnings"`
+					}
+					count := 1
+					if kind == "reported-error-lock-warning" {
+						count = 2
+					}
+					if json.Unmarshal(stdout.Bytes(), &envelope) != nil || !envelope.OK || envelope.Data.Scope != "project" || len(envelope.Warnings) != count || envelope.Warnings[0].Code != "SKILL_INSTALLER_REPORTED_ERROR" {
+						t.Fatal(stdout.String())
+					}
+					if count == 2 && envelope.Warnings[1].Code != "SKILL_PROJECT_LOCK_CLEANUP_WARNING" {
+						t.Fatal(stdout.String())
+					}
+				}
+				if kind != "reported-error-lock-warning" {
+					raw, err := os.ReadFile(filepath.Join(d.TempRoot, "skills-lock.json"))
+					var lock struct{ Skills map[string]json.RawMessage }
+					if err != nil || json.Unmarshal(raw, &lock) != nil || len(lock.Skills) != 0 {
+						t.Fatalf("lock=%s err=%v", raw, err)
+					}
+				}
+			} else if kind == "success" {
 				var envelope struct {
 					OK   bool                 `json:"ok"`
 					Data skillinstall.Outcome `json:"data"`
@@ -95,6 +149,19 @@ func TestInteractiveInstallThroughCLI(t *testing.T) {
 				if exit != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), code) {
 					t.Fatalf("exit=%d stdout=%s stderr=%s", exit, &stdout, &stderr)
 				}
+			}
+			wantChecks := 2
+			if kind == "verify-failed" {
+				wantChecks = 1
+			}
+			if checks != wantChecks {
+				t.Fatalf("checks=%d want %d", checks, wantChecks)
+			}
+			if source == "" {
+				t.Fatal("add not called")
+			}
+			if _, err := os.Stat(source); !os.IsNotExist(err) {
+				t.Fatalf("source not cleaned: %v", err)
 			}
 		})
 	}

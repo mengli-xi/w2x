@@ -65,7 +65,7 @@ func TestTerminalFileBoundary(t *testing.T) {
 }
 
 func TestInteractiveWiringVerificationAndCancellation(t *testing.T) {
-	for _, kind := range []string{"project", "global", "not-found", "other-source", "verify-exit", "verify-json", "verify-start", "cancel", "context-cancel", "interrupt-exit", "interrupt-signal", "scan-spinner-cancel", "install-spinner-cancel"} {
+	for _, kind := range []string{"project", "global", "not-found", "other-source", "verify-exit", "verify-json", "verify-start", "cancel-verify-exit", "cancel-verify-json", "cancel-verify-start", "cancel-verify-global", "npx-exit", "npx-start", "cancel", "context-cancel", "interrupt-exit", "interrupt-signal", "scan-spinner-cancel", "install-spinner-cancel"} {
 		t.Run(kind, func(t *testing.T) {
 			input, terminal := strings.NewReader("selection"), &bytes.Buffer{}
 			ctx, cancel := context.WithCancel(context.Background())
@@ -97,7 +97,13 @@ func TestInteractiveWiringVerificationAndCancellation(t *testing.T) {
 					if kind == "interrupt-signal" {
 						return install.Result{ExitCode: -1, Interrupted: true}, nil
 					}
-					if kind == "cancel" {
+					if kind == "npx-exit" {
+						return install.Result{ExitCode: 7}, nil
+					}
+					if kind == "npx-start" {
+						return install.Result{}, errors.New("private error")
+					}
+					if kind == "cancel" || strings.HasPrefix(kind, "cancel-verify-") {
 						return install.Result{Stdout: []byte("\x1b[31mInstallation cancelled\x1b[0m\n")}, nil
 					}
 					if kind == "scan-spinner-cancel" || kind == "install-spinner-cancel" {
@@ -130,12 +136,15 @@ func TestInteractiveWiringVerificationAndCancellation(t *testing.T) {
 				if !reflect.DeepEqual(c.Args, want) {
 					t.Fatalf("list=%q", c.Args)
 				}
-				switch kind {
-				case "verify-exit":
+				if kind == "cancel-verify-global" && checks == 2 {
 					return install.Result{ExitCode: 1}, nil
-				case "verify-json":
+				}
+				switch kind {
+				case "verify-exit", "cancel-verify-exit":
+					return install.Result{ExitCode: 1}, nil
+				case "verify-json", "cancel-verify-json":
 					return install.Result{Stdout: []byte("broken")}, nil
-				case "verify-start":
+				case "verify-start", "cancel-verify-start":
 					return install.Result{}, errors.New("private error")
 				}
 				entries := []listedSkill{}
@@ -163,12 +172,31 @@ func TestInteractiveWiringVerificationAndCancellation(t *testing.T) {
 				if terminal.String() != "PROMPTDIAGNOSTIC" {
 					t.Fatal(terminal.String())
 				}
-			case "cancel", "context-cancel", "interrupt-exit", "interrupt-signal", "scan-spinner-cancel", "install-spinner-cancel":
+			case "cancel", "interrupt-exit", "scan-spinner-cancel", "install-spinner-cancel":
+				if !errors.Is(err, context.Canceled) || checks != 2 {
+					t.Fatalf("err=%v checks=%d", err, checks)
+				}
+			case "context-cancel", "interrupt-signal":
 				if !errors.Is(err, context.Canceled) || checks != 0 {
 					t.Fatalf("err=%v checks=%d", err, checks)
 				}
 			default:
-				assertCode(t, err, CodeInstallFailed)
+				p := assertCode(t, err, CodeInstallFailed)
+				stage, wantChecks := "verify-result", 2
+				switch {
+				case kind == "cancel-verify-global":
+					stage = "verify-global"
+				case strings.Contains(kind, "verify-"):
+					stage, wantChecks = "verify-project", 1
+				case strings.HasPrefix(kind, "npx-"):
+					stage = "npx"
+				}
+				if p.Details["stage"] != stage || checks != wantChecks {
+					t.Fatalf("details=%v checks=%d", p.Details, checks)
+				}
+				if kind == "npx-exit" && p.Details["exitCode"] != 7 {
+					t.Fatal(p.Details)
+				}
 			}
 			if kind == "scan-spinner-cancel" || kind == "install-spinner-cancel" {
 				p := assertCode(t, err, protocol.CodeCancelled)

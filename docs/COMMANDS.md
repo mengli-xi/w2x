@@ -429,16 +429,22 @@ Agent 时会直接选用它而跳过 Agent 多选，其他情况下使用上游�
 - 交互执行 `npx --yes skills@1.7.4 add <临时目录> --skill use-w2x`，不传 skills 的
   `--yes`、`--json`、`--agent` 或 `--global`。stdin 接调用方 stdin，两条输出流都转发至 w2x stderr，
   同时有界采集尾部以识别固定版本的 `Installation cancelled` 和 spinner 的 `◇  Canceled`
-  （包括 ANSI 覆盖旧帧、ASCII 的 `o`/`x` 回执）；后者可能由上游吞掉 Ctrl-C 后 exit 0 产生，
-  应直接报告取消，不运行 list 核对。提示前的 SIGINT/130 退出也按
-  `CLI_COMMAND_CANCELLED` 报告，不把其他信号退出一概视为取消。
-  取消回执提示可能已有部分 Agent 文件写入，不宣称安装未发生，不自动回滚或重试。
+  （包括 ANSI 覆盖旧帧、ASCII 的 `o`/`x` 回执）；后者可能由上游吞掉 Ctrl-C 后 exit 0 产生。
+  上游 exit 130 也属于取消回执，不把其他信号退出一概视为取消。
+  只有 w2x 自身收到中断（Runner 的 `Interrupted`）或父 context 已结束时不再运行 list 核对。
+  其余情况先核对安装结果，不能仅凭上游取消回执认定 use-w2x 未安装。
+  取消错误提示可能已有部分 Agent 文件写入，不宣称安装未发生，不自动回滚或重试。
   上游可能在安装后另问是否安装可选的
   `find-skills`，只要 use-w2x 时应选 No；w2x 等全部交互结束后再核对。
   独立进程组交接控制终端前台权限，退出后恢复前台组与 termios，保留取消时整组收尾的保护。
   恢复窗口临时忽略 SIGTTOU（仅捕获仍可能因孤立后台组返回 EIO），结束后保留原 ignored/default 状态。
-- 交互 exit 0 后，有界执行 `list --json` 和 `list -g --json`；要求唯一条目 `name=use-w2x`、
-  `sourceType=local`、source 规范化后等于本次临时源，且有 Agent。核对不到或核对命令失败均报错。
+- 交互 add 结束后，除上述 w2x 自身中断/父 context 结束外，不论退出码或取消/失败回执，均有界执行
+  `list --json` 和 `list -g --json`；要求唯一条目 `name=use-w2x`、`sourceType=local`、source 规范化后
+  等于本次临时源，且有 Agent。核对成功即按成功返回，照常清理项目 lock；若 add 非零退出或输出含取消回执、
+  `Installation failed` 失败回执，则加 `SKILL_INSTALLER_REPORTED_ERROR` warning，说明 use-w2x 已安装，
+  但 skills CLI 随后报告错误或取消（例如可选后续步骤失败），请查看上面的 skills CLI 输出，不推断具体步骤。
+  核对不到唯一匹配时，有取消回执则报 `CLI_COMMAND_CANCELLED`，否则沿用安装失败分类。
+  核对命令自身失败或 JSON 非法优先报 verify 阶段错误，不改报取消。
   回执报告实际范围；`list` 的 Agent 显示名原样放入 `agentDisplayNames`，不冒充 ID。
 - 终端交互 add 及其两次 list 核对的子进程环境，移除固定版 `@vercel/detect-agent` 读取的全部 18 个检测变量
   （如 `AI_AGENT`、`CLAUDECODE`、`CODEX_*`、`CURSOR_*`；精确清单及包内来源见 `internal/skillinstall/agents.go`），
@@ -488,7 +494,8 @@ Agent 时会直接选用它而跳过 Agent 多选，其他情况下使用上游�
 例如 universal 目录实际覆盖 14 个 Agent 时，回执仍可能只有 `["Codex"]`；不能据此判断其余 Agent 未选择或未安装。
 两种路径都返回 `scope` 和 `cwd`（核对与项目写入使用的当前目录）。
 text 输出一行 `Installed use-w2x for <agents> (<scope>, cwd: <cwd>; skills CLI 1.7.4).`；交互 text 所列名称也只是上述快照，不是目标全集。
-项目 lock warning 放在 envelope 的 `warnings`（不在 data），text 在成功行后追加 `Warning [code]: message`。
+上游错误/取消与项目 lock 清理 warning 放在 envelope 的 `warnings`（不在 data），可同时出现；
+text 在成功行后追加 `Warning [code]: message`。
 失败沿用框架 stderr envelope，stdout 为空；交互提示可能已写 stderr。NDJSON 按 `CLI_FORMAT_UNSUPPORTED`（usage / 2）拒绝。
 
 | code | 类别/退出 | 含义 |
@@ -499,7 +506,9 @@ text 输出一行 `Installed use-w2x for <agents> (<scope>, cwd: <cwd>; skills C
 | `SKILL_INSTALLER_UNAVAILABLE` | operational / 1 | npx 缺失、Node 缺失/不可读/低于要求；hint 提示安装 Node/npm |
 | `SKILL_INSTALL_FAILED` | operational / 1 | `stage` 为 document/prepare/npx/result/verify-project/verify-global/verify-result/cleanup；非零退出带 `exitCode`，可用时带脱敏 `outputTail` |
 | `SKILL_INSTALL_TIMEOUT` | operational / 1 | 安装预算耗尽；可用时带 `outputTail`；部分目录可能已写入 |
-| `CLI_COMMAND_CANCELLED` | operational / 1 | 调用方或上游提示/spinner 取消；可能已部分写入，不自动撤销安装 |
+| `CLI_COMMAND_CANCELLED` | operational / 1 | w2x 自身中断/调用方取消，或上游取消回执且核对不到唯一匹配；可能已部分写入，不自动撤销安装 |
+| `SKILL_INSTALLER_REPORTED_ERROR` | warning / 0 | 已核对 use-w2x 安装成功，但 skills CLI 随后报告错误或取消；查看上游输出，项目 lock 仍照常清理 |
+| `SKILL_PROJECT_LOCK_CLEANUP_WARNING` | warning / 0 | 安装成功，但项目 lock 清理无法确认；`details` 含 `file`、`reason`，见上述清理边界 |
 
 卸载交给上游：全局 `npx skills@1.7.4 remove use-w2x -g`；项目级在安装目录执行，去掉 `-g`
 （非交互加 `-y`）。直接调用上游时，如需关闭遥测，
