@@ -300,7 +300,7 @@ Round DTO 升版本，删除 startCursor/stopCursor/storeRevision/saturated/capt
 | 源边界无法证明仍适用            | 发现阶段观察失败，不自动换起点                                      | 不重启代理                 |
 | Whistle/源身份故障              | 各受影响观察有界失败                                                | 不自动重启或删除           |
 | 观察 timeout                    | 沿用正常事实结果：matched=false、reason=timeout，exit 0             | 不变；不证明请求没有发生   |
-| SIGINT/SIGTERM 取消             | `CLI_COMMAND_CANCELLED`，exit 1，清理本观察                         | 不变                       |
+| SIGINT/SIGTERM/未忽略的 SIGHUP 取消 | `CLI_COMMAND_CANCELLED`，exit 1，清理本观察                         | 不变                       |
 | 输出管道关闭                    | 输出失败，收尾，不承诺最后一帧一定送达                              | 不变                       |
 | 规则作用域停用                  | 不自动结束观察，真实命中事实不改写                                  | 仅撤局部生效               |
 | 外部停止 Session                | 未完成观察以明确 session-stopped/cancelled 原因结束，不伪装取得结果 | 按显式生命周期操作停止     |

@@ -427,7 +427,7 @@ func formatOptionalInt(value *int) string {
 
 // sleepContext 等待一个 CPU 窗口，或在 ctx 结束时提前返回。
 //
-// 用 timer 而不是 time.Sleep：取消（SIGINT/SIGTERM）必须立刻结束这约 1 s 的等待，而不是让命令
+// 用 timer 而不是 time.Sleep：命令 ctx 取消时必须立刻结束这约 1 s 的等待，而不是让命令
 // 无视取消继续采样。
 func sleepContext(ctx context.Context, d time.Duration) error {
 	timer := time.NewTimer(d)

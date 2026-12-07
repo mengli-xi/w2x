@@ -43,7 +43,7 @@ w2x skills get --file references/troubleshooting.md --format text
 **A. 只读观察与查询**（搜索/等待/查看流量，查看 Rules/Values/Record 状态）：
 直接查询已确认的目标，不需要创建 Record，也没有清理义务；触发 App、改代理或发探针不是只读查询。命令面见 [references/commands.md](references/commands.md)。
 
-- `traffic wait <filter>` 是观察 stream：必须先读到 ready 帧（NDJSON 的 `itemType:"ready"`，text 的 `Ready:` 行）再触发动作；进程存在、start 帧和固定 sleep 都不证明边界已建立。后台运行用 `kill -TERM <pid>` 取消（`&` 启动的后台进程忽略 SIGINT）。**wait 超时不证明请求未发生**；先 search 保留历史并核对 ID、时间和请求特征，见工作流。
+- `traffic wait <filter>` 是观察 stream：必须先读到 ready 帧（NDJSON 的 `itemType:"ready"`，text 的 `Ready:` 行）再触发动作；进程存在、start 帧和固定 sleep 都不证明边界已建立。后台运行用 `kill -TERM <pid>` 取消（`&` 启动的后台进程忽略 SIGINT）。关闭终端的 SIGHUP 也会取消命令并收尾；nohup 启动时继承的 SIGHUP 忽略状态保留，终端关闭后继续运行。**wait 超时不证明请求未发生**；先 search 保留历史并核对 ID、时间和请求特征，见工作流。
 - wait 只看 ready 之后的新请求，没有 `--new`；它只交付终态记录，`--select` 只决定输出字段，不改变匹配时机。需要响应证据时保存 ID，有界重读同一 ID 的 detail，不用预期响应值作唯一 filter。
 - `traffic search` 只有 URL 条件能先交给 Whistle 筛。过滤式里没有用 `&&` 连着的 URL 或 `d:` 子串时（只有 `m:`/`s:`/头/正文条件，或 URL 写成正则、放在 `||` 里），要把整个缓存连正文读一遍，大正文多时要好几秒。已经知道域名或路径就带上，例如 `d:api.example.test && resB:errCode`；summary 的 `pushdown.applied` 为 `false` 且 `readBytes` 很大时，用已知信息补上 URL 条件再查，见 [references/commands.md](references/commands.md)。
 - host 侧 `curl -x` 可以被采集，但只能证明 host→代理链路，不能证明目标 App 采用代理或信任 CA。

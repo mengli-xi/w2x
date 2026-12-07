@@ -216,7 +216,7 @@ personal 的正则专项统计以命令为单位：`traffic search` 带过滤式
   只多两次时钟读数。
 - 预算跨记录累计，调用方整次命令只建一份。用尽前已经完成求值的记录仍按原语义参与 top-N 与计数，
   但命令整体失败：search 报 `FILTER_EVALUATION_TIMEOUT`、不输出部分结果。
-- 截止检查放在字段之间，所以最坏超出预算是**单个字段**的求值时间。取消（SIGINT/SIGTERM 等）
+- 截止检查放在字段之间，所以最坏超出预算是**单个字段**的求值时间。取消（SIGINT/SIGTERM/未忽略的 SIGHUP 等）
   仍由调用方 context 表达，返回 `CLI_COMMAND_CANCELLED`；预算用尽与 context 截止共用
   `FILTER_EVALUATION_TIMEOUT`，因为 Agent 的恢复动作相同。
 - wait 不传独立求值预算：它把命令 context（只有取消语义）交给过滤器，求值时间由 `--timeout`

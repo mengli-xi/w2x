@@ -125,7 +125,7 @@
 | Go 不支持的构造 | `usage` | `FILTER_REGEX_UNSUPPORTED` |
 | 过滤式超过上限 | `usage` | `FILTER_LIMIT_EXCEEDED` |
 | 求值预算用尽 | `operational` | `FILTER_EVALUATION_TIMEOUT` |
-| 命令被取消（Ctrl-C、SIGTERM、调用方取消） | `operational` | `CLI_COMMAND_CANCELLED` |
+| 命令被取消（Ctrl-C、SIGTERM、未忽略的 SIGHUP、调用方取消） | `operational` | `CLI_COMMAND_CANCELLED` |
 | 输出已坏（stdout 关闭、start 帧写不出去） | `output` | `CLI_OUTPUT_FAILED` |
 | Session 未运行 / 换代 / 读取失败 | `operational` | 对应的 Session 或 traffic 错误码 |
 

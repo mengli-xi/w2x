@@ -75,7 +75,7 @@ for !state.Done():
 ```
 
 - **等待**：`Deps.Wait` 注入，生产实现是 `timerWait`（`time.NewTimer` + `ctx.Done()`），不用
-  `time.Sleep`。SIGINT/SIGTERM 取消 ctx 时立即退出，并把取消作为唯一 failure 事件交给调用方（框架映射成
+  `time.Sleep`。SIGINT/SIGTERM/未忽略的 SIGHUP 取消 ctx 时立即退出，并把取消作为唯一 failure 事件交给调用方（框架映射成
   `CLI_COMMAND_CANCELLED`）。测试用假时钟推进，不真等 500 ms。
 - **每轮都 `Apply`**：timeout 与 R30 正文重读窗口只在 `Apply` 里判定；`Requests` 为空的轮次仍然喂
   source 与统计。

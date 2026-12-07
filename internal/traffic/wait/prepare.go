@@ -246,7 +246,7 @@ func (e *Entry) Prepare(ctx context.Context, options Options) (*Observation, err
 
 // prepareFailure 把准备阶段的失败折算成稳定错误。
 //
-// 取消优先于预算：`Admit → EnsureHealthy → ProveOwnership` 的 HTTP 探测在 SIGINT/SIGTERM 落地时
+// 取消优先于预算：`Admit → EnsureHealthy → ProveOwnership` 的 HTTP 探测在命令取消落地时
 // 只会看到一个“控制 API 不可达”之类的失败，把它原样上浮会让 Agent 误以为实例不健康
 // （SESSION_RUNNING_UNHEALTHY）。父 ctx 已取消就一律按取消返回，由框架映射成
 // CLI_COMMAND_CANCELLED、exit 1（cli-observation-stream.md §7）。

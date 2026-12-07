@@ -175,7 +175,7 @@ func (l Limits) withDefaults() Limits {
 type Deps struct {
 	// Resolve 组装一次命令执行需要的源层入口（search/detail/replay）。
 	//
-	// 接收命令 ctx：装配出来的 Locker 把它当作锁等待的取消源，等待排队期间收到 SIGINT/SIGTERM
+	// 接收命令 ctx：装配出来的 Locker 把它当作锁等待的取消源，等待排队期间收到命令取消信号
 	// 会立即返回 CLI_COMMAND_CANCELLED。
 	Resolve func(ctx context.Context) (Reader, error)
 	// Composer 为 replay 的控制端口构造 Composer 端口；search/detail/wait 不使用。

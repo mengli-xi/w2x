@@ -20,7 +20,7 @@
 ## 工程默认（已向用户说明）
 
 - **ready 之后才开始计时**。观察命令的 start 帧推迟到准备完成之后，过滤语法错误、Session 未运行这类错误仍走 stderr；end 帧 meta 补 `partial`/`itemStreamComplete`；text 格式补 ready 行与 warnings。
-- **取消**：SIGINT 和 SIGTERM 都结束为 `CLI_COMMAND_CANCELLED`、exit 1。非交互 bash 里用 `&` 启动的后台进程会忽略 SIGINT，验收脚本和 skill 统一用 SIGTERM。
+- **取消**：SIGINT、SIGTERM 和未预先忽略的 SIGHUP 都结束为 `CLI_COMMAND_CANCELLED`、exit 1；nohup 的 SIGHUP 忽略状态保留。非交互 bash 里用 `&` 启动的后台进程会忽略 SIGINT，验收脚本和 skill 统一用 SIGTERM。
 - **并行**：多个 wait 不拿 Session 锁、不写 Session state，各自轮询，互不阻塞。
 - **轮询**：单个循环，空闲间隔 500 ms，满页立即续读；锁定的目标每轮刷新，候选每 5 s 至少确认一次。
 - **容量与丢失**：候选、目标、诊断 ID 合计上限 4096，超了报 `OBSERVATION_CAPACITY_EXCEEDED`；候选未终态就消失报 `TRAFFIC_CANDIDATE_LOST`，目标终态前消失报 `TRAFFIC_TARGET_LOST`。

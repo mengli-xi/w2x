@@ -52,7 +52,7 @@ type Deps struct {
 
 	// Resolve 组装一次命令执行需要的用例入口。
 	//
-	// 接收命令 ctx：装配出来的 Locker 把它当作锁等待的取消源，排队等待期间收到 SIGINT/SIGTERM
+	// 接收命令 ctx：装配出来的 Locker 把它当作锁等待的取消源，排队等待期间收到命令取消信号
 	// 会立即返回 CLI_COMMAND_CANCELLED。
 	Resolve func(ctx context.Context) (Runner, error)
 }

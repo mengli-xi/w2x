@@ -550,7 +550,7 @@ metadata 归因 → `Observation:` → Completeness）、summary 一段（`Wait:
 | 观察期间 Session 被 kill | `SESSION_ALREADY_KILLED` / `SESSION_KILL_IN_PROGRESS` / `SESSION_NOT_FOUND` | 1 |
 | 观察期间运行实例换代 | `SESSION_CHANGED`（state incarnation / `server.pid` / 身份 nonce） | 1 |
 | 候选/目标/锚点/预算故障 | `TRAFFIC_CANDIDATE_LOST` / `TRAFFIC_TARGET_LOST` / `OBSERVATION_BOUNDARY_LOST` / `OBSERVATION_CAPACITY_EXCEEDED` | 1 |
-| 取消（SIGINT/SIGTERM） | 唯一 failed end `CLI_COMMAND_CANCELLED` | 1 |
+| 取消（SIGINT/SIGTERM/未忽略的 SIGHUP） | 唯一 failed end `CLI_COMMAND_CANCELLED` | 1 |
 | usage（参数、过滤语法、`--round`、`--new`、显式 JSON） | start 之前的 stderr 错误 | 2 |
 
 失败时已交付的 traffic item 保留（`partial:true`）且不会被改写成成功观察；Session 故障由观察入口

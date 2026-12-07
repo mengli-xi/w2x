@@ -84,7 +84,7 @@ func withWaited(err error, started time.Time, wait bool) error {
 
 // cancelledWaitError 构造“等待锁时命令被取消”的稳定错误。
 //
-// 取消优先于 busy：SIGINT/SIGTERM 之后继续报 SESSION_LOCKED 会让 Agent 误以为竞争才是原因。
+// 取消优先于 busy：命令 ctx 取消之后继续报 SESSION_LOCKED 会让 Agent 误以为竞争才是原因。
 func cancelledWaitError(
 	resource storage.LockResource,
 	operation Operation,

@@ -217,7 +217,7 @@ func New(deps Deps) (*Entry, error) {
 
 // timerWait 是可取消的等待实现。
 //
-// 不用 time.Sleep：SIGINT/SIGTERM 取消 ctx 时观察循环必须立刻退出，而不是先睡完当前的 500 ms。
+// 不用 time.Sleep：命令取消 ctx 时观察循环必须立刻退出，而不是先睡完当前的 500 ms。
 func timerWait(ctx context.Context, d time.Duration) error {
 	if d <= 0 {
 		select {

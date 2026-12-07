@@ -9,6 +9,8 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"testing"
@@ -29,13 +31,16 @@ const cancelChildEnv = "W2X_TEST_CANCEL_CHILD"
 // kill -9 之后才停，failed end 和清理都拿不到。
 func TestCancelSignalsCoverInterruptAndTerminate(t *testing.T) {
 	notified := map[os.Signal]bool{}
-	for _, sig := range cancelSignals {
+	for _, sig := range cancelSignals() {
 		notified[sig] = true
 	}
 	for _, want := range []os.Signal{os.Interrupt, syscall.SIGTERM} {
 		if !notified[want] {
-			t.Fatalf("cancelSignals misses %v: %v", want, cancelSignals)
+			t.Fatalf("cancelSignals misses %v: %v", want, cancelSignals())
 		}
+	}
+	if notified[syscall.SIGHUP] == signal.Ignored(syscall.SIGHUP) {
+		t.Fatal("SIGHUP registration did not preserve inherited ignored state")
 	}
 }
 
@@ -86,26 +91,45 @@ func cancelChildSpec() cli.Spec {
 					if err := out.Ready(map[string]string{"itemType": "ready"}, "ready"); err != nil {
 						return cli.StreamEnd{}, err
 					}
+					if os.Getenv("W2X_TEST_HUP_IGNORED") == "1" {
+						// 父进程先发 HUP，再通过 stdin 请求回执；不用 sleep 猜测子进程仍在运行。
+						if _, err := bufio.NewReader(os.Stdin).ReadString('\n'); err != nil {
+							return cli.StreamEnd{}, err
+						}
+						if err := ctx.Err(); err != nil {
+							return cli.StreamEnd{}, err
+						}
+						if err := out.Emit(map[string]any{"itemType": "probe", "hupIgnored": signal.Ignored(syscall.SIGHUP)}, "probe"); err != nil {
+							return cli.StreamEnd{}, err
+						}
+					}
 					<-ctx.Done()
 					return cli.StreamEnd{}, ctx.Err()
+				}, Close: func() {
+					if path := os.Getenv("W2X_TEST_CANCEL_CLEANUP"); path != "" {
+						if err := os.WriteFile(path, []byte("closed"), 0600); err != nil {
+							panic(err)
+						}
+					}
 				}}, nil
 			}}
 		},
 	}}}
 }
 
-// TestSignalCancelsObservationStream 校验 SIGINT 和 SIGTERM 都让观察 stream 以
+// TestSignalCancelsObservationStream 校验 SIGINT、SIGTERM 和未忽略的 SIGHUP 都让观察 stream 以
 // CLI_COMMAND_CANCELLED、exit 1 结束，并且 start 之后只有唯一 failed end、stderr 不再重复终态。
 //
 // 信号只发给这个子进程：在测试进程里给自己发信号会影响同进程内的其他用例。
 func TestSignalCancelsObservationStream(t *testing.T) {
-	for _, sig := range []syscall.Signal{syscall.SIGTERM, syscall.SIGINT} {
+	for _, sig := range []syscall.Signal{syscall.SIGTERM, syscall.SIGINT, syscall.SIGHUP} {
 		sig := sig
 		t.Run(sig.String(), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
 			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestCancelChild$")
-			cmd.Env = append(os.Environ(), cancelChildEnv+"=1")
+			cleanup := filepath.Join(t.TempDir(), "closed")
+			cmd.Env = append(os.Environ(), cancelChildEnv+"=1", "W2X_TEST_CANCEL_CLEANUP="+cleanup)
 			stdout, err := cmd.StdoutPipe()
 			if err != nil {
 				t.Fatalf("stdout pipe: %v", err)
@@ -134,6 +158,9 @@ func TestSignalCancelsObservationStream(t *testing.T) {
 			rest, _ := io.ReadAll(reader)
 			waitErr := cmd.Wait()
 			waited = true
+			if data, err := os.ReadFile(cleanup); err != nil || string(data) != "closed" {
+				t.Fatalf("command cleanup did not run: %s %v", data, err)
+			}
 
 			if ctx.Err() != nil {
 				t.Fatalf("child did not exit after %v within the test timeout", sig)
@@ -161,6 +188,72 @@ func TestSignalCancelsObservationStream(t *testing.T) {
 				t.Fatalf("frames before the signal = %v", frames)
 			}
 		})
+	}
+}
+
+// TestInheritedIgnoredHangupSurvives 验证 shell/nohup 式继承的忽略状态不被 Notify 撤销。
+// HUP 后用管道握手证明命令仍执行，再用 TERM 取消并确认正常收尾，不用 sleep 或父进程自发信号。
+func TestInheritedIgnoredHangupSurvives(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "/bin/sh", "-c", `trap '' HUP; exec "$@"`, "w2x-signal-test", os.Args[0], "-test.run=^TestCancelChild$")
+	cleanup := filepath.Join(t.TempDir(), "closed")
+	cmd.Env = append(os.Environ(), cancelChildEnv+"=1", "W2X_TEST_HUP_IGNORED=1", "W2X_TEST_CANCEL_CLEANUP="+cleanup)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	waited := false
+	t.Cleanup(func() {
+		if !waited {
+			cmd.Process.Kill()
+			cmd.Wait()
+		}
+	})
+	reader := bufio.NewReader(stdout)
+	readUntilReady(t, reader)
+	if err := cmd.Process.Signal(syscall.SIGHUP); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.WriteString(stdin, "probe\n"); err != nil {
+		t.Fatal(err)
+	}
+	stdin.Close()
+	line, err := reader.ReadString('\n')
+	if err != nil {
+		t.Fatalf("HUP killed ignored child: %v", err)
+	}
+	frame := decodeFrame(t, line)
+	data, _ := frame["data"].(map[string]any)
+	if data["itemType"] != "probe" || data["hupIgnored"] != true {
+		t.Fatalf("HUP did not remain ignored: %s", line)
+	}
+	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	rest, _ := io.ReadAll(reader)
+	waitErr := cmd.Wait()
+	waited = true
+	var exitErr *exec.ExitError
+	if ctx.Err() != nil || !errors.As(waitErr, &exitErr) || exitErr.ExitCode() != protocol.ExitFailure {
+		t.Fatalf("exit=%v context=%v stderr=%s", waitErr, ctx.Err(), &stderr)
+	}
+	end := readEndFrame(t, string(rest))
+	failure, _ := end["error"].(map[string]any)
+	if end["ok"] != false || failure["code"] != protocol.CodeCancelled || stderr.Len() != 0 {
+		t.Fatalf("end=%v stderr=%s", end, &stderr)
+	}
+	if data, err := os.ReadFile(cleanup); err != nil || string(data) != "closed" {
+		t.Fatalf("cleanup=%s %v", data, err)
 	}
 }
 

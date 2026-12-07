@@ -122,10 +122,14 @@ type ObservationSink interface {
 代价是写操作会跟随消费者速度：消费者不读时写会阻塞，管道不支持写超时。这是接受的边界——观察命令
 不需要为慢消费者在进程内积压无界缓冲；agent 侧应持续读取 stdout，或用 `traffic detail` 事后取详情。
 
-## 7. 取消：SIGINT 与 SIGTERM
+## 7. 取消：SIGINT、SIGTERM 与 SIGHUP
 
-`cmd/w2x` 用 `signal.NotifyContext` 接管 `cancelSignals = {SIGINT, SIGTERM}`，只取消当前命令的
-context，不直接退出进程：
+`cmd/w2x` 用 `signal.NotifyContext` 接管 SIGINT、SIGTERM，以及未被预先忽略的 SIGHUP，
+只取消当前命令的 context，不直接退出进程。关闭终端发来的 SIGHUP 因此也会执行 defer/资源收尾。
+注册前用 `signal.Ignored(SIGHUP)` 检查：已忽略时不注册，不能让 Notify 撤销 nohup 继承的忽略状态。
+因此 nohup 启动的 wait 在终端关闭后仍继续运行，显式取消仍用 SIGTERM。
+
+取消输出：
 
 - 准备阶段被取消 → start 前错误：stderr 的 `CLI_COMMAND_CANCELLED`，exit 1。
 - start 之后被取消 → 唯一 failed end（`CLI_COMMAND_CANCELLED`，`itemStreamComplete:false`），exit 1。
@@ -142,4 +146,6 @@ context，不直接退出进程：
 `itemStreamComplete` 的四种组合；`MaxItemBytes` 超限（数据 item 与 ready 各一条）；text 的 ready 行
 与尾部注解；`io.Pipe` 的 ready 先于阶段返回；显式 JSON 仍报 `CLI_FORMAT_UNSUPPORTED`；重复 ready 与
 注册期三选一校验；未执行 Run、start 写失败及等待阶段 panic 时恰好释放资源。`cmd/w2x` 用子进程
-验证 SIGINT/SIGTERM 都让观察 stream 以 canceled、exit 1 结束。
+验证 SIGINT/SIGTERM/未忽略的 SIGHUP 都让观察 stream 以 canceled、exit 1 结束并执行 Close。
+另用 shell 预先忽略 HUP 再 exec 子进程，HUP 后通过 stdin/stdout 握手确认仍运行且仍为 ignored，
+最后用 TERM 取消并验证清理，不用 sleep 猜测存活。

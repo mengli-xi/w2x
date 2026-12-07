@@ -674,7 +674,7 @@ record、rules、values、traffic 等）仍按各自章节实现，不在本节�
 - 未显式指定 format、也没有 W2X_FORMAT 时，默认 **NDJSON**。
 - 支持 NDJSON 和 text；显式 JSON（包括来自 W2X_FORMAT）返回 `CLI_FORMAT_UNSUPPORTED`，提示 `--format ndjson`。
 - 不往单个 JSON envelope 前拼接 ready 行，也不向 stderr 偷塞 ready。这样不会让 Agent 以为默认调用具备实时握手，实际上却只在结束后拿到缓存结果。
-- start 帧推迟到准备阶段（准入、建立起点、固定身份）完成之后：准备失败按 start 前错误处理（stderr + category 退出码，stdout 不出 start），start 之后的失败只有唯一 failed end。end meta 带 `partial`/`itemStreamComplete`，text 格式有 ready 行并在成功结束时输出 warnings/hints。SIGINT 和 SIGTERM 都结束为 `CLI_COMMAND_CANCELLED`、exit 1；非交互 bash 里 `&` 启动的后台进程忽略 SIGINT，脚本取消用 `kill -TERM`。
+- start 帧推迟到准备阶段（准入、建立起点、固定身份）完成之后：准备失败按 start 前错误处理（stderr + category 退出码，stdout 不出 start），start 之后的失败只有唯一 failed end。end meta 带 `partial`/`itemStreamComplete`，text 格式有 ready 行并在成功结束时输出 warnings/hints。SIGINT、SIGTERM 和未预先忽略的 SIGHUP 都结束为 `CLI_COMMAND_CANCELLED`、exit 1，并执行清理；nohup 继承的 SIGHUP 忽略状态保留，关闭终端不取消该命令；非交互 bash 里 `&` 启动的后台进程忽略 SIGINT，脚本取消用 `kill -TERM`。
 - 这一变化仅限持续观察。普通 search/status 等格式默认不变。
 
 ### 2.3 数据版本

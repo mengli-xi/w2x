@@ -29,7 +29,7 @@ import (
 
 // Default 组装生产依赖：HOME 来自进程环境，`W2X_SESSION` 来自 os.LookupEnv。
 //
-// ctx 是命令级取消源，作为锁等待的取消信号注入 Locker：变更命令排队超过预算之前，SIGINT/SIGTERM
+// ctx 是命令级取消源，作为锁等待的取消信号注入 Locker：变更命令排队超过预算之前，取消信号
 // 必须能立即打断等待并返回 CLI_COMMAND_CANCELLED。
 func Default(ctx context.Context) (definition.Deps, error) {
 	home, err := os.UserHomeDir()

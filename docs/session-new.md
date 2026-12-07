@@ -74,7 +74,7 @@ validate → resolve installation → name lock（预留 name + 写并重读 ini
 - 锁由 `internal/storage/lock` 提供：无 owner、身份 unknown、grace 期内的锁都返回 `SESSION_LOCKED`，
   不抢占。变更命令先排队：同一资源的跨进程闸门把同时起步的 `session new/start/stop/kill` 串行化，锁忙
   时在默认 10 秒预算内等待，超时才报 `SESSION_LOCKED` 并在 `details.waitedMs` 给出等待时长；等待期间
-  收到 SIGINT/SIGTERM 立即返回 `CLI_COMMAND_CANCELLED`。释放失败不静默忽略（见 §8）。
+  收到 SIGINT/SIGTERM/未忽略的 SIGHUP 立即返回 `CLI_COMMAND_CANCELLED`。释放失败不静默忽略（见 §8）。
 
 ### 3.1 完整创建快照的发布与恢复
 
@@ -163,7 +163,7 @@ candidate-planned → spawn-started → spawn-observed → preflight → (single
 - 启动预算 30 秒、回滚预算 15 秒，均为注入的 `Limits`；单测注入毫秒级值覆盖超时路径，不真实等待。
 - deadline 到期：当前 candidate 进入回滚；清理完整时删除 creating state 与 name 预留并返回
   `WHISTLE_START_TIMEOUT`。
-- SIGINT/SIGTERM（`main.go` 的 signal context）：candidate 的 effect 立即结束，回滚使用
+- SIGINT/SIGTERM/未忽略的 SIGHUP（`main.go` 的 signal context）：candidate 的 effect 立即结束，回滚使用
   `context.WithoutCancel` + 15 秒预算执行；命令返回 `CLI_COMMAND_CANCELLED`，绝不把半成品留成 running。
 
 ## 7. 失败：清理、needs-recovery 与 reconcile
@@ -246,7 +246,7 @@ checkpoint，并追加一条有界失败审计；本次调用返回 `SESSION_ROL
 | `WHISTLE_CAPABILITY_UNAVAILABLE` / `WHISTLE_PLUGIN_UNAVAILABLE` | operational / 1 | preflight 效果不满足 |
 | `SESSION_ROLLBACK_INCOMPLETE` | operational / 1 | 失败且至少一个 residual 无法证明清理完成 |
 | `SESSION_AUTO_ATTACH_FAILED` | operational / 1 | Session 已健康 running，但 initial workspace attachment 无法完成（marker 保留） |
-| `CLI_COMMAND_CANCELLED` | operational / 1 | SIGINT/SIGTERM；不等于停止 Session |
+| `CLI_COMMAND_CANCELLED` | operational / 1 | SIGINT/SIGTERM/未忽略的 SIGHUP；不等于停止 Session |
 
 创建期 error details 只包含安全字段：`sessionId`、`name`、`stage`、`port`、`reasonCode`、`exitCode`、
 `priorError`、`residuals`（启动阶段身份读取的失败还带 `status`、`attempts`、`pid`，见 §8.1）。

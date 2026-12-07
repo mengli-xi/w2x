@@ -133,7 +133,7 @@ func newProductionDeps(ctx context.Context) (productionDeps, error) {
 	}
 	locker, err := lock.New(lock.Options{
 		Paths: paths,
-		// 命令层统一给锁等待设预算与取消源：并发变更命令排队依次完成，SIGINT/SIGTERM 立即取消。
+		// 命令层统一给锁等待设预算与取消源：并发变更命令排队依次完成，命令 ctx 取消时立即结束等待。
 		WaitBudget:  lock.DefaultWaitBudget,
 		WaitContext: ctx,
 	})

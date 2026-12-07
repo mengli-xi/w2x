@@ -249,7 +249,7 @@ managed lists（详细契约见 [config-state.md](config-state.md)）：
 - 清理不完整 → 发布 `needs-recovery/origin=start`，保存 `priorError`/residuals/失败审计，返回
   `SESSION_START_ROLLBACK_INCOMPLETE`（`resultingLifecycle=needs-recovery`、
   `recoveryRequired=true`）。
-- 取消（SIGINT/SIGTERM）在 spawn 之后发生时同样先按回滚预算收敛到 stopped，再返回
+- 取消（SIGINT/SIGTERM/未忽略的 SIGHUP）在 spawn 之后发生时同样先按回滚预算收敛到 stopped，再返回
   `CLI_COMMAND_CANCELLED`；不把半成品留成 running。
 
 ### 3.5 错误与 warning
