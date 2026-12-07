@@ -42,7 +42,7 @@ func fixture(t *testing.T, run runnerFunc) Deps {
 		}
 		return run(ctx, c)
 	})}
-	return Deps{Documents: bundled.Load, Runtime: runtime, Env: []string{"HOME=/isolated", "DISABLE_TELEMETRY=0", "DO_NOT_TRACK=0", "KEEP=value"}, TempRoot: root, Limits: DefaultLimits()}
+	return Deps{Documents: bundled.Load, Runtime: runtime, Env: []string{"HOME=/isolated", "DISABLE_TELEMETRY=0", "DO_NOT_TRACK=0", "KEEP=value"}, TempRoot: root, Limits: DefaultLimits(), WorkDir: func() (string, error) { return root, nil }, IsTerminal: func(any) bool { return false }}
 }
 
 func assertCode(t *testing.T, err error, code string) *protocol.Error {
@@ -57,7 +57,7 @@ func assertCode(t *testing.T, err error, code string) *protocol.Error {
 func TestInstallArgvEnvironmentSourceAndCleanup(t *testing.T) {
 	var source string
 	d := fixture(t, func(ctx context.Context, c install.Command) (install.Result, error) {
-		source = c.Dir
+		source = c.Args[3]
 		want := []string{"--yes", "skills@1.7.4", "add", source, "--global", "--agent", "claude-code", "codex", "--skill", "use-w2x", "--yes", "--json"}
 		if !reflect.DeepEqual(c.Args, want) || !c.CaptureTail {
 			t.Fatalf("command=%+v", c)
@@ -89,7 +89,7 @@ func TestInstallArgvEnvironmentSourceAndCleanup(t *testing.T) {
 		}
 		return install.Result{Stdout: []byte(successOutput), Stderr: []byte("not w2x stdout")}, nil
 	})
-	out, err := Install(context.Background(), d, nil)
+	out, err := Install(context.Background(), d, Options{Agents: []string{"claude-code", "codex"}})
 	if err != nil || out.Skill != "use-w2x" || out.SkillsCLIVersion != "1.7.4" || !reflect.DeepEqual(out.Agents, []string{"claude-code", "codex"}) {
 		t.Fatalf("out=%+v err=%v", out, err)
 	}
@@ -113,10 +113,10 @@ func TestInstallFailuresCleanSource(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var source string
 			d := fixture(t, func(_ context.Context, c install.Command) (install.Result, error) {
-				source = c.Dir
+				source = c.Args[3]
 				return tc.res, tc.err
 			})
-			_, err := Install(context.Background(), d, []string{"codex"})
+			_, err := Install(context.Background(), d, Options{Agents: []string{"codex"}})
 			p := assertCode(t, err, CodeInstallFailed)
 			if p.Details["stage"] != tc.stage {
 				t.Fatalf("details=%v", p.Details)
@@ -144,7 +144,7 @@ func TestInstallCancellationAndTimeoutCleanAfterRunner(t *testing.T) {
 			defer cancel()
 			var source string
 			d := fixture(t, func(ctx context.Context, c install.Command) (install.Result, error) {
-				source = c.Dir
+				source = c.Args[3]
 				if !timeout {
 					cancel()
 				}
@@ -157,7 +157,7 @@ func TestInstallCancellationAndTimeoutCleanAfterRunner(t *testing.T) {
 			if timeout {
 				d.Limits.Timeout = 100 * time.Millisecond
 			}
-			_, err := Install(ctx, d, nil)
+			_, err := Install(ctx, d, Options{Agents: []string{"codex"}})
 			if timeout {
 				assertCode(t, err, CodeInstallTimeout)
 			} else if !errors.Is(err, context.Canceled) {
@@ -203,7 +203,7 @@ func TestInstallerPreflight(t *testing.T) {
 					}
 				})
 			}
-			_, err := Install(context.Background(), d, nil)
+			_, err := Install(context.Background(), d, Options{Agents: []string{"codex"}})
 			p := assertCode(t, err, CodeInstallerUnavailable)
 			if p.Category != protocol.CategoryOperational {
 				t.Fatal(p)
@@ -214,7 +214,7 @@ func TestInstallerPreflight(t *testing.T) {
 
 func TestAgentsValidationBeforeEffects(t *testing.T) {
 	for _, id := range []string{"", "no-such-agent", "Claude-Code", "*", "codex,claude-code", "codex codex", "--help", "codex\n"} {
-		_, err := Install(context.Background(), Deps{}, []string{id})
+		_, err := Install(context.Background(), Deps{}, Options{Agents: []string{id}})
 		p := assertCode(t, err, CodeAgentInvalid)
 		if p.Category != protocol.CategoryUsage {
 			t.Fatal(p)
@@ -247,7 +247,7 @@ func TestDocumentAndPrepareFailures(t *testing.T) {
 			if kind == "prepare" {
 				d.TempRoot = filepath.Join(d.TempRoot, "missing")
 			}
-			_, err := Install(context.Background(), d, nil)
+			_, err := Install(context.Background(), d, Options{Agents: []string{"codex"}})
 			assertCode(t, err, CodeInstallFailed)
 		})
 	}

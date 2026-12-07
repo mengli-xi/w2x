@@ -21,6 +21,12 @@ func setProcessGroup(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 }
 
+// wasInterrupted 只识别 SIGINT；SIGTERM/SIGKILL 等非调用方取消不能伪装为 Ctrl-C。
+func wasInterrupted(err *exec.ExitError) bool {
+	status, ok := err.Sys().(syscall.WaitStatus)
+	return ok && status.Signaled() && status.Signal() == syscall.SIGINT
+}
+
 // signalProcessGroup 向子进程所在进程组发信号；pid 为负表示整组。
 func signalProcessGroup(cmd *exec.Cmd, sig syscall.Signal) {
 	if cmd.Process == nil || cmd.Process.Pid <= 0 {

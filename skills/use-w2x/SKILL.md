@@ -9,7 +9,7 @@ description: 当开发者或 Agent 需要使用 w2x 管理 Session、Record、Ru
 
 ## 获取配套文档
 
-本 skill 随 CLI 一起发布，不依赖当前 workspace。可用 `w2x skills install` 把薄入口装进 Agent 的用户级 skill 目录；该命令委托钉死的 `skills@1.7.4`，可能联网下载 npm 包及运行依赖，遥测和安全审计请求始终关闭，完整指南仍从当前二进制读取。
+本 skill 随 CLI 一起发布，不依赖当前 workspace。可用 `w2x skills install` 在终端交互选择 Agent 和 Project/Global 范围。Agent 自动化调用必须显式传 `--agent`（可重复，例如 `--agent claude-code --agent codex`），默认全局；加 `--project` 装进 cwd，不向上找仓库根，且不能省略 `--agent`。该命令委托钉死的 `skills@1.7.4`，可能联网下载 npm 包及运行依赖，遥测和安全审计请求始终关闭，完整指南仍从当前二进制读取。项目安装后只清理指向本次临时源的 use-w2x lock 条目；其他条目与全局 lock 仍由上游管理，清理异常会返回 warning，不能忽略。
 
 ```bash
 w2x skills get --format text

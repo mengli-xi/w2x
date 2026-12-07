@@ -52,7 +52,8 @@ See [development commands](AGENTS.md#常用命令) and [build documentation](doc
 
 ```sh
 w2x setup
-w2x skills install  # optional: installs an entry for Claude Code and Codex
+w2x skills install  # optional: interactively select agents and Project/Global scope (terminal required)
+# Automation: w2x skills install --agent claude-code --agent codex (add --project for cwd)
 w2x session new ios-login --no-default-profile --no-global-plugins
 w2x session status ios-login
 # Copy the immutable Session UUID from the result:
@@ -61,6 +62,11 @@ w2x rules add login '//api.example.test/login statusCode://401'
 w2x traffic search 'd:api.example.test' --limit 10 --select summary --select url
 w2x traffic wait 'd:api.example.test' --timeout 30s --select summary
 ```
+
+Skill installs require Node.js >=22.20.0 and npm/npx. `--project` uses the current directory and requires explicit `--agent` IDs.
+Interactive installs ignore upstream Agent-detection environment variables; file-based detection such as `/opt/.devin` can still force non-interactive behavior upstream.
+The upstream interactive installer may offer the optional `find-skills` skill; choose No if you only want `use-w2x`.
+After a project install, w2x removes only its own stale temporary-source entry from `skills-lock.json`; other entries and global locks remain managed by skills CLI. Check any cleanup warning before relying on the lock.
 
 Configure the device to use the proxy address returned by `session status`.
 HTTPS decryption also requires the device to trust Whistle's CA; w2x does not install device certificates.
@@ -126,7 +132,7 @@ w2x traffic detail <traffic-id> [--select <field> ...]
 w2x traffic replay <traffic-id> [--select <field> ...] [--no-wait]
 
 w2x skills get [--file <relative-markdown-path>] [--format json|text]
-w2x skills install [--agent <id> ...] [--format json|text]
+w2x skills install [--agent <id> ...] [--project] [--format json|text]
 ```
 
 `w2x <command> --help` is the authority on flags and defaults.
@@ -166,7 +172,7 @@ Whistle's own data uses `WHISTLE_PATH`, defaulting to `~/.WhistleAppData`; each 
 
 First list your Sessions with `w2x session list`, then run `w2x session kill <uuid>` for each Session you own.
 Resolve any incomplete kill before removing state. Do not stop unrelated Whistle instances or delete the shared Whistle data root.
-Remove the optional skill with Node.js/npm still available:
+Remove the optional skill with Node.js/npm still available. For a project install, run the remove command in that project directory without `-g` (add `-y` for non-interactive removal):
 
 ```sh
 DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx skills@1.7.4 remove use-w2x -g

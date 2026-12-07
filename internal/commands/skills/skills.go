@@ -1,4 +1,4 @@
-// Package skills 注册随包指南读取与用户级薄入口安装命令。
+// Package skills 注册随包指南读取与全局/项目级薄入口安装命令。
 // get 只读内嵌文档；install 委托固定版本的外部安装器，不读 Session 或操作 Whistle。
 package skills
 

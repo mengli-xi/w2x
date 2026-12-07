@@ -292,6 +292,36 @@ W2X_TEST_SKILLS_NPX=1 go test -tags 'integration personal' ./cmd/w2x -run '^Test
 只有显式开关为 `1` 才运行，不进入 `make check`。需要 PATH 上的 Node >=22.20.0、npm/npx 和 npm 网络访问，
 允许下载 `skills@1.7.4` 及其自动解析的运行依赖，不下载其他顶层包。测试构建当前 flavor 的二进制，再经真实 main 调用安装命令，
 HOME、npm cache、workspace、WHISTLE_PATH 都落在短 `/tmp` 目录，清空可能指向用户配置的环境覆盖。
-断言两种默认 Agent 的 SKILL.md 与当前 flavor 生成的薄入口逐字相同、没有 references、源已清理后仍可读取、
-Claude 链接落在 canonical 副本、global lock 存在，再用上游 `remove use-w2x -g -y` 卸载。日志列出 cache 中的 npm 包名和数量。
+显式传 `--agent claude-code --agent codex`，断言两种目标 Agent 的 SKILL.md 与当前 flavor 生成的薄入口逐字相同、没有 references、源已清理后仍可读取、
+Claude 链接落在 canonical 副本、global lock 存在且仍记录临时源，再用上游 `remove use-w2x -g -y` 卸载。
+同一隔离 workspace 再以 `--project` 安装，预置一个其他来源的 lock 条目，断言 w2x 条目已删、其他条目保留、
+global lock 原文不变、原 0644 项目 lock 写回后仍为 0644、回执包含 project/cwd 且无 warning；
+用 `remove use-w2x -y` 在该 cwd 卸载，验证目录清理。
+日志列出 cache 中的 npm 包名和数量。
 不启动 Whistle，不操作现有 Session，不写真实 HOME。未设置开关是 skip，不是冒烟通过。
+
+单测用可注入终端判定与 Runner 覆盖 stdin/stderr 的四种 TTY 组合、非终端缺 Agent 的 usage / 2、
+`--project` argv 与范围回执、交互 stdio 接线、双范围核对成功/无匹配/命令失败/取消。
+真实 termios 判定覆盖 `/dev/null`、普通文件、关闭 fd 的拒绝及隔离伪终端的接受；`/dev/null` 输入/错误输出
+经 CLI 入口在任何预检前返回 usage / 2。宿主机终端补验：
+在临时 HOME、npm cache 和项目目录运行 `w2x skills install`，分别选择 Project/Global，确认 stdout 只有最终
+契约回执、界面在 stderr，取消报 `CLI_COMMAND_CANCELLED`，退出后终端输入与回显恢复；交互选择不受 3 分钟限制。
+扫描源/安装 spinner 的 Ctrl-C 回归使用固定版 clack 的 ANSI `◇  Canceled` 回执（上游 exit 0），断言不再
+调用 list、退出 1、stdout 为空、临时源被清理；安装阶段已写出的合成部分文件保留，取消 message/hint 明确提示
+可能已部分安装。普通含 Canceled 的日志不能误判为取消。
+`--project` 不带 `--agent` 应提示显式 Agent，不能进入上游范围选择。上游首次安装可能另问是否安装
+`find-skills`，只验收 use-w2x 时回答 No；探测到恰好一个 Agent 时会跳过 Agent 多选，需验证多选时可在
+隔离 HOME 预建 `.claude` 和 `.codex` 目录。
+在该伪终端分别设置 `CLAUDECODE=1`、`AI_AGENT=claude` 以及同时设置两者重跑，必须实际出现 Agent 多选与
+Project/Global 范围选择，不能只断言安装 exit 0。单测通过安装入口检查交互 add 和两次 list 均过滤固定版
+18 个检测变量及重复项，其他环境/路径覆盖保留；显式 `--agent` 路径保留全部检测变量，调用方环境不变。
+宿主机存在 `/opt/.devin` 时，上游文件探测仍可能绕过界面；这不是可由环境变量过滤消除的情形。
+
+默认 Runner 测试用系统 `script` 创建隔离伪终端，不联网：覆盖成功、context 取消、启动失败后的前台组和
+termios 恢复、继承 SIGTTOU ignored 状态不变，以及 SIGINT 与其他信号退出的区分。缺少 `script` 明确 skip；
+Linux/macOS 的 script 参数分别适配。安装用例测试仍只用 fake Runner，不执行 npx。
+项目 lock 单测覆盖匹配删除、相对/符号链接源规范化、不匹配原文不动、其他条目/未知字段/大整数保留、
+空 skills 保留文件、文件缺失、坏 JSON/重复 key/结构非法、不跟随 symlink、原普通权限保留，以及显式和交互
+安装入口的清理接线。共享配置重写测试还覆盖 fence 失败不改原内容/权限、发布前权限收紧不被放宽回去；
+私有 writer 的原 0600 契约保持不变。
+JSON warning 在 envelope，text 同样显示；lock 清理异常不应把已核对的安装变成失败。

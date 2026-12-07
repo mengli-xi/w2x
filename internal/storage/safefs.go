@@ -464,6 +464,36 @@ func AtomicWriteConfigFileGuarded(target string, data []byte, fence func() error
 	}, os.Rename)
 }
 
+// AtomicRewriteConfigFileGuarded 只重写已存在的安全配置文件，保留其普通权限位，不保留 setuid/setgid 等特殊位。
+// 临时文件仍以 0600 创建，完整写入后在 fd 上应用原 Perm() 再同步、发布；其他 writer 的 0600 契约不变。
+// 发布前复核权限，若已观察到被收紧或改变就拒绝，不能用旧权限覆盖新权限；fence 的失败语义与私有 writer 一致。
+func AtomicRewriteConfigFileGuarded(target string, data []byte, fence func() error) error {
+	info, err := AssertConfigFile(target)
+	if err != nil {
+		return err
+	}
+	mode := info.Mode().Perm()
+	checkTarget := func(path string) error {
+		current, err := AssertConfigFile(path)
+		if err != nil {
+			return err
+		}
+		if current.Mode().Perm() != mode {
+			return unsafeEntry("FILE_MODE_CHANGED")
+		}
+		return nil
+	}
+	guard := func() error {
+		if fence != nil {
+			if err := fence(); err != nil {
+				return err
+			}
+		}
+		return checkTarget(target)
+	}
+	return atomicWriteFileSynced(target, bytes.NewReader(data), mode, (*os.File).Sync, SyncDirectory, guard, checkTarget, os.Rename)
+}
+
 func checkConfigRegularFile(info os.FileInfo) error {
 	if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
 		return unsafeEntry("FILE_NOT_REGULAR")
@@ -475,11 +505,11 @@ func checkConfigRegularFile(info os.FileInfo) error {
 }
 
 func atomicWriteFile(target string, content io.Reader, syncDir func(string) error, fence func() error, checkTarget func(string) error, rename func(string, string) error) error {
-	return atomicWriteFileSynced(target, content, (*os.File).Sync, syncDir, fence, checkTarget, rename)
+	return atomicWriteFileSynced(target, content, PrivateFileMode, (*os.File).Sync, syncDir, fence, checkTarget, rename)
 }
 
 // atomicWriteFileSynced 复用完整 writer 协议；普通持久文件始终由上面的入口选择 File.Sync。
-func atomicWriteFileSynced(target string, content io.Reader, syncFile func(*os.File) error, syncDir func(string) error, fence func() error, checkTarget func(string) error, rename func(string, string) error) error {
+func atomicWriteFileSynced(target string, content io.Reader, mode os.FileMode, syncFile func(*os.File) error, syncDir func(string) error, fence func() error, checkTarget func(string) error, rename func(string, string) error) error {
 	directory := filepath.Dir(target)
 	if _, err := assertDirectory(directory, "WRITE_PARENT_NOT_DIRECTORY"); err != nil {
 		return err
@@ -522,8 +552,8 @@ func atomicWriteFileSynced(target string, content io.Reader, syncFile func(*os.F
 	}
 	// chmod 必须落在 rename 之前的 fd 上：rename 之后按路径 chmod 会改到可能已被别人替换的目录项，
 	// 而且会让“rename 之后只剩目录 fsync 一步”的失败语义不再清晰。
-	// umask 可能把 OpenFile 的 0600 收紧，reader 要求恰好 0600，因此必须显式收敛一次。
-	if err := handle.Chmod(PrivateFileMode); err != nil {
+	// umask 可能收紧创建权限；完整写入后应用入口选定的权限。私有入口固定 0600，配置重写只用原 Perm()。
+	if err := handle.Chmod(mode); err != nil {
 		return err
 	}
 	if err := syncFile(handle); err != nil {

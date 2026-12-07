@@ -5,7 +5,9 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
 	"os/exec"
+	"sync"
 	"time"
 )
 
@@ -21,6 +23,12 @@ type Command struct {
 	Env []string
 	// CaptureTail 同时采集 stdout/stderr 的有界尾部；默认仍只采集 stdout 前缀。
 	CaptureTail bool
+	// Stdin 接调用方输入；Stdout/Stderr 可转发输出，同时仍按 CaptureTail 采集诊断。
+	Stdin  io.Reader
+	Stdout io.Writer
+	Stderr io.Writer
+	// Terminal 是交互 stdin 的控制终端；独立进程组需取得前台权限才能读输入。
+	Terminal *os.File
 }
 
 // Result 是子进程的退出结果。ExitCode 只在 Run 返回 nil error 时有效；被信号杀死时为 -1。
@@ -28,6 +36,8 @@ type Result struct {
 	ExitCode int
 	Stdout   []byte
 	Stderr   []byte
+	// Interrupted 区分 SIGINT 与其他信号退出，供交互调用方报告用户取消。
+	Interrupted bool
 }
 
 // Runner 执行子进程。
@@ -49,7 +59,7 @@ const diagnosticLimit = 64 * 1024
 const killGrace = 5 * time.Second
 
 // Run 执行子进程并采集有界输出。CaptureTail 的原始诊断只交给调用方脱敏，不能直接公开。
-func (ExecRunner) Run(ctx context.Context, c Command) (Result, error) {
+func (ExecRunner) Run(ctx context.Context, c Command) (res Result, err error) {
 	cmd := exec.Command(c.Path, c.Args...)
 	cmd.Dir = c.Dir
 	if c.Env != nil {
@@ -62,8 +72,22 @@ func (ExecRunner) Run(ctx context.Context, c Command) (Result, error) {
 	if c.CaptureTail {
 		cmd.Stderr = stderr
 	}
+	cmd.Stdin = c.Stdin
+	// 两条流可指向同一个终端或 writer；串行转发，避免并发写入非线程安全的 writer。
+	var outputMu sync.Mutex
+	if c.Stdout != nil {
+		cmd.Stdout = &forwardWriter{mu: &outputMu, target: io.MultiWriter(c.Stdout, stdout)}
+	}
+	if c.Stderr != nil {
+		cmd.Stderr = &forwardWriter{mu: &outputMu, target: io.MultiWriter(c.Stderr, cmd.Stderr)}
+	}
 	result := func(code int) Result { return Result{ExitCode: code, Stdout: stdout.Bytes(), Stderr: stderr.Bytes()} }
 	setProcessGroup(cmd)
+	restore, err := prepareTerminal(cmd, c.Terminal)
+	if err != nil {
+		return Result{}, err
+	}
+	defer func() { err = errors.Join(err, restore()) }()
 	if err := cmd.Start(); err != nil {
 		return Result{}, err
 	}
@@ -76,7 +100,9 @@ func (ExecRunner) Run(ctx context.Context, c Command) (Result, error) {
 		}
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
-			return result(exitErr.ExitCode()), nil
+			res := result(exitErr.ExitCode())
+			res.Interrupted = wasInterrupted(exitErr)
+			return res, nil
 		}
 		return Result{}, err
 	case <-ctx.Done():
@@ -92,6 +118,18 @@ func (ExecRunner) Run(ctx context.Context, c Command) (Result, error) {
 		signalProcessGroup(cmd, killSignal)
 		return result(-1), ctx.Err()
 	}
+}
+
+// forwardWriter 串行转发共享的调用方输出，不改变原有有界诊断和进程收尾语义。
+type forwardWriter struct {
+	mu     *sync.Mutex
+	target io.Writer
+}
+
+func (w *forwardWriter) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.target.Write(p)
 }
 
 // boundedBuffer 是按 tail 选择前缀或尾部的有界 io.Writer。

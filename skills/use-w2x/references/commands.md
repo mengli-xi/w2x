@@ -8,7 +8,13 @@
 w2x skills get                               # JSON：正文与附属文档路径
 w2x skills get --format text                 # 只输出 SKILL.md 正文
 w2x skills get --file references/workflows.md --format text
+w2x skills install --agent claude-code --agent codex # 自动化必须显式选 Agent，默认全局
+w2x skills install --project --agent codex          # 项目级：只认 cwd，不找仓库根
 ```
+
+项目安装成功后只删除指向本次临时源的 `skills-lock.json` 中 `use-w2x` 条目，不动其他条目或全局 lock。
+若回执带 `SKILL_PROJECT_LOCK_CLEANUP_WARNING`，安装本身已成功，但 lock 清理未确认；按 `details.reason`
+检查当前项目的 lock，不要自动删整个文件或重装其他 skill。
 
 文档与当前安装的 CLI 同包发布，离线可读；无需 Session，不写入 Agent 配置。只接受 `SKILL.md` 和 `references/` 下的 Markdown 相对路径：`..`、反斜杠、空段等路径按 `SKILL_FILE_INVALID` 拒绝（usage，exit 2），不在嵌入清单里的文档按 `SKILL_READ_FAILED` 拒绝（operational，exit 1）。`data.references` 是当前产物可读的全部 reference，按字典序排列，可以直接作为下一次 `--file` 的候选。
 

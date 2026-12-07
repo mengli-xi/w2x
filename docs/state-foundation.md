@@ -41,6 +41,10 @@ HOME 允许本身是符号链接（macOS 临时目录等），从 `.w2x` 起的 
   目录 `fsync` 一步，它失败无法回滚，因此返回 `*DurabilityError`（`reasonCode=DIRECTORY_SYNC_FAILED`）
   明确表示“目标已替换但未确认持久化”。调用方不得把它当成“写入没有发生”并据此重放 mutation：读回的
   内容可能已经是新版本，必须按失败上报并由上层重新读取/收敛。
+- 已存在的共享配置重写可显式使用 `AtomicRewriteConfigFileGuarded`：复用同一原子 writer，temp 仍为 0600，
+  完整写入后在 fd 上应用原文件 `Mode().Perm()`，只保留普通权限位，不保留 setuid/setgid 等特殊位；发布前
+  复核权限，已观察到权限改变则拒绝（`FILE_MODE_CHANGED`），不能把期间收紧的权限放宽回旧值。缺失、symlink、
+  非普通文件和 group/other 可写仍拒绝。其他私有 writer 及原 `AtomicWriteConfigFileGuarded` 的 0600 契约不变。
 - 有上限读取：先 `lstat` 再以 `O_NOFOLLOW` 打开，并在打开后的 handle 上重验普通文件/0600/大小；
   多读一个字节区分“恰好到上限”和超限，超限时调用方拿不到任何内容。
 - 锁 owner 独占写入：`CreateLockOwnerExclusive` 以 `O_CREAT|O_EXCL|O_WRONLY`（含 `O_NOFOLLOW`）创建

@@ -154,7 +154,10 @@ skills/
 
 `skills install` 两版都从上述合并结果读取 name/description，生成相同职责的薄入口；不安装完整指南或 personal
 追加节。Agent 后续用当前 PATH 上的 `w2x skills get` 读取完整内容，切换二进制 flavor 不需要复制手册。
-安装委托固定的 `skills@1.7.4`，会联网下载 npm 包及运行依赖，遥测始终关闭；进程、lock 和 canonical 副本边界见
+安装委托固定的 `skills@1.7.4`，会联网下载 npm 包及运行依赖，遥测始终关闭。两版均不设默认 Agent：终端可交互
+选择 Agent 与范围；非终端须显式 `--agent`，默认全局，`--project` 安装进 cwd（不寻找仓库根，且要求 `--agent`）。
+交互显示名通过独立回执字段返回；两版项目安装后都只删除本次临时源的失效 use-w2x lock 条目，保留其他条目、
+未知字段与空 skills 文件，清理异常以 warning 返回；global lock 不清理。进程、lock 和 canonical 副本边界见
 [COMMANDS §1.4](COMMANDS.md#14-skills)。
 
 ## 8. 当前边界

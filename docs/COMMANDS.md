@@ -16,7 +16,7 @@
 | Profile  | `create/remove/list/show/save` | Session 外的 Rules/Values 文件；只有 save 解析 Session，详见 [profile.md](profile.md) |
 | Values   | `add/update/remove/list/show`                           | 沿用作用域、引用和输入语义                                                 |
 | Traffic  | `search/wait/detail/replay`                             | 直接读取 Whistle cache；wait 新请求+终态+ready；四个命令拒绝 `--round`     |
-| Skills   | `get/install`                                           | Go 内嵌指南与用户级薄入口安装，按 flavor 提供正确内容                                        |
+| Skills   | `get/install`                                           | Go 内嵌指南与全局/项目级薄入口安装，按 flavor 提供正确内容                                        |
 | Feedback | `feedback --file <input>`                               | 仅 personal，本地保存回执；输入细节见 §1.5                                 |
 | Setup    | `setup`（新增）                                         | 把固定 Whistle 版本装进 w2x 私有目录并报告解析结果；契约见 §1.6            |
 
@@ -397,18 +397,24 @@ distribution 产物里没有这些字节（覆盖层说明见 [flavor.md](flavor
   缓存、观察起点、Round 与锁等待限制。`cmd/w2x` 的文档一致性测试把代码块里的
   `w2x <group> <leaf> --flag` 调用与真实 `spec()` 命令树比对，两种 flavor 各跑一次，白名单为空。
 
-#### `skills install`：用户级发现入口
+#### `skills install`：全局或项目级发现入口
 
 ```text
-w2x skills install [--agent <id> ...] [--format json|text]
+w2x skills install [--agent <id> ...] [--project] [--format json|text]
 ```
 
-descriptor `skills.install`、`dataVersion: 1`、unary，两种 flavor 都注册。默认 agent 为
-`claude-code`、`codex`；`--agent` 可重复，保序去重，不接受空值、别名、通配符、大小写变体或逗号列表。
+descriptor `skills.install`、`dataVersion: 1`、unary，两种 flavor 都注册。不设默认 Agent：
+未传 `--agent` 且 stdin/stderr 都是终端时，交给上游交互选择 Agent、范围并确认；上游探测到恰好一个
+Agent 时会直接选用它而跳过 Agent 多选，其他情况下使用上游选择界面（包含其 universal Agent 规则）。否则按
+`SKILL_AGENT_REQUIRED`（usage / 2）拒绝。终端判定使用平台 termios ioctl，stdin 和 stderr 都必须支持终端属性读取；
+`/dev/null`、普通文件、管道或关闭的 fd 在预检/写盘前拒绝，stdout 可重定向。
+显式 `--agent` 走非交互安装，可重复、保序去重，不接受空值、别名、通配符、大小写变体或逗号列表。
 显式 ID 清单来自 skills CLI 1.7.4 的 `agents` 表，只校验 ID，不复制 Agent 目录逻辑。
 上游把非法 ID 和安装失败都报 exit 1，因此在联网和写盘前校验更简单可靠。
 上游仅支持项目安装的 ID（如 `eve`、`promptscript`）仍是有效 ID，但 global 安装会报 operational 错误。
-不提供项目级安装、uninstall/update/list 子命令。
+显式 Agent 默认全局安装；`--project` 改装进 cwd，不向上找仓库根。`--project` 不带 `--agent` 按
+`SKILL_SCOPE_INVALID`（usage / 2）拒绝：上游没有固定 project 同时交互选择 Agent 的参数。
+不提供 uninstall/update/list 子命令。
 
 薄入口的 `name`、`description` 直接取当前 flavor 内嵌 `SKILL.md` 的单行 frontmatter scalar，正文只有一个
 固定中文模板：先查 `command -v w2x`，再读 `w2x skills get --format text` 和所需 reference。
@@ -419,19 +425,53 @@ descriptor `skills.install`、`dataVersion: 1`、unary，两种 flavor 都注册
 - 与 `setup` 共用 PATH 查找和 Node 版本解析；要求 Node >=22.20.0 及 npx，不满足就失败，不调用 npx。
 - 在私有 0700 临时目录写 `use-w2x/SKILL.md`（0600），不经 shell，执行
   `npx --yes skills@1.7.4 add <临时目录> --global --agent <ids...> --skill use-w2x --yes --json`。
-  `--json` 使上游在部分失败时返回非零；普通输出模式可能只打印错误却仍 exit 0。
+  `--project` 时去掉 `--global`；子进程 cwd 始终为调用方 cwd。`--json` 使上游在部分失败时返回非零。
+- 交互执行 `npx --yes skills@1.7.4 add <临时目录> --skill use-w2x`，不传 skills 的
+  `--yes`、`--json`、`--agent` 或 `--global`。stdin 接调用方 stdin，两条输出流都转发至 w2x stderr，
+  同时有界采集尾部以识别固定版本的 `Installation cancelled` 和 spinner 的 `◇  Canceled`
+  （包括 ANSI 覆盖旧帧、ASCII 的 `o`/`x` 回执）；后者可能由上游吞掉 Ctrl-C 后 exit 0 产生，
+  应直接报告取消，不运行 list 核对。提示前的 SIGINT/130 退出也按
+  `CLI_COMMAND_CANCELLED` 报告，不把其他信号退出一概视为取消。
+  取消回执提示可能已有部分 Agent 文件写入，不宣称安装未发生，不自动回滚或重试。
+  上游可能在安装后另问是否安装可选的
+  `find-skills`，只要 use-w2x 时应选 No；w2x 等全部交互结束后再核对。
+  独立进程组交接控制终端前台权限，退出后恢复前台组与 termios，保留取消时整组收尾的保护。
+  恢复窗口临时忽略 SIGTTOU（仅捕获仍可能因孤立后台组返回 EIO），结束后保留原 ignored/default 状态。
+- 交互 exit 0 后，有界执行 `list --json` 和 `list -g --json`；要求唯一条目 `name=use-w2x`、
+  `sourceType=local`、source 规范化后等于本次临时源，且有 Agent。核对不到或核对命令失败均报错。
+  回执报告实际范围；`list` 的 Agent 显示名原样放入 `agentDisplayNames`，不冒充 ID。
+- 终端交互 add 及其两次 list 核对的子进程环境，移除固定版 `@vercel/detect-agent` 读取的全部 18 个检测变量
+  （如 `AI_AGENT`、`CLAUDECODE`、`CODEX_*`、`CURSOR_*`；精确清单及包内来源见 `internal/skillinstall/agents.go`），
+  防止上游覆盖用户选择、强制 yes/当前 Agent。按完整变量名过滤，包括重复项；不修改 w2x 自身环境、Node 预检
+  或显式 `--agent` 路径的环境，也不删除 `CLAUDE_CONFIG_DIR` 等安装路径覆盖。
+  **限制**：上游还探测 `/opt/.devin` 文件，无法用环境清理抑制；存在时仍可能直接按非交互方式安装。
+  需要确定目标时使用显式 `--agent` 和范围参数，不假设任何环境都能保证上游显示选择界面。
 - 外部运行时依赖是 MIT 的 `skills@1.7.4`，不新增 Go 依赖；npx 可能联网下载该包及 npm 运行依赖。
   固定覆盖子进程环境中的 `DISABLE_TELEMETRY=1`、`DO_NOT_TRACK=1`，无开启开关；同时关闭安全审计请求。
-- skills CLI 管理目录、symlink 和 lock。1.7.4 实测默认 symlink 模式将源**复制**至
+- skills CLI 管理目录、symlink 和 lock；w2x 只在项目安装成功后删除本次临时源的失效记录（见下）。
+  1.7.4 实测默认 symlink 模式将源**复制**至
   `<HOME>/.agents/skills/use-w2x`，Codex 直接使用该 canonical 目录，Claude Code 链接到它，不指回临时源；
   因此不传 `--copy`。上游环境覆盖（如 `CLAUDE_CONFIG_DIR`）仍生效，w2x 不推导其路径。
 - global lock 默认为 `<HOME>/.agents/.skill-lock.json`（version 3），设置 `XDG_STATE_HOME` 时为
   `<XDG_STATE_HOME>/skills/.skill-lock.json`。local source 记录保留已删除的临时目录；不靠上游 update
-  更新入口，改用当前二进制重跑 `w2x skills install`。上游可覆盖已有同名 skill，不自动备份。
-- `Limits` 默认总超时 3 分钟（含 Node 预检）、公开诊断尾部 4096 字节。取消/超时结束本次进程组并等待
-  npx 退出，再清理临时源。失败可能已写部分 Agent 目录，不自动重试、回滚或删除上游资源。
-- 子进程 stdout/stderr 分别只采集最后 64 KiB，不写 w2x stdout。上游普通输出带 ANSI、summary 和提示；
-  `--json` 仍有前置日志，解析最后的 JSON 数组，要求唯一 `use-w2x` 为 `installed/global`。
+  更新入口，改用当前二进制重跑 `w2x skills install`。本任务不清理 global lock。
+  上游可覆盖已有同名 skill，不自动备份。
+- 项目安装的 canonical 副本在 `<cwd>/.agents/skills/use-w2x`，Agent 链接及 `skills-lock.json` 都按 cwd。
+  成功并核对完成后，仅当 `skills["use-w2x"]` 为 `sourceType=local` 且 source 规范化后指向本次临时源时，
+  删除该条目。其他条目、未知字段、顶层字段与数值字面量保留；格式沿用上游两空格缩进、末尾换行。
+  上游 `removeSkillFromLocalLock` 即使删除最后一条也写回，故这里同样保留 `skills:{}` 文件。
+  复用安全原子写（0600 temp，完整写入后在 fd 上保留原文件普通权限位，再 fsync、rename），
+  例如 0644 保持 0644、0600 保持 0600，不保留特殊权限位。不跟随文件 symlink，读取上限 8 MiB；
+  发布前核对原文和权限，已观察到并发改写或权限改变则不覆盖。这不是上游参与的跨进程事务。
+  文件缺失、JSON/结构非法、条目缺失或来源不匹配、读写失败均不改变安装成功判定，返回
+  `SKILL_PROJECT_LOCK_CLEANUP_WARNING`，details 含 `file` 与 `reason`：
+  `missing/invalid/entry-missing/source-mismatch/read-failed/changed/write-failed/durability-unknown`。
+  最后一种表示 rename 已生效但目录同步失败，不宣称文件未变；其余不匹配/解析/读取错误不改原文件。
+- `Limits` 默认非交互总超时 3 分钟（含 Node 预检）；交互前预检与结束后核对各有 3 分钟预算，
+  用户交互不套总超时。公开诊断尾部 4096 字节。取消/超时结束本次进程组并等待 npx 退出，再清理临时源。
+  失败可能已写部分 Agent 目录，不自动重试、回滚或删除上游资源。
+- 子进程 stdout/stderr 分别只采集最后 64 KiB，不写 w2x stdout；交互输出另转发 stderr。
+  非交互 `--json` 仍有前置日志，解析最后的 JSON 数组，要求唯一 `use-w2x` 为 `installed` 且范围匹配。
   上游只返回 canonical 路径和 Agent 显示名，没有可靠的逐 Agent 目标路径，回执不报路径。
 - 失败 details 的 `outputTail` 先去控制序列、URL、凭据行和环境值，再截断尾部；不回显底层 Go error 或环境转储。
   这不是任意自由文本无敏感信息的保证。
@@ -439,21 +479,30 @@ descriptor `skills.install`、`dataVersion: 1`、unary，两种 flavor 都注册
 成功 JSON data 示例：
 
 ```json
-{"skill":"use-w2x","agents":["claude-code","codex"],"skillsCliVersion":"1.7.4"}
+{"skill":"use-w2x","agents":["claude-code","codex"],"scope":"global","cwd":"<cwd>","skillsCliVersion":"1.7.4"}
 ```
 
-text 输出一行 `Installed use-w2x for claude-code, codex (skills CLI 1.7.4).`；失败沿用框架 stderr envelope，
-stdout 为空。NDJSON 按 `CLI_FORMAT_UNSUPPORTED`（usage / 2）拒绝。
+交互回执不含 `agents`，改为 `agentDisplayNames:["Claude Code","Codex"]`。该字段原样取自
+`skills list --json` 的 `agents`：只列出上游当时探测为已安装、且能看到该 skill 的 Agent 显示名，
+是可见性快照，不等于用户在界面里勾选的集合，也不等于上游写入或共享目录覆盖的全部目标。
+例如 universal 目录实际覆盖 14 个 Agent 时，回执仍可能只有 `["Codex"]`；不能据此判断其余 Agent 未选择或未安装。
+两种路径都返回 `scope` 和 `cwd`（核对与项目写入使用的当前目录）。
+text 输出一行 `Installed use-w2x for <agents> (<scope>, cwd: <cwd>; skills CLI 1.7.4).`；交互 text 所列名称也只是上述快照，不是目标全集。
+项目 lock warning 放在 envelope 的 `warnings`（不在 data），text 在成功行后追加 `Warning [code]: message`。
+失败沿用框架 stderr envelope，stdout 为空；交互提示可能已写 stderr。NDJSON 按 `CLI_FORMAT_UNSUPPORTED`（usage / 2）拒绝。
 
 | code | 类别/退出 | 含义 |
 | --- | --- | --- |
 | `SKILL_AGENT_INVALID` | usage / 2 | ID 不在 1.7.4 清单；不回显非法输入 |
+| `SKILL_AGENT_REQUIRED` | usage / 2 | 非终端未指定 Agent；hint 给出重复 `--agent` 示例 |
+| `SKILL_SCOPE_INVALID` | usage / 2 | `--project` 未显式指定 `--agent` |
 | `SKILL_INSTALLER_UNAVAILABLE` | operational / 1 | npx 缺失、Node 缺失/不可读/低于要求；hint 提示安装 Node/npm |
-| `SKILL_INSTALL_FAILED` | operational / 1 | `stage` 为 document/prepare/npx/result/cleanup；非零退出带 `exitCode`，可用时带脱敏 `outputTail` |
+| `SKILL_INSTALL_FAILED` | operational / 1 | `stage` 为 document/prepare/npx/result/verify-project/verify-global/verify-result/cleanup；非零退出带 `exitCode`，可用时带脱敏 `outputTail` |
 | `SKILL_INSTALL_TIMEOUT` | operational / 1 | 安装预算耗尽；可用时带 `outputTail`；部分目录可能已写入 |
-| `CLI_COMMAND_CANCELLED` | operational / 1 | 调用方取消；不自动撤销安装 |
+| `CLI_COMMAND_CANCELLED` | operational / 1 | 调用方或上游提示/spinner 取消；可能已部分写入，不自动撤销安装 |
 
-卸载交给上游：`npx skills@1.7.4 remove use-w2x -g`（非交互加 `-y`）。直接调用上游时，如需关闭遥测，
+卸载交给上游：全局 `npx skills@1.7.4 remove use-w2x -g`；项目级在安装目录执行，去掉 `-g`
+（非交互加 `-y`）。直接调用上游时，如需关闭遥测，
 须自行设置上述两个环境变量。
 
 ### 1.5 personal Feedback

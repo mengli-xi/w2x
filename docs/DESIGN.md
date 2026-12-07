@@ -25,7 +25,7 @@
 | R10 | 未涉及本次变化的旧行为沿用，包括配置定义中的修改保留、CRUD、回放授权及安全边界；不重新访谈旧功能。                 |
 | R11 | w2x 过滤使用 Go 原生正则；不改变 Whistle DSL 的正则语义，不预建 JS fallback。                                      |
 | R12 | personal 包含本地 feedback 和正则专项统计；distribution 不包含这两项。普通报错、原故障诊断及公共正则说明两版都有。 |
-| R13 | skill 通过 `w2x skills get` 获取，内容与 flavor/实际命令一致；`skills install` 可安装用户级薄入口。                                                     |
+| R13 | skill 通过 `w2x skills get` 获取，内容与 flavor/实际命令一致；`skills install` 可交互选择 Agent 与范围，或显式安装全局/项目级薄入口。                                                     |
 | R14 | 不承诺 Whistle 存活就零遗漏；恢复服务不等于补齐证据。不自动重放业务请求。                                          |
 
 ### 1.2 本稿采用的工程方案
@@ -359,7 +359,12 @@ feedback 是独立于 Session 的本地显式提交，不需要成功创建 Sess
 ### 8.4 skill
 
 完整指南编译进 CLI，`skills get` 离线、无 Session/Whistle 依赖、不修改 Agent 配置。`skills install` 是显式的联网安装入口，
-委托固定 `skills@1.7.4` 管理用户级 Agent 目录，只装引导读取当前二进制的薄入口，不导出完整指南。公共与 personal
+委托固定 `skills@1.7.4` 管理全局或 cwd 项目级 Agent 目录，只装引导读取当前二进制的薄入口，不导出完整指南。
+未指定 Agent 时仅在 stdin/stderr 都通过平台 termios ioctl 时交互选择；交互 add/list 的子进程环境移除固定版
+Agent 检测变量，防止上游在已准入的终端交互中强制 yes/当前 Agent。非交互环境不变；上游文件探测仍是限制。
+自动化必须显式指定 `--agent`，默认全局，`--project` 改为 cwd。
+交互结束用两个范围的 list 核对本次临时源，回执区分 Agent 显示名与 ID。项目安装成功后，只原子删除
+`skills-lock.json` 中指向本次临时源的 local/use-w2x 条目；无法清理则 warning，其他条目与 global lock 不接管。公共与 personal
 内容保持单一来源并按构建选择，不复制两份完整手册。安装输出、超时、遥测与失败边界见 [COMMANDS §1.4](COMMANDS.md#14-skills)。
 
 检查点 5 已交付：迁移提示删除，正文按真实命令、ready 流程、终态语义、`--round`/缓存参数变化和 Go 正则规则
